@@ -416,7 +416,13 @@
     const token = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
     const path = `${Date.now()}-${token}.${extension}`;
     const { error } = await client.storage.from('prompt-images').upload(path, file, { upsert: false, contentType: file.type, cacheControl: '31536000' });
-    if (error) throw error;
+    if (error) {
+      const message = error.message || 'Unknown Storage upload error';
+      if (/row.level security|permission denied|not authorized/i.test(message)) {
+        throw new Error(`Sample image upload was blocked by Supabase Storage permissions. Run the new supabase/admin-save-rls-repair.sql migration, then confirm this signed-in account has a row in public.admin_users. Original error: ${message}`);
+      }
+      throw new Error(`Sample image upload failed: ${message}`);
+    }
     return client.storage.from('prompt-images').getPublicUrl(path).data.publicUrl;
   }
 
@@ -684,7 +690,7 @@
       const result = id ? await client.from('prompts').update(payload).eq('id', Number(id)) : await client.from('prompts').insert(payload);
       if (result.error) throw result.error;
       closeEditor(true); await loadPrompts(); toast(id ? 'Prompt updated successfully.' : 'Prompt collection added to the end of the sequence.');
-    } catch (error) { setMessage($('#saveMessage'), `${error.message || 'Could not save this prompt.'} Make sure the ordered content_blocks database migration has been run.`, true); }
+    } catch (error) { setMessage($('#saveMessage'), error.message || 'Could not save this prompt. Check the Supabase Admin permissions and required database migrations.', true); }
     finally { button.disabled = false; }
   });
 
