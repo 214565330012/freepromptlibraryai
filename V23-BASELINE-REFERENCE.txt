@@ -1,0 +1,3 @@
+Baseline for this phase: FreePromptLibraryAI V23 ZIP supplied in this conversation.
+This reference note records the source version; it is not a deployable backup.
+Keep your original V23 ZIP separately as the rollback package.

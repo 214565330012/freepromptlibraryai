@@ -6,6 +6,8 @@ let currentPage = 1;
 let activeFilter = 'All';
 let appliedSearchTerm = '';
 let activeSpecialFilter = 'All';
+let activeCategoryPromptIds = null;
+let managedCategoryPromptMap = {};
 let PROMPT_DATA = window.PROMPTS || [];
 const supabaseClient = window.supabaseClient || null;
 
@@ -198,7 +200,8 @@ function getFilteredPrompts() {
     const haystack = [prompt.title, prompt.title_hi, prompt.category, prompt.type, prompt.prompt_en, prompt.prompt_hi]
       .filter(Boolean).join(' ').toLowerCase();
     const searchMatches = !query || haystack.includes(query);
-    return typeMatches && specialMatches && searchMatches;
+    const categoryMatches = activeCategoryPromptIds === null || activeCategoryPromptIds.includes(String(prompt.id));
+    return typeMatches && specialMatches && searchMatches && categoryMatches;
   });
 }
 
@@ -544,22 +547,51 @@ document.querySelectorAll('[data-trend-action]').forEach((card) => {
   });
 });
 
-const categories = ['Photo Editing','Gemini Photo','Couple','Wedding','Saree','Birthday','Festival','3D Cartoon','Video Generation','Photo to Video','Cinematic','YouTube Thumbnail','Family','Fashion','Travel','Nature','Product','Dance','Logo','Sports','Background'];
-$('#categoryList').innerHTML = categories.map((category, index) => `<a class="category-link" href="#latest" data-cat="${category}" data-category-index="${index}">${category}</a>`).join('');
+const fallbackCategories = ['Photo Editing','Gemini Photo','Couple','Wedding','Saree','Birthday','Festival','3D Cartoon','Video Generation','Photo to Video','Cinematic','YouTube Thumbnail','Family','Fashion','Travel','Nature','Product','Dance','Logo','Sports','Background'];
+function renderHomepageCategories(items, managed = false) {
+  const host = $('#categoryList');
+  if (!host) return;
+  host.innerHTML = items.map((category, index) => {
+    const name = typeof category === 'string' ? category : (currentSiteLanguage === 'hi' && category.name_hi ? category.name_hi : category.name);
+    const value = typeof category === 'string' ? category : category.name;
+    return `<a class="category-link" href="#latest" data-cat="${escapeText(value)}"${managed ? ` data-managed-category="${category.id}"` : ` data-category-index="${index}"`}>${escapeText(name)}</a>`;
+  }).join('');
+}
+renderHomepageCategories(fallbackCategories);
 applySiteLanguage(currentSiteLanguage);
 
-document.querySelectorAll('[data-cat]').forEach((link) => {
-  link.addEventListener('click', (event) => {
-    event.preventDefault();
-    const category = link.dataset.cat;
-    $('#searchInput').value = category;
-    appliedSearchTerm = category.toLowerCase();
-    activeFilter = category.toLowerCase().includes('video') ? 'Video' : 'All';
-    activeSpecialFilter = 'All';
-    currentPage = 1;
-    render();
-    $('#latest').scrollIntoView({behavior:'smooth', block:'start'});
-  });
+async function loadManagedHomepageCategories() {
+  if (!supabaseClient) return;
+  try {
+    const [{ data: categories, error }, { data: links, error: linksError }] = await Promise.all([
+      supabaseClient.from('prompt_categories').select('id,name,name_hi,sort_order').eq('is_published', true).order('sort_order', {ascending:true}).order('name', {ascending:true}),
+      supabaseClient.from('prompt_category_items').select('category_id,prompt_id').order('sort_order', {ascending:true})
+    ]);
+    if (error) throw error;
+    if (linksError) throw linksError;
+    if (!categories || !categories.length) return;
+    managedCategoryPromptMap = {};
+    (links || []).forEach((link) => { (managedCategoryPromptMap[String(link.category_id)] ||= []).push(String(link.prompt_id)); });
+    renderHomepageCategories(categories, true);
+  } catch (error) {
+    console.debug('Managed categories are not enabled yet; showing the original category list.', error.message);
+  }
+}
+loadManagedHomepageCategories();
+
+$('#categoryList')?.addEventListener('click', (event) => {
+  const link = event.target.closest('[data-cat]');
+  if (!link) return;
+  event.preventDefault();
+  const category = link.dataset.cat;
+  $('#searchInput').value = '';
+  appliedSearchTerm = '';
+  activeCategoryPromptIds = link.dataset.managedCategory ? (managedCategoryPromptMap[String(link.dataset.managedCategory)] || []) : null;
+  activeFilter = category.toLowerCase().includes('video') ? 'Video' : 'All';
+  activeSpecialFilter = 'All';
+  currentPage = 1;
+  render();
+  $('#latest').scrollIntoView({behavior:'smooth', block:'start'});
 });
 
 $('#mobileMenu').addEventListener('click', () => $('#nav').classList.toggle('open'));

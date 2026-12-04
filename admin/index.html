@@ -110,7 +110,22 @@
         </section>
 
         <section class="view-panel" data-panel="categories">
-          <div class="page-heading"><div><div class="eyebrow">LIBRARY ORGANISATION</div><h1>Categories</h1><p>Browse existing categories and open their prompts.</p></div></div><div class="category-grid" id="categoryGrid"><div class="content-card loading-row">Loading categories…</div></div>
+          <div class="page-heading"><div><div class="eyebrow">LIBRARY ORGANISATION</div><h1>Categories</h1><p>Add, rename, publish, delete categories and choose which existing prompt cards belong to each category.</p></div><button class="btn btn-primary" type="button" id="addCategoryBtn">＋ Add category</button></div>
+          <div class="category-grid" id="categoryGrid"><div class="content-card loading-row">Loading categories…</div></div>
+          <dialog id="categoryEditorDialog" class="builder-edit-dialog">
+            <div class="builder-dialog-head"><div><span class="eyebrow">CATEGORY MANAGER</span><h2 id="categoryEditorTitle">Add category</h2></div><button class="builder-dialog-close" type="button" id="closeCategoryEditorBtn" aria-label="Close">×</button></div>
+            <form id="categoryEditorForm" class="builder-settings-form">
+              <input type="hidden" id="categoryRecordId">
+              <div class="form-grid">
+                <label>Category name (English)<input id="categoryName" required maxlength="80" placeholder="e.g. Birthday"></label>
+                <label>Category name (Hindi)<input id="categoryNameHi" maxlength="80" placeholder="वैकल्पिक"></label>
+                <label class="toggle-field full-span"><span><b>Show on website</b><small>Unpublish to hide this category without deleting it.</small></span><input id="categoryPublished" type="checkbox" checked></label>
+                <label class="full-span">Search existing prompt cards<input id="categoryPromptSearch" type="search" placeholder="Search by prompt title or category…"></label>
+              </div>
+              <div id="categoryPromptChoices" class="category-prompt-choices"><div class="loading-row">Choose existing prompts for this category.</div></div>
+              <div class="builder-form-actions"><p id="categoryEditorMessage" class="form-message" role="status" aria-live="polite"></p><button class="btn btn-secondary" type="button" id="cancelCategoryEditorBtn">Cancel</button><button class="btn btn-primary" type="submit" id="saveCategoryBtn">Save category</button></div>
+            </form>
+          </dialog>
         </section>
 
         <section class="view-panel" data-panel="media">

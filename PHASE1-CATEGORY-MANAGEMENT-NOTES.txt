@@ -1,0 +1,33 @@
+FREEPROMPTLIBRARYAI — PHASE 1 CATEGORY MANAGEMENT
+===================================================
+
+This is the first implementation phase based on the deployed V23 baseline.
+
+Included:
+- New Admin Categories manager: Add, rename, Hindi name, publish/hide, delete.
+- Select existing prompt cards for each category without deleting or duplicating prompts.
+- Additive Supabase migration creates prompt_categories and prompt_category_items.
+- Existing prompt.category values are migrated into managed categories and initial card assignments.
+- Homepage category list reads published managed categories after migration.
+- If the migration is not run or managed categories cannot be read, the homepage keeps the original hard-coded category list as a safe fallback.
+- Existing prompts and the legacy category text field are preserved.
+- Category deletion cascades only the assignment rows; it does not delete prompts.
+- No existing mobile/desktop CSS rules were removed or rewritten. Only category-manager styles were appended.
+
+Deployment:
+1. Keep your current V23 ZIP as rollback.
+2. Deploy this ZIP to GitHub/Cloudflare.
+3. Then run supabase/phase1-category-management.sql once in Supabase SQL Editor.
+4. Reload /admin and open Categories.
+5. Test by creating a temporary category, assigning 1-2 existing prompts, confirming it appears on the homepage, then deleting the test category.
+
+Important limitations in this phase:
+- This phase implements category management only.
+- Homepage category clicks filter by the selected prompt-card assignments stored in prompt_category_items.
+- Legacy prompt.category values remain unchanged for backward compatibility and Admin prompt filters.
+- Trending cards, global section builder, full media asset manager, and Sapua video CMS are later phases.
+
+Checks performed:
+- ZIP integrity checked.
+- JavaScript syntax checked with Node.
+- No live Supabase migration or live browser visual test was performed.

@@ -7,7 +7,7 @@
   const DEFAULT_HOW_TO_USE = `1. Copy the prompt.\n2. Open your preferred AI image or video generator.\n3. Upload your reference photo if the prompt requires one.\n4. Paste the prompt and generate your result.\n5. Adjust details if needed and generate again.`;
   const PAGE_SIZE = 18;
   const state = {
-    user: null, prompts: [], homeSections: [], page: 1, pageSize: PAGE_SIZE,
+    user: null, prompts: [], categories: [], categoryAssignments: {}, homeSections: [], page: 1, pageSize: PAGE_SIZE,
     view: 'overview', imageUrl: '', sectionCount: 0, variantCount: 0,
     relatedCount: 0, homeCardCount: 0, recoveryEmail: '', resendTimer: null,
     otpVerificationInProgress: false, recoveryLinkInProgress: false, analytics: null, editingPrompt: null, contentBlockCount: 0,
@@ -280,7 +280,7 @@
     $('#breadcrumbTitle').textContent = viewTitles[view] || 'Dashboard';
     $('#sidebar').classList.remove('open');
     if (view === 'prompts') renderPromptList();
-    if (view === 'categories') renderCategories();
+    if (view === 'categories') { loadManagedCategories().then(renderCategories).catch((error) => { $('#categoryGrid').innerHTML = `<div class="content-card empty-state">${escapeHtml(error.message)} · Run the Phase 1 category migration.</div>`; }); }
     if (view === 'media') renderMedia();
     if (view === 'homepage') { loadHomeSections(); loadHomepageSettings(); loadContentPage($('#contentPageSlug').value || 'about'); }
     if (view === 'complaints') loadComplaints();
@@ -313,6 +313,7 @@
       const { data, error } = await client.from('prompts').select('*').order('id', { ascending: true });
       if (error) throw error;
       state.prompts = (data || []).sort((a, b) => Number(a.id) - Number(b.id));
+      try { await loadManagedCategories(); } catch (categoryError) { console.warn('Managed categories are not enabled until the Phase 1 migration is run.', categoryError.message); state.categories = []; state.categoryAssignments = {}; }
       updateMetrics(); renderSequencePreview(); populateCategoryFilters(); renderPromptList(); renderCategories(); renderMedia();
       if (state.view === 'homepage') loadHomeSections();
     } catch (error) {
@@ -364,18 +365,127 @@
     renderPagination(totalPages);
   }
   function populateCategoryFilters() {
-    const categories = [...new Set(state.prompts.map((p) => p.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    const categories = [...new Set([...state.prompts.map((p) => p.category).filter(Boolean), ...(state.categories || []).map((c) => c.name).filter(Boolean)])].sort((a, b) => a.localeCompare(b));
     const current = $('#categoryFilter').value;
     $('#categoryFilter').innerHTML = '<option value="all">All categories</option>' + categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
     if (categories.includes(current)) $('#categoryFilter').value = current;
     $('#categorySuggestions').innerHTML = categories.map((c) => `<option value="${escapeHtml(c)}"></option>`).join('');
   }
-  function renderCategories() {
-    const counts = new Map();
-    state.prompts.forEach((p) => counts.set(p.category || 'General', (counts.get(p.category || 'General') || 0) + 1));
-    const categories = [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-    $('#categoryGrid').innerHTML = categories.length ? categories.map(([name, count]) => `<button class="category-card" type="button" data-category="${escapeHtml(name)}"><span><strong>${escapeHtml(name)}</strong><small>${count} ${count === 1 ? 'prompt' : 'prompts'} · Open prompt list</small></span><span class="category-count">${count}</span></button>`).join('') : '<div class="content-card empty-state">No categories yet.</div>';
+  async function loadManagedCategories() {
+    const [{ data: categories, error: categoryError }, { data: links, error: linkError }] = await Promise.all([
+      client.from('prompt_categories').select('*').order('sort_order', { ascending: true }).order('name', { ascending: true }),
+      client.from('prompt_category_items').select('category_id,prompt_id').order('sort_order', { ascending: true })
+    ]);
+    if (categoryError) throw categoryError;
+    if (linkError) throw linkError;
+    state.categories = categories || [];
+    state.categoryAssignments = {};
+    (links || []).forEach((link) => {
+      const key = String(link.category_id);
+      (state.categoryAssignments[key] ||= []).push(String(link.prompt_id));
+    });
   }
+  function renderCategories() {
+    const host = $('#categoryGrid');
+    if (!state.categories.length) {
+      host.innerHTML = '<div class="content-card empty-state">No managed categories found. Run the Phase 1 category migration in Supabase, then refresh.</div>';
+      return;
+    }
+    host.innerHTML = state.categories.map((category) => {
+      const count = (state.categoryAssignments[String(category.id)] || []).length;
+      return `<article class="category-manager-card"><div class="category-manager-top"><div><strong>${escapeHtml(category.name)}</strong><small>${escapeHtml(category.name_hi || '')} · ${count} assigned prompt cards · ${category.is_published ? 'Published' : 'Hidden'}</small></div><span class="category-count">${count}</span></div><div class="category-manager-actions"><button type="button" data-edit-category="${category.id}">Edit / Select cards</button><button type="button" class="danger" data-delete-category="${category.id}">Delete</button></div></article>`;
+    }).join('');
+  }
+  function renderCategoryPromptChoices(selectedIds = []) {
+    const search = ($('#categoryPromptSearch')?.value || '').trim().toLowerCase();
+    const prompts = state.prompts.filter((prompt) => {
+      const haystack = `${prompt.title || ''} ${prompt.category || ''} ${prompt.type || ''}`.toLowerCase();
+      return !search || haystack.includes(search);
+    });
+    $('#categoryPromptChoices').innerHTML = prompts.length ? prompts.map((prompt) => `
+      <label class="category-prompt-choice">
+        <input type="checkbox" name="categoryPromptIds" value="${escapeHtml(prompt.id)}" ${selectedIds.includes(String(prompt.id)) ? 'checked' : ''}>
+        ${prompt.image_url ? `<img src="${escapeHtml(prompt.image_url)}" alt="">` : '<span class="thumb-placeholder">✦</span>'}
+        <span><strong>${escapeHtml(prompt.title)}</strong><small>#${escapeHtml(prompt.id)} · ${escapeHtml(prompt.category || 'General')} · ${escapeHtml(prompt.type)}</small></span>
+      </label>`).join('') : '<div class="category-manager-empty">No matching prompts.</div>';
+  }
+  function openCategoryEditor(category = null) {
+    $('#categoryEditorForm').reset();
+    $('#categoryRecordId').value = category?.id || '';
+    $('#categoryEditorTitle').textContent = category ? `Edit category: ${category.name}` : 'Add category';
+    $('#categoryName').value = category?.name || '';
+    $('#categoryNameHi').value = category?.name_hi || '';
+    $('#categoryPublished').checked = category ? !!category.is_published : true;
+    $('#categoryPromptSearch').value = '';
+    const selected = state.categoryAssignments[String(category?.id || '')] || [];
+    renderCategoryPromptChoices(selected);
+    setMessage($('#categoryEditorMessage'));
+    $('#categoryEditorDialog').showModal();
+  }
+  async function saveManagedCategory(event) {
+    event.preventDefault();
+    const button = $('#saveCategoryBtn');
+    button.disabled = true;
+    setMessage($('#categoryEditorMessage'), 'Saving category…');
+    try {
+      const id = $('#categoryRecordId').value;
+      const payload = {
+        name: $('#categoryName').value.trim(),
+        name_hi: $('#categoryNameHi').value.trim(),
+        is_published: $('#categoryPublished').checked
+      };
+      if (!payload.name) throw new Error('Enter a category name.');
+      let categoryId = id;
+      if (id) {
+        const { error } = await client.from('prompt_categories').update({...payload, updated_at:new Date().toISOString()}).eq('id', id);
+        if (error) throw error;
+      } else {
+        const { data, error } = await client.from('prompt_categories').insert(payload).select('id').single();
+        if (error) throw error;
+        categoryId = data.id;
+      }
+      const selectedIds = $$('#categoryPromptChoices input[name="categoryPromptIds"]:checked').map((input) => Number(input.value));
+      const { error: deleteError } = await client.from('prompt_category_items').delete().eq('category_id', categoryId);
+      if (deleteError) throw deleteError;
+      if (selectedIds.length) {
+        const rows = selectedIds.map((promptId, index) => ({category_id:Number(categoryId), prompt_id:promptId, sort_order:index}));
+        const { error: insertError } = await client.from('prompt_category_items').insert(rows);
+        if (insertError) throw insertError;
+      }
+      await loadManagedCategories();
+      renderCategories();
+      populateCategoryFilters();
+      $('#categoryEditorDialog').close();
+      toast('Category saved successfully.');
+    } catch (error) {
+      setMessage($('#categoryEditorMessage'), error.message || 'Could not save category.', true);
+    } finally { button.disabled = false; }
+  }
+  async function deleteManagedCategory(id) {
+    const category = state.categories.find((item) => String(item.id) === String(id));
+    if (!category || !confirm(`Delete category "${category.name}"? Prompts themselves will not be deleted.`)) return;
+    try {
+      const { error } = await client.from('prompt_categories').delete().eq('id', id);
+      if (error) throw error;
+      await loadManagedCategories();
+      renderCategories();
+      toast('Category deleted. Its prompts remain safe.');
+    } catch (error) { toast(error.message || 'Could not delete category.', true); }
+  }
+  $('#addCategoryBtn')?.addEventListener('click', () => openCategoryEditor());
+  $('#closeCategoryEditorBtn')?.addEventListener('click', () => $('#categoryEditorDialog').close());
+  $('#cancelCategoryEditorBtn')?.addEventListener('click', () => $('#categoryEditorDialog').close());
+  $('#categoryEditorForm')?.addEventListener('submit', saveManagedCategory);
+  $('#categoryPromptSearch')?.addEventListener('input', () => {
+    const selected = $$('#categoryPromptChoices input[name="categoryPromptIds"]:checked').map((input) => String(input.value));
+    renderCategoryPromptChoices(selected);
+  });
+  $('#categoryGrid')?.addEventListener('click', (event) => {
+    const edit = event.target.closest('[data-edit-category]');
+    const del = event.target.closest('[data-delete-category]');
+    if (edit) openCategoryEditor(state.categories.find((item) => String(item.id) === edit.dataset.editCategory));
+    if (del) deleteManagedCategory(del.dataset.deleteCategory);
+  });
   function renderMedia() {
     const images = state.prompts.filter((p) => p.image_url);
     $('#mediaCount').textContent = `${images.length} ${images.length === 1 ? 'image' : 'images'}`;
