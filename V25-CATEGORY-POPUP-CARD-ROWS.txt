@@ -1,0 +1,8 @@
+V25 CATEGORY POPUP DISPLAY FIX
+
+- Prompt choices now display as full-width horizontal rows: checkbox, portrait thumbnail, title and metadata on one line.
+- The popup header is kept clearly separated and sticky while the form content scrolls.
+- Card picker remains independently scrollable without forcing thumbnails and text into a vertical stack.
+- No database schema or prompt data changed.
+- No existing files deleted.
+- This update is based on V24 and requires deployment to verify in the live browser.
