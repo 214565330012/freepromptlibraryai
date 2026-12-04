@@ -117,12 +117,18 @@
             <form id="categoryEditorForm" class="builder-settings-form">
               <input type="hidden" id="categoryRecordId">
               <div class="form-grid">
-                <label>Category name (English)<input id="categoryName" required maxlength="80" placeholder="e.g. Birthday"></label>
-                <label>Category name (Hindi)<input id="categoryNameHi" maxlength="80" placeholder="वैकल्पिक"></label>
+                <label class="full-span">Category name (English)<input id="categoryName" required maxlength="80" placeholder="e.g. Birthday"></label>
                 <label class="toggle-field full-span"><span><b>Show on website</b><small>Unpublish to hide this category without deleting it.</small></span><input id="categoryPublished" type="checkbox" checked></label>
-                <label class="full-span">Search existing prompt cards<input id="categoryPromptSearch" type="search" placeholder="Search by prompt title or category…"></label>
               </div>
-              <div id="categoryPromptChoices" class="category-prompt-choices"><div class="loading-row">Choose existing prompts for this category.</div></div>
+              <div class="category-selection-toolbar">
+                <div><strong id="categorySelectedSummary">0 cards selected</strong><small>Selected cards stay listed here so you can verify the category contents.</small></div>
+                <button class="btn btn-outline btn-small" type="button" id="toggleCategoryCardPicker">＋ Select cards</button>
+              </div>
+              <div id="categorySelectedCards" class="category-selected-cards"><span class="category-selection-empty">No cards selected yet.</span></div>
+              <div id="categoryCardPicker" class="category-card-picker" hidden>
+                <label class="category-search-label">Search prompt cards<input id="categoryPromptSearch" type="search" placeholder="Search by prompt title or category…"></label>
+                <div id="categoryPromptChoices" class="category-prompt-choices"><div class="loading-row">Choose existing prompts for this category.</div></div>
+              </div>
               <div class="builder-form-actions"><p id="categoryEditorMessage" class="form-message" role="status" aria-live="polite"></p><button class="btn btn-secondary" type="button" id="cancelCategoryEditorBtn">Cancel</button><button class="btn btn-primary" type="submit" id="saveCategoryBtn">Save category</button></div>
             </form>
           </dialog>

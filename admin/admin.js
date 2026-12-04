@@ -409,16 +409,29 @@
         <span><strong>${escapeHtml(prompt.title)}</strong><small>#${escapeHtml(prompt.id)} · ${escapeHtml(prompt.category || 'General')} · ${escapeHtml(prompt.type)}</small></span>
       </label>`).join('') : '<div class="category-manager-empty">No matching prompts.</div>';
   }
+  function renderSelectedCategoryCards(selectedIds = []) {
+    const ids = selectedIds.map(String);
+    const selected = state.prompts.filter((prompt) => ids.includes(String(prompt.id)));
+    $('#categorySelectedSummary').textContent = `${selected.length} ${selected.length === 1 ? 'card' : 'cards'} selected`;
+    $('#categorySelectedCards').innerHTML = selected.length ? selected.map((prompt) => `
+      <div class="category-selected-chip">
+        ${prompt.image_url ? `<img src="${escapeHtml(prompt.image_url)}" alt="">` : '<span class="category-selected-placeholder">▧</span>'}
+        <span><strong>${escapeHtml(prompt.title)}</strong><small>#${escapeHtml(prompt.id)} · ${escapeHtml(prompt.category || 'General')}</small></span>
+        <button type="button" data-remove-category-prompt="${escapeHtml(prompt.id)}" aria-label="Remove ${escapeHtml(prompt.title)}">×</button>
+      </div>`).join('') : '<span class="category-selection-empty">No cards selected yet.</span>';
+  }
   function openCategoryEditor(category = null) {
     $('#categoryEditorForm').reset();
     $('#categoryRecordId').value = category?.id || '';
     $('#categoryEditorTitle').textContent = category ? `Edit category: ${category.name}` : 'Add category';
     $('#categoryName').value = category?.name || '';
-    $('#categoryNameHi').value = category?.name_hi || '';
     $('#categoryPublished').checked = category ? !!category.is_published : true;
     $('#categoryPromptSearch').value = '';
     const selected = state.categoryAssignments[String(category?.id || '')] || [];
     renderCategoryPromptChoices(selected);
+    renderSelectedCategoryCards(selected);
+    $('#categoryCardPicker').hidden = true;
+    $('#toggleCategoryCardPicker').textContent = '＋ Select cards';
     setMessage($('#categoryEditorMessage'));
     $('#categoryEditorDialog').showModal();
   }
@@ -431,7 +444,7 @@
       const id = $('#categoryRecordId').value;
       const payload = {
         name: $('#categoryName').value.trim(),
-        name_hi: $('#categoryNameHi').value.trim(),
+        name_hi: '',
         is_published: $('#categoryPublished').checked
       };
       if (!payload.name) throw new Error('Enter a category name.');
@@ -476,9 +489,28 @@
   $('#closeCategoryEditorBtn')?.addEventListener('click', () => $('#categoryEditorDialog').close());
   $('#cancelCategoryEditorBtn')?.addEventListener('click', () => $('#categoryEditorDialog').close());
   $('#categoryEditorForm')?.addEventListener('submit', saveManagedCategory);
+  $('#toggleCategoryCardPicker')?.addEventListener('click', () => {
+    const picker = $('#categoryCardPicker');
+    picker.hidden = !picker.hidden;
+    $('#toggleCategoryCardPicker').textContent = picker.hidden ? '＋ Select cards' : '− Close card picker';
+    if (!picker.hidden) $('#categoryPromptSearch').focus();
+  });
   $('#categoryPromptSearch')?.addEventListener('input', () => {
     const selected = $$('#categoryPromptChoices input[name="categoryPromptIds"]:checked').map((input) => String(input.value));
     renderCategoryPromptChoices(selected);
+  });
+  $('#categoryPromptChoices')?.addEventListener('change', () => {
+    const selected = $$('#categoryPromptChoices input[name="categoryPromptIds"]:checked').map((input) => String(input.value));
+    renderSelectedCategoryCards(selected);
+  });
+  $('#categorySelectedCards')?.addEventListener('click', (event) => {
+    const remove = event.target.closest('[data-remove-category-prompt]');
+    if (!remove) return;
+    const id = String(remove.dataset.removeCategoryPrompt);
+    const selected = $$('#categoryPromptChoices input[name="categoryPromptIds"]:checked')
+      .map((input) => String(input.value)).filter((value) => value !== id);
+    renderCategoryPromptChoices(selected);
+    renderSelectedCategoryCards(selected);
   });
   $('#categoryGrid')?.addEventListener('click', (event) => {
     const edit = event.target.closest('[data-edit-category]');

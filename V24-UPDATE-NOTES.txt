@@ -1,0 +1,16 @@
+V24 CATEGORY MANAGER UPDATE
+
+Based on the clean uploaded source ZIP.
+
+Changes:
+- Category editor now uses a centered, compact popup instead of the oversized page-like presentation.
+- Category editor now has English category name only; Hindi category name field is removed from the UI.
+- Prompt card selection is opened with a dedicated "Select cards" button.
+- Selected cards are displayed as visible chips with thumbnail, title, ID and remove control.
+- Search remains inside the card picker.
+- Existing category storage tables and prompt records are preserved.
+
+Not included in this phase:
+- Trending-card management and the dedicated Sapua video collection/page. These need a separate data model and migration so the current four homepage cards and existing prompt data remain safe.
+- No existing CSS/JS files were deleted.
+- No Supabase SQL migration was run by this ZIP.
