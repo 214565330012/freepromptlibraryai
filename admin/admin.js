@@ -272,7 +272,7 @@
   });
 
   // Navigation.
-  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', media: 'Media library', homepage: 'Homepage builder', complaints: 'Complaints & suggestions', analytics: 'Analytics' };
+  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', media: 'Media library', homepage: 'Homepage builder', trending: 'Trending Cards Management', sapua: 'Sapua Collection', complaints: 'Complaints & suggestions', analytics: 'Analytics' };
   function switchView(view) {
     state.view = view;
     $$('.view-panel').forEach((panel) => panel.classList.toggle('active', panel.dataset.panel === view));
@@ -283,6 +283,8 @@
     if (view === 'categories') { loadManagedCategories().then(renderCategories).catch((error) => { $('#categoryGrid').innerHTML = `<div class="content-card empty-state">${escapeHtml(error.message)} · Run the Phase 1 category migration.</div>`; }); }
     if (view === 'media') renderMedia();
     if (view === 'homepage') { loadHomeSections(); loadHomepageSettings(); loadContentPage($('#contentPageSlug').value || 'about'); }
+    if (view === 'trending') loadTrendingManager();
+    if (view === 'sapua') loadSapuaItems();
     if (view === 'complaints') loadComplaints();
     if (view === 'analytics') loadAnalytics();
   }
@@ -914,6 +916,97 @@
       setMessage($('#homepageSettingsMessage'),'Homepage settings loaded.',false);
     } catch(error) { setMessage($('#homepageSettingsMessage'),`${error.message||'Could not load homepage settings.'} Run homepage-control-complaints-migration.sql in Supabase first.`,true); }
   }
+
+  let activeTrendingIndex = -1;
+  async function readSiteSettings() {
+    const {data,error}=await client.from('site_settings').select('settings').eq('id',1).maybeSingle();
+    if(error) throw error;
+    const defaults=[
+      {key:'all',title:'All Trending Prompts',subtitle:'',image:'assets/trending-all.svg',url:'#latest',action:'all'},
+      {key:'sapua',title:'Sapua Video Prompt',subtitle:'',image:'assets/trending-sapua.svg',url:'sapua.html',action:'video'},
+      {key:'celebration',title:'All Celebration Prompt',subtitle:'Birthday, Wedding, Festival, Engagement, Mehendi, All Prompts',image:'assets/trending-celebration.svg',url:'#latest',action:'celebration'},
+      {key:'photo',title:'Photo Editing Prompts',subtitle:'Portrait, Couple, Fashion, Saree and Creative Photo Prompts',image:'assets/trending-photo.svg',url:'#latest',action:'photo'}
+    ];
+    const settings=data?.settings||{};
+    return {settings,cards:defaults.map((item,i)=>({...item,...((settings.trendingCards||[])[i]||{})}))};
+  }
+  async function loadTrendingManager(){
+    const host=$('#trendingManagementGrid'); if(!host)return;
+    host.innerHTML='<div class="loading-row">Loading trending cards…</div>';
+    try{
+      const {cards}=await readSiteSettings();
+      host.innerHTML=cards.map((card,i)=>`<button type="button" class="trend-manage-card" data-trend-index="${i}">
+        <span class="trend-manage-number">0${i+1}</span>
+        <span class="trend-manage-thumb"><img src="${escapeHtml(card.image||'')}" alt="" onerror="this.style.display='none'"></span>
+        <span class="trend-manage-copy"><strong>${escapeHtml(card.title)}</strong><small>${escapeHtml(card.subtitle||'No description')}</small><em>Edit this card →</em></span>
+      </button>`).join('');
+      $$('.trend-manage-card',host).forEach(btn=>btn.addEventListener('click',()=>openTrendingEditor(Number(btn.dataset.trendIndex),cards)));
+    }catch(error){host.innerHTML=`<div class="content-card empty-state">${escapeHtml(error.message)}</div>`;}
+  }
+  function openTrendingEditor(index,cards){
+    activeTrendingIndex=index;const card=cards[index];
+    $('#trendEditHeading').textContent=`Edit Trending Card ${index+1}`;
+    $('#trendTitle').value=card.title||'';$('#trendSubtitle').value=card.subtitle||'';
+    $('#trendImage').value=card.image||'';$('#trendUrl').value=card.url||'';
+    setMessage($('#trendEditMessage'),'');
+    $('#trendingEditDialog').showModal();
+  }
+  $('#closeTrendDialog').addEventListener('click',()=>$('#trendingEditDialog').close());
+  $('#cancelTrendEdit').addEventListener('click',()=>$('#trendingEditDialog').close());
+  $('#trendEditForm').addEventListener('submit',async e=>{
+    e.preventDefault();const btn=e.submitter;btn.disabled=true;
+    try{
+      const {settings,cards}=await readSiteSettings();
+      cards[activeTrendingIndex]={...cards[activeTrendingIndex],title:$('#trendTitle').value.trim(),subtitle:$('#trendSubtitle').value.trim(),image:$('#trendImage').value.trim(),url:$('#trendUrl').value.trim()};
+      const {error}=await client.from('site_settings').upsert({id:1,settings:{...settings,trendingCards:cards},updated_at:new Date().toISOString()},{onConflict:'id'});
+      if(error)throw error;
+      $('#trendingEditDialog').close();toast('Trending card saved.');loadTrendingManager();
+    }catch(error){setMessage($('#trendEditMessage'),error.message||'Could not save card.',true);}finally{btn.disabled=false;}
+  });
+
+  async function loadSapuaItems(){
+    const host=$('#sapuaAdminGrid');if(!host)return;
+    host.innerHTML='<div class="loading-row">Loading Sapua cards…</div>';
+    try{
+      const {data,error}=await client.from('sapua_items').select('*').order('sort_order',{ascending:true}).order('id',{ascending:true});
+      if(error)throw error;
+      host.innerHTML=data?.length?data.map(item=>`<article class="sapua-admin-card">
+        <img src="${escapeHtml(item.image_url)}" alt="" onerror="this.style.opacity=.15">
+        <div><strong>${escapeHtml(item.title)}</strong><small>${item.is_published?'Published':'Draft'} · ${escapeHtml(item.description||'')}</small>
+        <div class="sapua-admin-actions"><button type="button" data-sapua-edit="${item.id}">Edit</button><button type="button" data-sapua-delete="${item.id}">Delete</button></div></div></article>`).join(''):'<div class="content-card empty-state">No Sapua cards yet. Use Add Sapua card to create the first one.</div>';
+      $$('[data-sapua-edit]',host).forEach(b=>b.addEventListener('click',()=>editSapuaItem(data.find(x=>String(x.id)===b.dataset.sapuaEdit))));
+      $$('[data-sapua-delete]',host).forEach(b=>b.addEventListener('click',()=>deleteSapuaItem(b.dataset.sapuaDelete)));
+    }catch(error){host.innerHTML=`<div class="content-card empty-state">${escapeHtml(error.message)}<br>Run supabase/sapua-collection-migration.sql in Supabase SQL Editor.</div>`;}
+  }
+  function openSapuaEditor(item=null){
+    $('#sapuaEditorForm').reset();$('#sapuaRecordId').value=item?.id||'';
+    $('#sapuaEditorHeading').textContent=item?'Edit Sapua card':'Add Sapua card';
+    $('#sapuaTitle').value=item?.title||'';$('#sapuaDescription').value=item?.description||'';
+    $('#sapuaImage').value=item?.image_url||'';$('#sapuaVideo').value=item?.video_url||'';
+    $('#sapuaThumbnail').value=item?.thumbnail_url||'';$('#sapuaAbout').value=item?.about_text||'';
+    $('#sapuaPrompt').value=item?.prompt_text||'';$('#sapuaPublished').checked=item?.is_published!==false;
+    setMessage($('#sapuaEditorMessage'),'');$('#sapuaEditorDialog').showModal();
+  }
+  function editSapuaItem(item){openSapuaEditor(item);}
+  $('#addSapuaItemBtn').addEventListener('click',()=>openSapuaEditor());
+  $('#closeSapuaDialog').addEventListener('click',()=>$('#sapuaEditorDialog').close());
+  $('#cancelSapuaEdit').addEventListener('click',()=>$('#sapuaEditorDialog').close());
+  $('#sapuaEditorForm').addEventListener('submit',async e=>{
+    e.preventDefault();const btn=e.submitter;btn.disabled=true;
+    const record={title:$('#sapuaTitle').value.trim(),description:$('#sapuaDescription').value.trim(),image_url:$('#sapuaImage').value.trim(),video_url:$('#sapuaVideo').value.trim(),thumbnail_url:$('#sapuaThumbnail').value.trim(),about_text:$('#sapuaAbout').value.trim(),prompt_text:$('#sapuaPrompt').value.trim(),is_published:$('#sapuaPublished').checked};
+    try{
+      const id=$('#sapuaRecordId').value;
+      const query=id?client.from('sapua_items').update(record).eq('id',id):client.from('sapua_items').insert(record);
+      const {error}=await query;if(error)throw error;
+      $('#sapuaEditorDialog').close();toast('Sapua card saved.');loadSapuaItems();
+    }catch(error){setMessage($('#sapuaEditorMessage'),error.message||'Could not save Sapua card.',true);}finally{btn.disabled=false;}
+  });
+  async function deleteSapuaItem(id){
+    if(!confirm('Delete this Sapua card?'))return;
+    const {error}=await client.from('sapua_items').delete().eq('id',id);
+    if(error)toast(error.message,true);else{toast('Sapua card deleted.');loadSapuaItems();}
+  }
+
   $('#addHomeNavLinkBtn').addEventListener('click',()=>addHomeNavLink({label:'',url:'',enabled:true}));
   $('#homepageSettingsForm').addEventListener('submit',async event=>{
     event.preventDefault();const button=$('#saveHomepageSettingsBtn');button.disabled=true;setMessage($('#homepageSettingsMessage'),'Saving homepage settings…');
@@ -929,13 +1022,7 @@
         footer:{background:$('#homeFooterBg').value,textColor:$('#homeFooterText').value,fontFamily:$('#homeFooterFont').value,fontSize:Number($('#homeFooterFontSize').value)||13},
         contactEmail:$('#homeContactEmail').value.trim(),
         socials:[{platform:'WhatsApp',url:$('#homeSocialWhatsapp').value.trim()},{platform:'Instagram',url:$('#homeSocialInstagram').value.trim()},{platform:'Facebook',url:$('#homeSocialFacebook').value.trim()},{platform:'Threads',url:$('#homeSocialThreads').value.trim()}],
-        trendingCards:$$('.home-trending-editor',$('#homeTrendingCardEditors')).map((row,index)=>({
-          ...defaultTrendingCards[index],
-          title:$('.home-trend-title',row).value.trim(),
-          subtitle:$('.home-trend-subtitle',row).value.trim(),
-          image:$('.home-trend-image',row).value.trim(),
-          url:$('.home-trend-url',row).value.trim()
-        }))
+        trendingCards:Array.isArray(current.trendingCards)&&current.trendingCards.length===4?current.trendingCards:defaultTrendingCards
       };
       for(const social of settings.socials){if(social.url&&!/^https?:\/\//i.test(social.url))throw new Error(`${social.platform} link must start with https:// or http://.`);}
       const {error}=await client.from('site_settings').upsert({id:1,settings,updated_at:new Date().toISOString()},{onConflict:'id'});if(error)throw error;

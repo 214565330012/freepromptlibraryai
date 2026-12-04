@@ -471,3 +471,18 @@
 .home-trending-editor label{display:grid;gap:5px;font-size:10px;font-weight:700;color:#77738c}
 .home-trending-editor input{width:100%;min-width:0}
 @media(max-width:760px){.home-trending-editor-grid{grid-template-columns:1fr}}
+
+/* V27: separate Trending and Sapua admin workspaces */
+.trend-manage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.trend-manage-card{display:grid;grid-template-columns:90px 1fr;gap:16px;align-items:center;text-align:left;padding:16px;border:1px solid var(--line,#e7e5ef);border-radius:16px;background:#fff;cursor:pointer;color:inherit}
+.trend-manage-card:hover{border-color:#8870d7;box-shadow:0 8px 24px #33206b12}
+.trend-manage-number{grid-column:1/-1;color:#7760c6;font-size:12px;font-weight:800}
+.trend-manage-thumb{width:90px;height:90px;border-radius:12px;overflow:hidden;background:#f0eef8}
+.trend-manage-thumb img{width:100%;height:100%;object-fit:cover}
+.trend-manage-copy{display:grid;gap:7px}.trend-manage-copy small{color:#777;line-height:1.4}.trend-manage-copy em{font-style:normal;color:#7358c7;font-weight:700;font-size:12px}
+.sapua-admin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.sapua-admin-card{overflow:hidden;border:1px solid var(--line,#e7e5ef);border-radius:15px;background:#fff}
+.sapua-admin-card>img{width:100%;height:230px;object-fit:cover;display:block;background:#f0eef8}
+.sapua-admin-card>div{padding:14px;display:grid;gap:8px}.sapua-admin-card small{color:#777}
+.sapua-admin-actions{display:flex;gap:8px}.sapua-admin-actions button{border:1px solid #ddd6ee;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;color:#6651aa}
+@media(max-width:760px){.trend-manage-grid,.sapua-admin-grid{grid-template-columns:1fr}.trend-manage-card{grid-template-columns:72px 1fr}.trend-manage-thumb{width:72px;height:82px}.sapua-admin-card>img{height:280px}}

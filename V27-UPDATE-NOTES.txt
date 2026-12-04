@@ -1,0 +1,28 @@
+V27 UPDATE — SEPARATE TRENDING MANAGEMENT + SAPUA COLLECTION
+
+1. Added a dedicated Admin sidebar item: Trending Cards Management.
+   - Four separate selectable card tiles.
+   - Clicking a tile opens its own edit dialog.
+   - Saves title, description, image path/URL and destination URL to existing site_settings.settings JSONB.
+   - This is separate from Homepage Builder.
+
+2. Added a dedicated Admin sidebar item: Sapua Collection.
+   - Add, edit, delete and publish/unpublish Sapua cards.
+   - Fields: title, short description, portrait story image URL, video URL, thumbnail URL, About and Prompt.
+   - Added public sapua.html collection and individual story view.
+   - Collection layout shows five cards per row on wide desktop, three on medium screens, two on mobile.
+   - Story page shows video player and thumbnail side-by-side on desktop, then About and Prompt with Copy Prompt.
+
+REQUIRED DATABASE STEP
+- Run supabase/sapua-collection-migration.sql once in Supabase SQL Editor.
+- Do not rerun if it has already succeeded; it is additive and uses CREATE TABLE IF NOT EXISTS.
+- No existing prompt/category/site_settings rows are deleted or modified by this migration.
+
+DEPLOY
+- Upload the complete ZIP preserving the freepromptlibraryai-main root folder.
+- Verify Admin > Trending Cards Management and Admin > Sapua Collection.
+- Verify public /sapua.html after adding and publishing a Sapua card.
+
+CHECKS
+- JavaScript syntax and ZIP integrity should be checked before deployment.
+- This ZIP does not prove live Supabase migration or production deployment; perform those steps separately.

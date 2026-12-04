@@ -68,6 +68,8 @@
         <button class="nav-item" type="button" data-view="categories"><span class="nav-icon">◇</span><span>Categories</span></button>
         <button class="nav-item" type="button" data-view="media"><span class="nav-icon">▧</span><span>Media library</span></button>
         <button class="nav-item" type="button" data-view="homepage"><span class="nav-icon">▦</span><span>Homepage builder</span></button>
+        <button class="nav-item" type="button" data-view="trending"><span class="nav-icon">✦</span><span>Trending Cards Management</span></button>
+        <button class="nav-item" type="button" data-view="sapua"><span class="nav-icon">▶</span><span>Sapua Collection</span></button>
         <button class="nav-item" type="button" data-view="complaints"><span class="nav-icon">✉</span><span>Complaints</span><span class="nav-count" id="navComplaintCount">0</span></button>
         <button class="nav-item" type="button" data-view="analytics"><span class="nav-icon">⌁</span><span>Analytics</span></button>
       </nav>
@@ -134,6 +136,41 @@
           </dialog>
         </section>
 
+        <section class="view-panel" data-panel="trending">
+          <div class="page-heading"><div><div class="eyebrow">HOMEPAGE FEATURED CONTENT</div><h1>Trending Cards Management</h1><p>દરેક કાર્ડ અલગથી પસંદ કરીને તેની વિગતો Edit કરો.</p></div></div>
+          <div id="trendingManagementGrid" class="trend-manage-grid"></div>
+          <dialog id="trendingEditDialog" class="builder-edit-dialog">
+            <div class="builder-dialog-head"><div><span class="eyebrow">TRENDING CARD</span><h2 id="trendEditHeading">Edit card</h2></div><button class="builder-dialog-close" id="closeTrendDialog" type="button">×</button></div>
+            <form id="trendEditForm" class="builder-settings-form">
+              <label>Card title<input id="trendTitle" maxlength="90" required></label>
+              <label>Short description<input id="trendSubtitle" maxlength="180"></label>
+              <label>Image path or URL<input id="trendImage" maxlength="500"></label>
+              <label>Click destination / page link<input id="trendUrl" maxlength="500" required></label>
+              <div class="builder-form-actions"><p id="trendEditMessage" class="form-message" role="status"></p><button class="btn btn-secondary" id="cancelTrendEdit" type="button">Cancel</button><button class="btn btn-primary" type="submit">Save card</button></div>
+            </form>
+          </dialog>
+        </section>
+
+        <section class="view-panel" data-panel="sapua">
+          <div class="page-heading"><div><div class="eyebrow">SAPUA VIDEO LIBRARY</div><h1>Sapua Collection Management</h1><p>અહીંથી Sapua ના Portrait Cards, video links, thumbnails, About અને Prompt મેનેજ કરો.</p></div><button class="btn btn-primary" id="addSapuaItemBtn" type="button">＋ Add Sapua card</button></div>
+          <div id="sapuaAdminGrid" class="sapua-admin-grid"><div class="loading-row">Loading Sapua cards…</div></div>
+          <dialog id="sapuaEditorDialog" class="builder-edit-dialog">
+            <div class="builder-dialog-head"><div><span class="eyebrow">SAPUA COLLECTION</span><h2 id="sapuaEditorHeading">Add Sapua card</h2></div><button class="builder-dialog-close" id="closeSapuaDialog" type="button">×</button></div>
+            <form id="sapuaEditorForm" class="builder-settings-form">
+              <input type="hidden" id="sapuaRecordId">
+              <label>Title<input id="sapuaTitle" maxlength="120" required></label>
+              <label>Short description<textarea id="sapuaDescription" rows="2" maxlength="500"></textarea></label>
+              <label>Portrait story image URL<input id="sapuaImage" type="url" maxlength="1000" required placeholder="https://…"></label>
+              <label>Video URL (YouTube / MP4)<input id="sapuaVideo" type="url" maxlength="1000" required placeholder="https://…"></label>
+              <label>Video thumbnail URL<input id="sapuaThumbnail" type="url" maxlength="1000" placeholder="https://…"></label>
+              <label>About<textarea id="sapuaAbout" rows="4"></textarea></label>
+              <label>Prompt<textarea id="sapuaPrompt" rows="7"></textarea></label>
+              <label class="toggle-field"><span><b>Publish on website</b><small>Uncheck to keep this card as a draft.</small></span><input id="sapuaPublished" type="checkbox" checked></label>
+              <div class="builder-form-actions"><p id="sapuaEditorMessage" class="form-message" role="status"></p><button class="btn btn-secondary" id="cancelSapuaEdit" type="button">Cancel</button><button class="btn btn-primary" type="submit">Save Sapua card</button></div>
+            </form>
+          </dialog>
+        </section>
+
         <section class="view-panel" data-panel="media">
           <div class="page-heading"><div><div class="eyebrow">VISUAL ASSETS</div><h1>Media library</h1><p>Sample images attached to your prompts.</p></div><span class="subtle-chip" id="mediaCount">0 images</span></div><div class="media-grid" id="mediaGrid"><div class="content-card loading-row">Loading media…</div></div>
         </section>
@@ -181,9 +218,6 @@
               </div>
               <div class="builder-form-actions"><p id="homepageSettingsMessage" class="form-message" role="status" aria-live="polite"></p><button class="btn btn-primary" type="submit" id="saveHomepageSettingsBtn" hidden>Save</button></div>
             
-              <div class="builder-settings-subhead"><strong>Trending Cards Management</strong><span>Edit the four homepage cards, their images, captions and destination links.</span></div>
-              <div id="homeTrendingCardEditors" class="home-trending-editor-grid"></div>
-              <p class="form-hint">For the Sapua card, enter the future Sapua collection page link here (for example: sapua.html). The page will be added in the next phase.</p>
 </form>
           </section>
 
