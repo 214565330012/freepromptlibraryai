@@ -484,6 +484,29 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
   const emailLink = $('#footerEmailLink');
   if (emailLink) { emailLink.href = 'page.html?slug=contact'; emailLink.textContent = email ? `Email: ${email}` : siteText('emailUs'); }
   renderConfiguredSocials(Array.isArray(settings.socials) ? settings.socials : []);
+  if (Array.isArray(settings.trendingCards) && settings.trendingCards.length) {
+    const host=document.querySelector('.trending-grid');
+    if(host){
+      const defaults=[
+        {action:'all',alt:'Trending prompts'},
+        {action:'video',alt:'Sapua video prompts'},
+        {action:'celebration',alt:'Celebration prompts'},
+        {action:'photo',alt:'Photo editing prompts'}
+      ];
+      host.innerHTML=settings.trendingCards.slice(0,4).map((card,index)=>{
+        const fallback=defaults[index]||defaults[0];
+        const safe=(value)=>String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        const href=card.url||'#latest';
+        const internalAction=(href==='#latest'||href==='#photo'||href==='#video'||href==='#celebration')?(card.action||fallback.action):'';
+        return `<a class="trending-card" href="${safe(href)}"${internalAction?` data-trend-action="${safe(internalAction)}"`:''}>
+          <img src="${safe(card.image||'')}" alt="${safe(card.title||fallback.alt)}" loading="lazy">
+          <div class="trending-card-title">${safe(card.title||'')}</div>
+          ${card.subtitle?`<div class="trending-card-subtitle">${safe(card.subtitle)}</div>`:''}
+        </a>`;
+      }).join('');
+    }
+  }
+
 }
 function renderConfiguredSocials(socials) {
   const visible = socials.filter(item => item && item.url && /^https?:\/\//i.test(item.url));
@@ -529,8 +552,10 @@ $('#pagination').addEventListener('click', (event) => {
 });
 
 // Trending cards open the corresponding prompt collection below.
-document.querySelectorAll('[data-trend-action]').forEach((card) => {
-  card.addEventListener('click', (event) => {
+document.addEventListener('click', (event) => {
+  const card = event.target.closest('[data-trend-action]');
+  if (!card) return;
+  {
     event.preventDefault();
     const action = card.dataset.trendAction;
     appliedSearchTerm = '';
@@ -544,7 +569,7 @@ document.querySelectorAll('[data-trend-action]').forEach((card) => {
     currentPage = 1;
     render();
     $('#latest').scrollIntoView({behavior:'smooth', block:'start'});
-  });
+  }
 });
 
 const fallbackCategories = ['Photo Editing','Gemini Photo','Couple','Wedding','Saree','Birthday','Festival','3D Cartoon','Video Generation','Photo to Video','Cinematic','YouTube Thumbnail','Family','Fashion','Travel','Nature','Product','Dance','Logo','Sports','Background'];

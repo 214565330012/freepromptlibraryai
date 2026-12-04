@@ -1,0 +1,9 @@
+V26 TRENDING CARDS MANAGEMENT
+
+- Added four editable Trending Card records to Admin > Homepage Builder.
+- Each card supports title, short description, image path/URL and destination/page link.
+- Settings are stored in the existing site_settings.settings JSONB record; no new SQL migration is required.
+- Public homepage renders the saved four cards from site_settings.
+- The Sapua card link can be set to sapua.html, but the dedicated Sapua collection/video page is not part of this version yet.
+- No existing prompt/category records were modified and no existing files were deleted.
+- Deploy and verify in the live site after upload.

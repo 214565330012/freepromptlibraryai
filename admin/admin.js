@@ -858,6 +858,25 @@
     contactEmail:'',
     socials:[{platform:'WhatsApp',url:''},{platform:'Instagram',url:''},{platform:'Facebook',url:''},{platform:'Threads',url:''}]
   };
+  const defaultTrendingCards = [
+    {key:'all',title:'All Trending Prompts',subtitle:'',image:'assets/trending-all.svg',url:'#latest',action:'all'},
+    {key:'sapua',title:'Sapua Video Prompt',subtitle:'',image:'assets/trending-sapua.svg',url:'sapua.html',action:'video'},
+    {key:'celebration',title:'All Celebration Prompt',subtitle:'Birthday, Wedding, Festival, Engagement, Mehendi, All Prompts',image:'assets/trending-celebration.svg',url:'#latest',action:'celebration'},
+    {key:'photo',title:'Photo Editing Prompts',subtitle:'Portrait, Couple, Fashion, Saree and Creative Photo Prompts',image:'assets/trending-photo.svg',url:'#latest',action:'photo'}
+  ];
+  function renderTrendingCardEditors(cards=defaultTrendingCards){
+    const host=$('#homeTrendingCardEditors'); if(!host)return;
+    host.innerHTML=defaultTrendingCards.map((base,index)=>{
+      const card={...base,...(cards[index]||{})};
+      return `<article class="home-trending-editor">
+        <div class="home-trending-editor-head"><strong>${index+1}. ${escapeHtml(base.title)}</strong><small>${index===1?'Sapua collection link can be set here.':'Homepage trending card'}</small></div>
+        <label>Card title<input class="home-trend-title" maxlength="90" value="${escapeHtml(card.title||'')}"></label>
+        <label>Short description<input class="home-trend-subtitle" maxlength="180" value="${escapeHtml(card.subtitle||'')}"></label>
+        <label>Image path or URL<input class="home-trend-image" maxlength="500" value="${escapeHtml(card.image||'')}"></label>
+        <label>Click destination / page link<input class="home-trend-url" maxlength="500" value="${escapeHtml(card.url||'')}" placeholder="#latest or sapua.html"></label>
+      </article>`;
+    }).join('');
+  }
   const mergeSettings = (base, incoming) => ({...base, ...(incoming || {})});
   function addHomeNavLink(data = {}) {
     const row=document.createElement('div');row.className='builder-nav-link-row';
@@ -878,7 +897,8 @@
         search:mergeSettings(defaultHomepageSettings.search,saved.search),
         footer:mergeSettings(defaultHomepageSettings.footer,saved.footer),
         navLinks:Array.isArray(saved.navLinks)?saved.navLinks:defaultHomepageSettings.navLinks,
-        socials:Array.isArray(saved.socials)?saved.socials:defaultHomepageSettings.socials
+        socials:Array.isArray(saved.socials)?saved.socials:defaultHomepageSettings.socials,
+        trendingCards:Array.isArray(saved.trendingCards)?saved.trendingCards:defaultTrendingCards
       };
       const {hero,search,footer}=state.siteSettings;
       $('#homeHeroTitle1').value=hero.title1||'';$('#homeHeroTitle2').value=hero.title2||'';$('#homeHeroSubtitle').value=hero.subtitle||'';
@@ -890,6 +910,7 @@
       const socialMap=Object.fromEntries(state.siteSettings.socials.map(x=>[String(x.platform||'').toLowerCase(),x.url||'']));
       $('#homeSocialWhatsapp').value=socialMap.whatsapp||'';$('#homeSocialInstagram').value=socialMap.instagram||'';$('#homeSocialFacebook').value=socialMap.facebook||'';$('#homeSocialThreads').value=socialMap.threads||'';
       $('#homeNavLinkList').innerHTML='';state.siteSettings.navLinks.forEach(addHomeNavLink);
+      renderTrendingCardEditors(state.siteSettings.trendingCards);
       setMessage($('#homepageSettingsMessage'),'Homepage settings loaded.',false);
     } catch(error) { setMessage($('#homepageSettingsMessage'),`${error.message||'Could not load homepage settings.'} Run homepage-control-complaints-migration.sql in Supabase first.`,true); }
   }
@@ -907,7 +928,14 @@
         navLinks,
         footer:{background:$('#homeFooterBg').value,textColor:$('#homeFooterText').value,fontFamily:$('#homeFooterFont').value,fontSize:Number($('#homeFooterFontSize').value)||13},
         contactEmail:$('#homeContactEmail').value.trim(),
-        socials:[{platform:'WhatsApp',url:$('#homeSocialWhatsapp').value.trim()},{platform:'Instagram',url:$('#homeSocialInstagram').value.trim()},{platform:'Facebook',url:$('#homeSocialFacebook').value.trim()},{platform:'Threads',url:$('#homeSocialThreads').value.trim()}]
+        socials:[{platform:'WhatsApp',url:$('#homeSocialWhatsapp').value.trim()},{platform:'Instagram',url:$('#homeSocialInstagram').value.trim()},{platform:'Facebook',url:$('#homeSocialFacebook').value.trim()},{platform:'Threads',url:$('#homeSocialThreads').value.trim()}],
+        trendingCards:$$('.home-trending-editor',$('#homeTrendingCardEditors')).map((row,index)=>({
+          ...defaultTrendingCards[index],
+          title:$('.home-trend-title',row).value.trim(),
+          subtitle:$('.home-trend-subtitle',row).value.trim(),
+          image:$('.home-trend-image',row).value.trim(),
+          url:$('.home-trend-url',row).value.trim()
+        }))
       };
       for(const social of settings.socials){if(social.url&&!/^https?:\/\//i.test(social.url))throw new Error(`${social.platform} link must start with https:// or http://.`);}
       const {error}=await client.from('site_settings').upsert({id:1,settings,updated_at:new Date().toISOString()},{onConflict:'id'});if(error)throw error;
