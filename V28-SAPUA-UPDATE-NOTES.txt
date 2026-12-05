@@ -1,0 +1,19 @@
+V28 UPDATE — SAPUA SHARED ABOUT, DEFAULT PROMPT AND VIDEO EMBED
+
+Changes:
+1. Sapua detail page now shows the title first, followed immediately by one shared About section in English and Hindi.
+2. The shared About instructions are used for every Sapua card, including cards already in the database and newly added cards.
+3. The copy action is now a separate box directly above the Video Prompt box.
+4. Added a useful starter 10-second vertical 9:16 Sapua video prompt as the default for new cards and as a fallback when a card has no prompt text.
+5. The Sapua Admin editor now pre-fills a default title, the uploaded Sapua character image, the supplied Instagram Reel URL, shared About instructions and the starter prompt.
+6. Sapua video playback now supports Instagram Reel URLs in addition to YouTube and MP4.
+7. Added the uploaded Sapua character image to assets/sapua-character-reference.webp.
+
+Database:
+- No new SQL migration is required. The existing sapua_items table already contains the fields used by these changes.
+- Existing per-card about_text values are not deleted from the database; the Sapua public page displays the shared About instructions consistently.
+- Existing card images, prompt cards, homepage content, categories and other website files are preserved.
+
+Deployment checks:
+- JavaScript syntax and ZIP integrity should be checked after this update.
+- Live Supabase data and deployed Instagram embed playback cannot be verified from this ZIP build environment.

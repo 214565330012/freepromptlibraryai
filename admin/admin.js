@@ -978,13 +978,40 @@
       $$('[data-sapua-delete]',host).forEach(b=>b.addEventListener('click',()=>deleteSapuaItem(b.dataset.sapuaDelete)));
     }catch(error){host.innerHTML=`<div class="content-card empty-state">${escapeHtml(error.message)}<br>Run supabase/sapua-collection-migration.sql in Supabase SQL Editor.</div>`;}
   }
+  const DEFAULT_SAPUA_TITLE = 'Sapua Video Prompt';
+  const DEFAULT_SAPUA_VIDEO_URL = 'https://www.instagram.com/reel/DfHvhxiscEb/';
+  const DEFAULT_SAPUA_IMAGE_URL = 'https://freepromptlibraryai.pages.dev/assets/sapua-character-reference.webp';
+  const DEFAULT_SAPUA_ABOUT = `ENGLISH
+1. Watch the video first.
+2. Download the Sapua character photo shown above.
+3. Copy the video prompt below.
+4. Open the Google Flow AI app, or search for Flow AI in Chrome.
+5. Start a new project, choose Video, set the aspect ratio to 9:16, and set the duration to 10 seconds.
+6. Select the Sapua photo and paste the copied prompt.
+7. Wait for the video to finish generating.
+8. Open the video in any editing app, add funny clips or sound effects if you like, and export it.
+
+HINDI
+1. सबसे पहले ऊपर दिया गया वीडियो देखें।
+2. उसके बाद ऊपर दी गई Sapua की फोटो डाउनलोड करें।
+3. अब नीचे दिया गया Video Prompt कॉपी करें।
+4. Google Flow AI ऐप खोलें या Chrome में Flow AI सर्च करें।
+5. New Project में जाकर Video चुनें, Aspect Ratio 9:16 रखें और Duration 10 सेकंड सेट करें।
+6. Sapua की फोटो चुनें और कॉपी किया हुआ Prompt पेस्ट करें।
+7. थोड़ी देर इंतज़ार करें; आपका वीडियो बन जाएगा।
+8. वीडियो को किसी भी Editing App में खोलें, चाहें तो Funny Clips या Sound Effects जोड़ें और Export कर लें।`;
+  const DEFAULT_SAPUA_PROMPT = `Use the uploaded Sapua character image as the exact character reference. Create a 10-second vertical 9:16 video. Preserve the same green snake body, yellow belly, face, large expressive eyes, and overall character identity. Animate natural head movement, lively facial reactions, and small expressive gestures. Keep the character centered and maintain consistent proportions, colors, and appearance throughout the video. Use smooth, believable motion and a clean, softly blurred outdoor background. Start immediately with an engaging action and finish with a clear ending. Do not redesign the character, add captions or logos, or introduce extra characters.`;
   function openSapuaEditor(item=null){
     $('#sapuaEditorForm').reset();$('#sapuaRecordId').value=item?.id||'';
     $('#sapuaEditorHeading').textContent=item?'Edit Sapua card':'Add Sapua card';
-    $('#sapuaTitle').value=item?.title||'';$('#sapuaDescription').value=item?.description||'';
-    $('#sapuaImage').value=item?.image_url||'';$('#sapuaVideo').value=item?.video_url||'';
-    $('#sapuaThumbnail').value=item?.thumbnail_url||'';$('#sapuaAbout').value=item?.about_text||'';
-    $('#sapuaPrompt').value=item?.prompt_text||'';$('#sapuaPublished').checked=item?.is_published!==false;
+    $('#sapuaTitle').value=item?.title||DEFAULT_SAPUA_TITLE;
+    $('#sapuaDescription').value=item?.description||'Create a funny Sapua video with Google Flow AI.';
+    $('#sapuaImage').value=item?.image_url||DEFAULT_SAPUA_IMAGE_URL;
+    $('#sapuaVideo').value=item?.video_url||DEFAULT_SAPUA_VIDEO_URL;
+    $('#sapuaThumbnail').value=item?.thumbnail_url||DEFAULT_SAPUA_IMAGE_URL;
+    $('#sapuaAbout').value=DEFAULT_SAPUA_ABOUT;
+    $('#sapuaPrompt').value=item?.prompt_text||DEFAULT_SAPUA_PROMPT;
+    $('#sapuaPublished').checked=item?.is_published!==false;
     setMessage($('#sapuaEditorMessage'),'');$('#sapuaEditorDialog').showModal();
   }
   function editSapuaItem(item){openSapuaEditor(item);}
@@ -993,7 +1020,7 @@
   $('#cancelSapuaEdit').addEventListener('click',()=>$('#sapuaEditorDialog').close());
   $('#sapuaEditorForm').addEventListener('submit',async e=>{
     e.preventDefault();const btn=e.submitter;btn.disabled=true;
-    const record={title:$('#sapuaTitle').value.trim(),description:$('#sapuaDescription').value.trim(),image_url:$('#sapuaImage').value.trim(),video_url:$('#sapuaVideo').value.trim(),thumbnail_url:$('#sapuaThumbnail').value.trim(),about_text:$('#sapuaAbout').value.trim(),prompt_text:$('#sapuaPrompt').value.trim(),is_published:$('#sapuaPublished').checked};
+    const record={title:$('#sapuaTitle').value.trim(),description:$('#sapuaDescription').value.trim(),image_url:$('#sapuaImage').value.trim(),video_url:$('#sapuaVideo').value.trim(),thumbnail_url:$('#sapuaThumbnail').value.trim(),about_text:$('#sapuaAbout').value.trim()||DEFAULT_SAPUA_ABOUT,prompt_text:$('#sapuaPrompt').value.trim()||DEFAULT_SAPUA_PROMPT,is_published:$('#sapuaPublished').checked};
     try{
       const id=$('#sapuaRecordId').value;
       const query=id?client.from('sapua_items').update(record).eq('id',id):client.from('sapua_items').insert(record);
