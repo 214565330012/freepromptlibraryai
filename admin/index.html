@@ -165,6 +165,10 @@
               <label>Upload Video Thumbnail (optional)<input id="sapuaThumbnailFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><small>If you leave this empty, the Sapua photo will also be used as the thumbnail.</small><img id="sapuaThumbnailPreview" class="sapua-upload-preview" alt="Video thumbnail preview" hidden><input id="sapuaThumbnail" type="url" maxlength="1000" readonly placeholder="Thumbnail URL will appear here"></label>
               <label>About<textarea id="sapuaAbout" rows="4"></textarea></label>
               <label>Prompt<textarea id="sapuaPrompt" rows="7"></textarea></label>
+              <div class="sapua-sections-editor">
+                <div class="sapua-sections-editor-head"><div><strong>Extra content sections</strong><small>Add unlimited sections that appear below How to Use on the Sapua detail page.</small></div><button class="btn btn-outline btn-small" id="addSapuaContentSection" type="button">＋ Add section</button></div>
+                <div id="sapuaContentSectionsList" class="sapua-content-sections-list"></div>
+              </div>
               <label class="toggle-field"><span><b>Publish on website</b><small>Uncheck to keep this card as a draft.</small></span><input id="sapuaPublished" type="checkbox" checked></label>
               <div class="builder-form-actions"><p id="sapuaEditorMessage" class="form-message" role="status"></p><button class="btn btn-secondary" id="cancelSapuaEdit" type="button">Cancel</button><button class="btn btn-primary" type="submit">Save Sapua card</button></div>
             </form>

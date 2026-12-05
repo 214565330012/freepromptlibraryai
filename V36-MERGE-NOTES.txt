@@ -1,0 +1,21 @@
+FreePromptLibraryAI V36 – Latest ZIP + V35 Sections Merge
+
+Base: user's latest uploaded freepromptlibraryai-main (7).zip.
+Merged feature: V35 repeatable Sapua content sections.
+
+Preserved from latest ZIP:
+- All existing prompt cards, category data/files, assets, admin/homepage files and current V34 Sapua header/footer/modal fixes.
+- Existing Sapua image assets and current uploaded content.
+- Existing SQL migrations and site configuration files.
+
+Added from V35:
+- Unlimited repeatable extra content sections in Sapua Add/Edit popup.
+- Section heading, description, optional clickable link heading + URL, and optional image upload.
+- Public Sapua detail page renders sections below How to Use.
+- Additive SQL migration: supabase/sapua-content-sections-migration.sql.
+
+Important:
+1. Run the new Sapua content sections migration once in Supabase SQL Editor.
+2. Do not rerun sapua-collection-migration.sql.
+3. No existing cards or prompts should be deleted by this additive column migration.
+4. This ZIP was merged and structurally validated. Live Supabase/Cloudflare runtime testing has not been performed.

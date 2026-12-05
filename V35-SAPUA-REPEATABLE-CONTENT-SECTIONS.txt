@@ -1,0 +1,14 @@
+FreePromptLibraryAI V35 – Repeatable Sapua content sections
+
+New capability:
+- Admin > Sapua Collection > Add/Edit card now has an "Extra content sections" area.
+- Click "+ Add section" to add as many sections as needed.
+- Each section supports a large heading, description text, optional clickable link heading + URL, and optional image upload.
+- Uploaded section images use the existing public image upload flow (JPG/PNG/WebP/AVIF, max 5 MB).
+- Sections appear below the existing How to Use box on that Sapua detail page.
+- Each saved Sapua card keeps its own sections.
+
+IMPORTANT DATABASE STEP:
+Run supabase/sapua-content-sections-migration.sql once in Supabase SQL Editor.
+This is a new additive column only; it does not delete or overwrite existing Sapua cards, prompts, categories, or settings.
+No need to rerun the old V27 Sapua collection migration.

@@ -1020,6 +1020,52 @@ HINDI
 7. थोड़ी देर इंतज़ार करें; आपका वीडियो बन जाएगा।
 8. वीडियो को किसी भी Editing App में खोलें, चाहें तो Funny Clips या Sound Effects जोड़ें और Export कर लें।`;
   const DEFAULT_SAPUA_PROMPT = `Use the uploaded Sapua character image as the exact character reference. Create a 10-second vertical 9:16 video. Preserve the same green snake body, yellow belly, face, large expressive eyes, and overall character identity. Animate natural head movement, lively facial reactions, and small expressive gestures. Keep the character centered and maintain consistent proportions, colors, and appearance throughout the video. Use smooth, believable motion and a clean, softly blurred outdoor background. Start immediately with an engaging action and finish with a clear ending. Do not redesign the character, add captions or logos, or introduce extra characters.`;
+  function renderSapuaContentSections(sections=[]){
+    const host=$('#sapuaContentSectionsList'); if(!host)return;
+    host.innerHTML='';
+    (Array.isArray(sections)?sections:[]).forEach((section,index)=>{
+      const card=document.createElement('div');card.className='sapua-content-section-editor';
+      card.innerHTML=`<div class="sapua-content-section-top"><strong>Section ${index+1}</strong><button type="button" class="btn btn-danger btn-small sapua-remove-content-section">Remove</button></div>
+        <label>Section heading<input class="sapua-section-heading" maxlength="160" placeholder="Write a large section heading"></label>
+        <label>Description<textarea class="sapua-section-description" rows="3" placeholder="Write the section information / About text"></textarea></label>
+        <div class="sapua-section-link-grid"><label>Clickable link heading (optional)<input class="sapua-section-link-title" maxlength="120" placeholder="e.g. Open the tutorial"></label><label>Link URL (optional)<input class="sapua-section-link-url" type="url" maxlength="1000" placeholder="https://…"></label></div>
+        <label>Upload section photo (optional)<input class="sapua-section-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><small>Choose JPG, PNG, WebP or AVIF. Maximum 5 MB.</small></label>
+        <img class="sapua-section-image-preview" alt="Section image preview" hidden>
+        <input class="sapua-section-image-url" type="hidden">
+      `;
+      $('.sapua-section-heading',card).value=section.heading||'';
+      $('.sapua-section-description',card).value=section.description||'';
+      $('.sapua-section-link-title',card).value=section.link_title||'';
+      $('.sapua-section-link-url',card).value=section.link_url||'';
+      $('.sapua-section-image-url',card).value=section.image_url||'';
+      const preview=$('.sapua-section-image-preview',card);
+      if(section.image_url){preview.src=section.image_url;preview.hidden=false;}
+      host.appendChild(card);
+    });
+  }
+  $('#addSapuaContentSection').addEventListener('click',()=>{
+    const current=[...$$('.sapua-content-section-editor',$('#sapuaContentSectionsList'))].map(row=>({
+      heading:$('.sapua-section-heading',row).value,
+      description:$('.sapua-section-description',row).value,
+      link_title:$('.sapua-section-link-title',row).value,
+      link_url:$('.sapua-section-link-url',row).value,
+      image_url:$('.sapua-section-image-url',row).value
+    }));
+    current.push({});renderSapuaContentSections(current);
+    const rows=$$('.sapua-content-section-editor',$('#sapuaContentSectionsList'));rows[rows.length-1]?.scrollIntoView({block:'nearest',behavior:'smooth'});
+  });
+  $('#sapuaContentSectionsList').addEventListener('click',event=>{
+    const remove=event.target.closest('.sapua-remove-content-section');if(!remove)return;
+    remove.closest('.sapua-content-section-editor').remove();
+    $$('.sapua-content-section-editor',$('#sapuaContentSectionsList')).forEach((row,i)=>{$('.sapua-content-section-top strong',row).textContent=`Section ${i+1}`;});
+  });
+  $('#sapuaContentSectionsList').addEventListener('change',event=>{
+    const input=event.target.closest('.sapua-section-image-file');if(!input)return;
+    const file=input.files?.[0];if(!file)return;
+    const row=input.closest('.sapua-content-section-editor'),preview=$('.sapua-section-image-preview',row);
+    if(file.size>5*1024*1024){setMessage($('#sapuaEditorMessage'),'Section image must be 5 MB or smaller.',true);input.value='';return;}
+    preview.src=URL.createObjectURL(file);preview.hidden=false;
+  });
   function openSapuaEditor(item=null){
     $('#sapuaEditorForm').reset();$('#sapuaRecordId').value=item?.id||'';
     $('#sapuaEditorHeading').textContent=item?'Edit Sapua card':'Add Sapua card';
@@ -1033,6 +1079,7 @@ HINDI
     $('#sapuaThumbnail').value=item?.thumbnail_url||DEFAULT_SAPUA_IMAGE_URL;
     $('#sapuaAbout').value=DEFAULT_SAPUA_ABOUT;
     $('#sapuaPrompt').value=item?.prompt_text||DEFAULT_SAPUA_PROMPT;
+    renderSapuaContentSections(item?.content_sections||[]);
     $('#sapuaPublished').checked=item?.is_published!==false;
     setMessage($('#sapuaEditorMessage'),'');$('#sapuaEditorDialog').showModal();
   }
@@ -1062,7 +1109,24 @@ HINDI
       if(thumbnailFile){setMessage($('#sapuaEditorMessage'),'Uploading video thumbnail…');thumbnailUrl=await uploadPublicImage(thumbnailFile);$('#sapuaThumbnail').value=thumbnailUrl;}
       if(!imageUrl)throw new Error('Please upload a Sapua photo.');
       if(!thumbnailUrl)thumbnailUrl=imageUrl;
-      const record={title:$('#sapuaTitle').value.trim(),description:$('#sapuaDescription').value.trim(),image_url:imageUrl,video_url:$('#sapuaVideo').value.trim(),thumbnail_url:thumbnailUrl,about_text:$('#sapuaAbout').value.trim()||DEFAULT_SAPUA_ABOUT,prompt_text:$('#sapuaPrompt').value.trim()||DEFAULT_SAPUA_PROMPT,is_published:$('#sapuaPublished').checked};
+      const contentSections=[];
+      const sectionRows=$$('.sapua-content-section-editor',$('#sapuaContentSectionsList'));
+      for(let i=0;i<sectionRows.length;i++){
+        const row=sectionRows[i],heading=$('.sapua-section-heading',row).value.trim();
+        const description=$('.sapua-section-description',row).value.trim();
+        const linkTitle=$('.sapua-section-link-title',row).value.trim();
+        const linkUrl=$('.sapua-section-link-url',row).value.trim();
+        let sectionImage=$('.sapua-section-image-url',row).value.trim();
+        const sectionFile=$('.sapua-section-image-file',row).files?.[0];
+        if(sectionFile){setMessage($('#sapuaEditorMessage'),`Uploading section ${i+1} photo…`);sectionImage=await uploadPublicImage(sectionFile);}
+        if(linkUrl&&!/^https?:\/\//i.test(linkUrl))throw new Error(`Section ${i+1}: link must start with https:// or http://`);
+        if(heading||description||linkTitle||linkUrl||sectionImage){
+          if(!heading)throw new Error(`Please add a heading to section ${i+1}.`);
+          if(linkTitle&&!linkUrl)throw new Error(`Please add a URL for the link in section ${i+1}.`);
+          contentSections.push({heading,description,link_title:linkTitle,link_url:linkUrl,image_url:sectionImage});
+        }
+      }
+      const record={title:$('#sapuaTitle').value.trim(),description:$('#sapuaDescription').value.trim(),image_url:imageUrl,video_url:$('#sapuaVideo').value.trim(),thumbnail_url:thumbnailUrl,about_text:$('#sapuaAbout').value.trim()||DEFAULT_SAPUA_ABOUT,prompt_text:$('#sapuaPrompt').value.trim()||DEFAULT_SAPUA_PROMPT,content_sections:contentSections,is_published:$('#sapuaPublished').checked};
       const id=$('#sapuaRecordId').value;
       const query=id?client.from('sapua_items').update(record).eq('id',id):client.from('sapua_items').insert(record);
       const {error}=await query;if(error)throw error;

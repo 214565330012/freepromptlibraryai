@@ -55,6 +55,20 @@ HINDI
      const prompt=item.prompt_text||DEFAULT_SAPUA_PROMPT;
      $('#sapuaPromptText').textContent=prompt;
      $('#sapuaHowToUse').textContent=DEFAULT_HOW_TO_USE;
+     const extraHost=$('#sapuaExtraSections');
+     const extraSections=Array.isArray(item.content_sections)?item.content_sections:[];
+     extraHost.innerHTML=extraSections.map(section=>{
+       const heading=esc(section.heading||''),description=esc(section.description||'').replace(/\r?\n/g,'<br>');
+       const linkTitle=esc(section.link_title||''),linkUrl=String(section.link_url||'').trim();
+       const safeLink=/^https?:\/\//i.test(linkUrl)?esc(linkUrl):'';
+       const imageUrl=String(section.image_url||'').trim();
+       return `<section class="sapua-content-box sapua-extra-content-box">
+         ${heading?`<h2>${heading}</h2>`:''}
+         ${description?`<div class="sapua-extra-description">${description}</div>`:''}
+         ${safeLink&&linkTitle?`<p class="sapua-extra-link"><a href="${safeLink}" target="_blank" rel="noopener noreferrer">${linkTitle}</a></p>`:''}
+         ${/^https?:\/\//i.test(imageUrl)?`<img class="sapua-extra-image" src="${esc(imageUrl)}" alt="${heading}" loading="lazy">`:''}
+       </section>`;
+     }).join('');
      $('#sapuaCopyPrompt').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(prompt);$('#sapuaCopyPrompt').textContent='Copied!';}catch(_){$('#sapuaCopyPrompt').textContent='Copy unavailable';}});
      $('#sapuaBack').addEventListener('click',()=>location.href='sapua.html');
    }else{
