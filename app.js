@@ -496,7 +496,10 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
       host.innerHTML=settings.trendingCards.slice(0,4).map((card,index)=>{
         const fallback=defaults[index]||defaults[0];
         const safe=(value)=>String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-        const href=card.url||'#latest';
+        let href=card.url||'#latest';
+        // The second homepage trending card is the Sapua entry point.
+        // Keep old saved '#latest' / '#video' defaults working by routing them to the collection.
+        if(index===1 && (!card.url || card.url==='#latest' || card.url==='#video')) href='sapua.html';
         const internalAction=(href==='#latest'||href==='#photo'||href==='#video'||href==='#celebration')?(card.action||fallback.action):'';
         return `<a class="trending-card" href="${safe(href)}"${internalAction?` data-trend-action="${safe(internalAction)}"`:''}>
           <img src="${safe(card.image||'')}" alt="${safe(card.title||fallback.alt)}" loading="lazy">

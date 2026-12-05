@@ -1,0 +1,29 @@
+V29 FIX — SAPUA HOMEPAGE LINK + COLLECTION DATABASE REQUIREMENT
+
+Fixes:
+1. The homepage Sapua trending card now opens sapua.html instead of jumping to #latest.
+2. The dynamic homepage renderer also routes old saved default destinations (#latest or #video) for the second trending card to sapua.html. Explicit custom destinations saved in Admin are preserved.
+3. Admin Sapua video URL label now explicitly supports Instagram Reel, YouTube and MP4 links.
+
+IMPORTANT DATABASE STEP:
+The Sapua Collection uses the separate public.sapua_items table introduced in V27.
+If the V27 migration has NOT already been run successfully, run this file ONCE in Supabase SQL Editor:
+  supabase/sapua-collection-migration.sql
+
+Do not run it again if it has already succeeded.
+The Phase 1 Category Migration does NOT create the sapua_items table.
+After the table exists:
+  1. Open /admin/
+  2. Open Sapua Collection in the sidebar
+  3. Add Sapua card, fill image URL, video URL, thumbnail URL, and prompt
+  4. Keep Publish on website checked and Save
+  5. Open /sapua.html to see the published collection
+  6. Click a card to open sapua.html?id=<card-id>
+
+Existing prompts, categories, media, homepage settings and all other site data are preserved.
+No new SQL file is introduced; the existing V27 migration is the required one-time setup if not already applied.
+
+Validation:
+- JavaScript syntax checked for app.js and admin/admin.js and sapua.js.
+- ZIP integrity checked.
+- Live database and deployed site behavior still need verification after deployment.

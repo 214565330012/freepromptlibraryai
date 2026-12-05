@@ -1,0 +1,18 @@
+FreePromptLibraryAI V30 – Sapua portrait collection and detail pages
+
+Changes:
+- Sapua collection cards use portrait 9:16 images, matching the site's card-grid feel.
+- Every card is clickable and includes a Get Prompt button.
+- Each published Sapua card opens its own detail URL: sapua.html?id=<id>.
+- Detail page shows the character photo and linked video side-by-side, both in 9:16 frames.
+- Video preview supports YouTube, Instagram Reel and direct MP4 links. YouTube/MP4 attempt muted autoplay; Instagram autoplay depends on Instagram/browser permissions.
+- About appears below media; Video Prompt includes Copy Prompt; How to Use appears below the prompt.
+- No video file upload is required; paste a supported video URL in Admin.
+
+Database:
+- No new SQL required if the existing sapua_items migration already ran successfully.
+- Keep existing Supabase records and assets.
+
+Deploy:
+- Extract this ZIP and upload the contents of freepromptlibraryai-main to the existing GitHub repository, preserving the repository's existing project files.
+- Deploy through Cloudflare Pages.
