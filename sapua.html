@@ -1,18 +1,31 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Explore Sapua video prompts and stories on FreePromptLibraryAI"><title>Sapua Collection | FreePromptLibraryAI</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="sapua.css"></head>
 <body>
-<header class="sapua-header"><a href="index.html">← FreePromptLibraryAI</a><div><strong>Sapua Collection</strong><span>Video stories and ready-to-use prompts</span></div></header>
+<header class="home-topbar sapua-site-topbar">
+  <a class="home-topbar-brand" href="index.html" aria-label="FreePromptLibraryAI home"><span class="home-brand-mark">P</span><span><strong>FreePrompt<span>LibraryAI</span></strong><small>FREE PHOTO &amp; VIDEO PROMPTS</small></span></a>
+  <div class="sapua-centered-header-title">Sapua Collection</div>
+  <div class="site-controls"><a class="sapua-home-link" href="index.html">Home</a></div>
+</header>
 <main class="sapua-main">
 <section id="sapuaCollectionView"><div class="sapua-heading"><p>EXPLORE THE COLLECTION</p><h1>Sapua Video Prompts</h1><span>Choose a card to watch its video and get its prompt.</span></div><div id="sapuaCollectionGrid" class="sapua-collection-grid"><p>Loading Sapua prompts…</p></div></section>
 <section id="sapuaDetailView" hidden>
 <button class="sapua-back" id="sapuaBack" type="button">← All Sapua prompts</button>
 <h1 id="sapuaDetailTitle" class="sapua-detail-title">Sapua Video Prompt</h1><p id="sapuaDetailDescription" class="sapua-detail-description"></p>
 <div class="sapua-media-row">
-  <figure class="sapua-media-card"><img id="sapuaDetailPhoto" class="sapua-detail-photo" alt="Sapua character photo"><figcaption>Character Photo</figcaption></figure>
+  <figure class="sapua-media-card"><img id="sapuaDetailPhoto" class="sapua-detail-photo" alt="Sapua character photo"><a id="sapuaDownloadPhoto" class="sapua-download-photo" href="#" download="sapua-character.webp">Download Sapua Photo</a><figcaption>Character Photo</figcaption></figure>
   <figure class="sapua-media-card"><div id="sapuaVideoHost" class="sapua-video-host"></div><figcaption>Video Preview</figcaption></figure>
 </div>
 <section class="sapua-content-box sapua-about-box"><h2>About</h2><div id="sapuaAboutText"></div></section>
 <section class="sapua-content-box sapua-prompt-box"><div class="sapua-prompt-heading"><h2>Video Prompt</h2><button id="sapuaCopyPrompt" type="button">Copy Prompt</button></div><pre id="sapuaPromptText"></pre></section>
 <section class="sapua-content-box sapua-howto-box"><h2>How to Use</h2><div id="sapuaHowToUse"></div></section>
 </section>
-</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="sapua.js"></script></body></html>
+</main>
+<footer id="detailFooter" class="detail-footer site-footer sapua-site-footer">
+  <div class="footer-grid">
+    <div class="footer-brand-column"><a class="footer-logo" href="index.html">FreePrompt<span>LibraryAI</span></a><p>Free AI photo editing and video prompts.</p></div>
+    <div class="footer-info-column"><h3>Information</h3><div><a href="page.html?slug=about">About Us</a><a href="page.html?slug=contact">Contact Us</a><a href="page.html?slug=privacy">Privacy Policy</a><a href="page.html?slug=terms">Terms &amp; Conditions</a></div></div>
+    <div class="footer-support-column"><h3>Support</h3><div><a href="page.html?slug=disclaimer">Disclaimer</a><a href="page.html?slug=dmca">DMCA</a><a href="page.html?slug=contact#complaint">Complaint / Suggestion</a><a href="page.html?slug=contact">Contact Us</a></div></div>
+  </div>
+  <div class="footer-bottom">© FreePromptLibraryAI. All rights reserved.</div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="sapua.js"></script></body></html>

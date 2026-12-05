@@ -49,6 +49,7 @@ HINDI
      $('#sapuaCollectionView').hidden=true;$('#sapuaDetailView').hidden=false;
      $('#sapuaDetailTitle').textContent=item.title;$('#sapuaDetailDescription').textContent=item.description||'';
      const photo=$('#sapuaDetailPhoto');photo.src=item.image_url;photo.alt=item.title+' character photo';
+     const download=$('#sapuaDownloadPhoto');download.href=item.image_url;download.setAttribute('download',(String(item.title||'sapua-character').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'sapua-character')+'.webp');
      $('#sapuaVideoHost').innerHTML=videoMarkup(item.video_url);
      $('#sapuaAboutText').textContent=DEFAULT_SAPUA_ABOUT;
      const prompt=item.prompt_text||DEFAULT_SAPUA_PROMPT;

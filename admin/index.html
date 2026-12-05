@@ -160,9 +160,9 @@
               <input type="hidden" id="sapuaRecordId">
               <label>Title<input id="sapuaTitle" maxlength="120" required></label>
               <label>Short description<textarea id="sapuaDescription" rows="2" maxlength="500"></textarea></label>
-              <label>Portrait story image URL<input id="sapuaImage" type="url" maxlength="1000" required placeholder="https://…"></label>
+              <label>Upload Sapua Photo (JPG, PNG, WebP or AVIF)<input id="sapuaImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><small>Choose a photo from your computer. It will upload automatically and create its image URL.</small><img id="sapuaImagePreview" class="sapua-upload-preview" alt="Sapua photo preview" hidden><input id="sapuaImage" type="url" maxlength="1000" readonly required placeholder="Photo URL will appear here"></label>
               <label>Video URL (Instagram Reel / YouTube / MP4)<input id="sapuaVideo" type="url" maxlength="1000" required placeholder="https://…"></label>
-              <label>Video thumbnail URL<input id="sapuaThumbnail" type="url" maxlength="1000" placeholder="https://…"></label>
+              <label>Upload Video Thumbnail (optional)<input id="sapuaThumbnailFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><small>If you leave this empty, the Sapua photo will also be used as the thumbnail.</small><img id="sapuaThumbnailPreview" class="sapua-upload-preview" alt="Video thumbnail preview" hidden><input id="sapuaThumbnail" type="url" maxlength="1000" readonly placeholder="Thumbnail URL will appear here"></label>
               <label>About<textarea id="sapuaAbout" rows="4"></textarea></label>
               <label>Prompt<textarea id="sapuaPrompt" rows="7"></textarea></label>
               <label class="toggle-field"><span><b>Publish on website</b><small>Uncheck to keep this card as a draft.</small></span><input id="sapuaPublished" type="checkbox" checked></label>

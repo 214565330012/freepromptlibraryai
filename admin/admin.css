@@ -504,3 +504,17 @@
 .sapua-admin-actions button{border:1px solid #ded9ed;border-radius:8px;background:#f8f6ff;color:#5542a5;padding:7px 12px;cursor:pointer;font-weight:700}
 @media(max-width:1000px){.sapua-admin-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.sapua-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#sapuaEditorDialog{width:calc(100vw - 16px);max-height:92vh}#sapuaEditorDialog .builder-settings-form{max-height:calc(92vh - 70px);padding:12px}}
+
+/* V32 Sapua editor: fixed modal dialog, explicit close controls, image upload previews */
+#sapuaEditorDialog{position:fixed;inset:0;margin:auto;width:min(760px,calc(100vw - 28px));max-width:760px;max-height:88vh;padding:0;border:1px solid #e7e3f2;border-radius:18px;background:#fff;color:#302d46;box-shadow:0 24px 80px #17152d44;overflow:hidden}
+#sapuaEditorDialog[open]{display:flex;flex-direction:column}
+#sapuaEditorDialog::backdrop{background:#17152d99;backdrop-filter:blur(5px)}
+#sapuaEditorDialog .builder-dialog-head{flex:0 0 auto;position:sticky;top:0;z-index:3}
+#sapuaEditorDialog .builder-settings-form{display:grid;gap:12px;padding:16px 20px 20px;max-height:calc(88vh - 72px);overflow-y:auto}
+#sapuaEditorDialog .builder-form-actions{position:sticky;bottom:-20px;z-index:2;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0 0;background:#fff}
+#sapuaEditorDialog label small{display:block;margin:5px 0;color:#7d7890;font-size:11px;line-height:1.45}
+#sapuaEditorDialog input[type=file]{display:block;width:100%;padding:10px;border:1px dashed #bdb4df;border-radius:9px;background:#faf9ff}
+#sapuaEditorDialog input[readonly]{background:#f3f1f8;color:#6e6980}
+.sapua-upload-preview{display:block;width:110px;height:150px;object-fit:cover;margin:8px 0;border:1px solid #e4e0ef;border-radius:9px;background:#f3f1f8}
+#sapuaEditorDialog .builder-form-actions{bottom:0}
+@media(max-width:600px){#sapuaEditorDialog{width:calc(100vw - 16px);max-height:92vh}#sapuaEditorDialog .builder-settings-form{max-height:calc(92vh - 68px);padding:12px}}

@@ -1,0 +1,11 @@
+FreePromptLibraryAI V32 – Sapua page polish and image upload
+
+- Sapua pages now use the same top brand header style as the homepage, with Sapua Collection centered.
+- Added the dark site footer to the Sapua collection and each card detail page.
+- Detail photo and video are displayed side-by-side in compact 9:16 portrait frames (reduced desktop width).
+- Added Download Sapua Photo under the character image.
+- Admin Add/Edit uses a centered modal dialog. Clicking outside does not close it; use the X or Cancel button.
+- Replaced manual photo/thumbnail URL entry with file upload controls. JPG, PNG, WebP and AVIF up to 5 MB are accepted.
+- Upload uses the existing public Supabase Storage bucket `prompt-images`; the generated URL is filled into the readonly field automatically.
+- If no separate thumbnail is uploaded, the character photo is used as the thumbnail.
+- No new SQL migration. Existing Supabase Storage bucket `prompt-images` and its current admin upload permissions are required.

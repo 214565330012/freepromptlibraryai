@@ -1026,6 +1026,9 @@ HINDI
     $('#sapuaTitle').value=item?.title||DEFAULT_SAPUA_TITLE;
     $('#sapuaDescription').value=item?.description||'Create a funny Sapua video with Google Flow AI.';
     $('#sapuaImage').value=item?.image_url||DEFAULT_SAPUA_IMAGE_URL;
+    $('#sapuaImageFile').value='';$('#sapuaThumbnailFile').value='';
+    $('#sapuaImagePreview').src=item?.image_url||DEFAULT_SAPUA_IMAGE_URL;$('#sapuaImagePreview').hidden=false;
+    $('#sapuaThumbnailPreview').src=item?.thumbnail_url||DEFAULT_SAPUA_IMAGE_URL;$('#sapuaThumbnailPreview').hidden=false;
     $('#sapuaVideo').value=item?.video_url||DEFAULT_SAPUA_VIDEO_URL;
     $('#sapuaThumbnail').value=item?.thumbnail_url||DEFAULT_SAPUA_IMAGE_URL;
     $('#sapuaAbout').value=DEFAULT_SAPUA_ABOUT;
@@ -1033,14 +1036,33 @@ HINDI
     $('#sapuaPublished').checked=item?.is_published!==false;
     setMessage($('#sapuaEditorMessage'),'');$('#sapuaEditorDialog').showModal();
   }
+  function bindSapuaImagePreview(inputSelector,previewSelector){
+    $(inputSelector).addEventListener('change',()=>{
+      const file=$(inputSelector).files?.[0];if(!file)return;
+      if(file.size>5*1024*1024){setMessage($('#sapuaEditorMessage'),'Image must be 5 MB or smaller.',true);$(inputSelector).value='';return;}
+      const preview=$(previewSelector);preview.src=URL.createObjectURL(file);preview.hidden=false;
+    });
+  }
+  bindSapuaImagePreview('#sapuaImageFile','#sapuaImagePreview');
+  bindSapuaImagePreview('#sapuaThumbnailFile','#sapuaThumbnailPreview');
+  // Keep the Sapua editor open until an explicit Close or Cancel action.
+  $('#sapuaEditorDialog').addEventListener('cancel',event=>event.preventDefault());
   function editSapuaItem(item){openSapuaEditor(item);}
   $('#addSapuaItemBtn').addEventListener('click',()=>openSapuaEditor());
   $('#closeSapuaDialog').addEventListener('click',()=>$('#sapuaEditorDialog').close());
   $('#cancelSapuaEdit').addEventListener('click',()=>$('#sapuaEditorDialog').close());
   $('#sapuaEditorForm').addEventListener('submit',async e=>{
     e.preventDefault();const btn=e.submitter;btn.disabled=true;
-    const record={title:$('#sapuaTitle').value.trim(),description:$('#sapuaDescription').value.trim(),image_url:$('#sapuaImage').value.trim(),video_url:$('#sapuaVideo').value.trim(),thumbnail_url:$('#sapuaThumbnail').value.trim(),about_text:$('#sapuaAbout').value.trim()||DEFAULT_SAPUA_ABOUT,prompt_text:$('#sapuaPrompt').value.trim()||DEFAULT_SAPUA_PROMPT,is_published:$('#sapuaPublished').checked};
     try{
+      let imageUrl=$('#sapuaImage').value.trim();
+      let thumbnailUrl=$('#sapuaThumbnail').value.trim();
+      const imageFile=$('#sapuaImageFile').files?.[0];
+      const thumbnailFile=$('#sapuaThumbnailFile').files?.[0];
+      if(imageFile){setMessage($('#sapuaEditorMessage'),'Uploading Sapua photo…');imageUrl=await uploadPublicImage(imageFile);$('#sapuaImage').value=imageUrl;}
+      if(thumbnailFile){setMessage($('#sapuaEditorMessage'),'Uploading video thumbnail…');thumbnailUrl=await uploadPublicImage(thumbnailFile);$('#sapuaThumbnail').value=thumbnailUrl;}
+      if(!imageUrl)throw new Error('Please upload a Sapua photo.');
+      if(!thumbnailUrl)thumbnailUrl=imageUrl;
+      const record={title:$('#sapuaTitle').value.trim(),description:$('#sapuaDescription').value.trim(),image_url:imageUrl,video_url:$('#sapuaVideo').value.trim(),thumbnail_url:thumbnailUrl,about_text:$('#sapuaAbout').value.trim()||DEFAULT_SAPUA_ABOUT,prompt_text:$('#sapuaPrompt').value.trim()||DEFAULT_SAPUA_PROMPT,is_published:$('#sapuaPublished').checked};
       const id=$('#sapuaRecordId').value;
       const query=id?client.from('sapua_items').update(record).eq('id',id):client.from('sapua_items').insert(record);
       const {error}=await query;if(error)throw error;
