@@ -1,0 +1,5 @@
+V34 – Sapua Footer and Admin Modal correction
+- Sapua collection and detail pages now use the exact homepage footer HTML structure (Information, Support, Follow Us, dynamic social links, email, copyright and back-to-top).
+- sapua-footer.js reads existing public site_settings to populate the same social links and contact email as the homepage and applies footer background/text colors.
+- Admin Sapua dialog no longer uses the global `builder-edit-dialog` class. That class is globally forced to full-screen with !important for the Homepage Builder, which is why the Sapua editor continued appearing as a page. Sapua now uses an independent `sapua-editor-modal` class and centered modal CSS.
+- No SQL changes. Existing Sapua card data and upload logic are retained.

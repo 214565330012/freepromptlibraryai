@@ -541,3 +541,21 @@
  #sapuaEditorDialog.builder-edit-dialog[open]{width:calc(100vw - 16px)!important;max-height:92vh!important}
  #sapuaEditorDialog .builder-settings-form{max-height:calc(92vh - 66px)!important;padding:12px!important}
 }
+
+/* V34: independent Sapua dialog class avoids global Homepage Builder fullscreen rules */
+#sapuaEditorDialog.sapua-editor-modal[open]{
+ position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+ transform:translate(-50%,-50%)!important;inset:auto!important;
+ display:block!important;width:min(760px,calc(100vw - 32px))!important;height:auto!important;
+ max-width:760px!important;max-height:88vh!important;margin:0!important;padding:0!important;
+ border:1px solid #e7e3f2!important;border-radius:18px!important;background:#fff!important;
+ color:#302d46!important;box-shadow:0 24px 80px #17152d66!important;overflow:hidden!important;
+}
+#sapuaEditorDialog.sapua-editor-modal::backdrop{background:rgba(23,21,45,.62)!important;backdrop-filter:blur(5px)}
+#sapuaEditorDialog.sapua-editor-modal .builder-dialog-head{position:sticky!important;top:0!important;z-index:4!important;display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:64px!important;padding:14px 20px!important;background:#fff!important;border-bottom:1px solid #ebe8f2!important}
+#sapuaEditorDialog.sapua-editor-modal .builder-settings-form{display:grid!important;gap:12px!important;padding:16px 20px 20px!important;max-height:calc(88vh - 64px)!important;height:auto!important;overflow-y:auto!important;background:#fff!important}
+#sapuaEditorDialog.sapua-editor-modal .builder-form-actions{position:sticky!important;bottom:0!important;z-index:5!important;display:flex!important;gap:10px!important;align-items:center!important;flex-wrap:wrap!important;padding:12px 0 0!important;background:#fff!important}
+@media(max-width:600px){
+ #sapuaEditorDialog.sapua-editor-modal[open]{width:calc(100vw - 16px)!important;max-height:92vh!important}
+ #sapuaEditorDialog.sapua-editor-modal .builder-settings-form{max-height:calc(92vh - 64px)!important;padding:12px!important}
+}
