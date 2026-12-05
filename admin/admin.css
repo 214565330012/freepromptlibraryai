@@ -486,3 +486,21 @@
 .sapua-admin-card>div{padding:14px;display:grid;gap:8px}.sapua-admin-card small{color:#777}
 .sapua-admin-actions{display:flex;gap:8px}.sapua-admin-actions button{border:1px solid #ddd6ee;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;color:#6651aa}
 @media(max-width:760px){.trend-manage-grid,.sapua-admin-grid{grid-template-columns:1fr}.trend-manage-card{grid-template-columns:72px 1fr}.trend-manage-thumb{width:72px;height:82px}.sapua-admin-card>img{height:280px}}
+
+/* V31 Sapua manager: compact centered editor and portrait card grid */
+#sapuaEditorDialog{width:min(760px,calc(100vw - 28px));max-width:760px;max-height:88vh;margin:auto;padding:0;border:1px solid #e7e3f2;border-radius:18px;background:#fff;color:#302d46;box-shadow:0 24px 80px #17152d44;overflow:hidden}
+#sapuaEditorDialog::backdrop{background:#17152d88;backdrop-filter:blur(5px)}
+#sapuaEditorDialog .builder-dialog-head{position:sticky;top:0;z-index:3}
+#sapuaEditorDialog .builder-settings-form{display:grid;gap:12px;padding:16px 20px 20px;max-height:calc(88vh - 76px);overflow:auto}
+#sapuaEditorDialog .builder-form-actions{position:sticky;bottom:-20px;z-index:2;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0 0;background:#fff}
+#sapuaEditorDialog .builder-form-actions .form-message{margin-right:auto}
+.sapua-admin-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.sapua-admin-card{display:flex;flex-direction:column;overflow:hidden;border:1px solid #e7e3f0;border-radius:14px;background:#fff;box-shadow:0 5px 18px #2221}
+.sapua-admin-card>img{width:100%;aspect-ratio:9/16;object-fit:cover;background:#eee}
+.sapua-admin-card>div{display:grid;gap:8px;padding:12px}
+.sapua-admin-card strong{font-size:14px}
+.sapua-admin-card small{color:#777;line-height:1.45}
+.sapua-admin-actions{display:flex;gap:8px}
+.sapua-admin-actions button{border:1px solid #ded9ed;border-radius:8px;background:#f8f6ff;color:#5542a5;padding:7px 12px;cursor:pointer;font-weight:700}
+@media(max-width:1000px){.sapua-admin-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.sapua-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#sapuaEditorDialog{width:calc(100vw - 16px);max-height:92vh}#sapuaEditorDialog .builder-settings-form{max-height:calc(92vh - 70px);padding:12px}}

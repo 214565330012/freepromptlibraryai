@@ -970,6 +970,25 @@
     try{
       const {data,error}=await client.from('sapua_items').select('*').order('sort_order',{ascending:true}).order('id',{ascending:true});
       if(error)throw error;
+      if(!data?.length){
+        const starterPrompts = [
+          ['Sapua Funny Expressions','Funny Sapua character reactions and expressions.','Create a 10-second vertical 9:16 video of Sapua, the same green snake with a yellow belly, making three funny facial expressions: curious, shocked, then cheeky. Preserve the exact reference character identity, smooth natural movement, clean background, and finish with a playful pose.'],
+          ['Sapua Jungle Adventure','A playful Sapua moment in a lush jungle.','Create a 10-second vertical 9:16 video featuring the exact Sapua snake reference in a bright lush jungle. Sapua looks around curiously, notices a moving leaf, reacts with a funny surprised expression, then smiles at the camera. Keep the same green body, yellow belly, face and proportions.'],
+          ['Sapua Dance Moment','A short, cheerful Sapua dance.','Create a 10-second vertical 9:16 video of the exact Sapua snake character doing a small funny rhythmic dance. Use gentle body sways and expressive head movement while keeping the green body, yellow belly, face and identity unchanged. End on a cheerful pose.'],
+          ['Sapua Surprise Reaction','Sapua reacts to a funny surprise.','Create a 10-second vertical 9:16 comedy video with the exact Sapua snake reference. Sapua hears an unexpected sound, turns quickly, opens its eyes wide in surprise, then gives a funny relieved smile. Preserve all character details and use natural motion.'],
+          ['Sapua Friendly Greeting','A friendly greeting from Sapua.','Create a 10-second vertical 9:16 video of the exact Sapua snake character greeting the viewer. Sapua leans toward the camera, gives a friendly expressive nod and a small wave-like body gesture, then smiles. Preserve character identity and proportions.'],
+          ['Sapua Comedy Reaction','A quick comedy reaction clip.','Create a 10-second vertical 9:16 comedy clip featuring the exact Sapua snake reference. Sapua tries to look serious, gets distracted, makes an exaggerated funny face, then returns to a confident smile. Keep the same green body, yellow belly and face throughout.']
+        ];
+        const starters = starterPrompts.map((entry,index)=>({
+          title:entry[0], description:entry[1], image_url:DEFAULT_SAPUA_IMAGE_URL,
+          video_url:DEFAULT_SAPUA_VIDEO_URL, thumbnail_url:DEFAULT_SAPUA_IMAGE_URL,
+          about_text:DEFAULT_SAPUA_ABOUT, prompt_text:entry[2],
+          sort_order:index+1, is_published:true
+        }));
+        const {data:seeded,error:seedError}=await client.from('sapua_items').insert(starters).select('*');
+        if(seedError)throw seedError;
+        data=seeded||[];
+      }
       host.innerHTML=data?.length?data.map(item=>`<article class="sapua-admin-card">
         <img src="${escapeHtml(item.image_url)}" alt="" onerror="this.style.opacity=.15">
         <div><strong>${escapeHtml(item.title)}</strong><small>${item.is_published?'Published':'Draft'} · ${escapeHtml(item.description||'')}</small>

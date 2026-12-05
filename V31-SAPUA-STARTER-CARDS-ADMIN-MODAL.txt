@@ -1,0 +1,9 @@
+FreePromptLibraryAI V31 – Sapua starter cards and admin editor layout
+
+- When the admin opens Sapua Collection and the table is empty, six starter Sapua cards are inserted once into the existing sapua_items table.
+- Those same saved records appear in the public Sapua collection and the Admin card grid.
+- The starter cards use the current Sapua reference image and the existing Instagram Reel link as starter values. Edit each card in Admin to replace its video URL with the correct unique video link.
+- The Add/Edit Sapua form is a centered, scrollable popup instead of a full-page form.
+- Admin cards use portrait 9:16 thumbnails.
+- No SQL migration is added. Existing sapua_items table is required and should already exist.
+- First opening Admin > Sapua Collection while the table is empty performs the one-time starter insert.
