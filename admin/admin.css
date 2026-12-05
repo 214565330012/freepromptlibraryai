@@ -518,3 +518,26 @@
 .sapua-upload-preview{display:block;width:110px;height:150px;object-fit:cover;margin:8px 0;border:1px solid #e4e0ef;border-radius:9px;background:#f3f1f8}
 #sapuaEditorDialog .builder-form-actions{bottom:0}
 @media(max-width:600px){#sapuaEditorDialog{width:calc(100vw - 16px);max-height:92vh}#sapuaEditorDialog .builder-settings-form{max-height:calc(92vh - 68px);padding:12px}}
+
+/* V33: Sapua editor is a real centered modal, not the full-screen Homepage Builder editor */
+#sapuaEditorDialog.builder-edit-dialog[open]{
+  position:fixed!important;inset:50% auto auto 50%!important;
+  transform:translate(-50%,-50%)!important;
+  width:min(760px,calc(100vw - 32px))!important;height:auto!important;
+  max-width:760px!important;max-height:88vh!important;
+  margin:0!important;padding:0!important;
+  border:1px solid #e7e3f2!important;border-radius:18px!important;
+  background:#fff!important;color:#302d46!important;
+  box-shadow:0 24px 80px #17152d66!important;
+  overflow:hidden!important;display:block!important;
+}
+#sapuaEditorDialog.builder-edit-dialog::backdrop{background:#17152d99!important;backdrop-filter:blur(5px)}
+#sapuaEditorDialog .builder-dialog-head{position:sticky!important;top:0!important;min-height:64px!important;padding:14px 20px!important;background:#fff!important;box-shadow:none!important;border-bottom:1px solid #ebe8f2}
+#sapuaEditorDialog .builder-settings-form{display:grid!important;gap:12px!important;padding:16px 20px 20px!important;max-height:calc(88vh - 66px)!important;height:auto!important;overflow-y:auto!important;background:#fff!important}
+#sapuaEditorDialog .builder-form-actions{position:sticky!important;bottom:0!important;z-index:5!important;display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:wrap!important;padding:12px 0 0!important;background:#fff!important}
+#sapuaEditorDialog .builder-form-actions .form-message{margin-right:auto}
+#sapuaEditorDialog .builder-dialog-close{flex:0 0 auto}
+@media(max-width:600px){
+ #sapuaEditorDialog.builder-edit-dialog[open]{width:calc(100vw - 16px)!important;max-height:92vh!important}
+ #sapuaEditorDialog .builder-settings-form{max-height:calc(92vh - 66px)!important;padding:12px!important}
+}

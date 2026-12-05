@@ -1,10 +1,17 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Explore Sapua video prompts and stories on FreePromptLibraryAI"><title>Sapua Collection | FreePromptLibraryAI</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="sapua.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Explore Sapua video prompts and stories on FreePromptLibraryAI"><title>Sapua Collection | FreePromptLibraryAI</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="layout-v12.css">
+<link rel="stylesheet" href="layout-v14.css">
+<link rel="stylesheet" href="detail-fix-v17.css">
+<link rel="stylesheet" href="detail-fix-v18.css">
+<link rel="stylesheet" href="mobile-ui-v19.css">
+<link rel="stylesheet" href="prompt-ui-v20.css">
+<link rel="stylesheet" href="section-boxes-v21.css">
+<link rel="stylesheet" href="sapua.css"></head>
 <body>
-<header class="home-topbar sapua-site-topbar">
-  <a class="home-topbar-brand" href="index.html" aria-label="FreePromptLibraryAI home"><span class="home-brand-mark">P</span><span><strong>FreePrompt<span>LibraryAI</span></strong><small>FREE PHOTO &amp; VIDEO PROMPTS</small></span></a>
+<header class="detail-topbar sapua-detail-topbar">
+  <a class="detail-brand" href="index.html"><span class="brand-symbol">P</span><span>FreePrompt<span class="brand-accent">LibraryAI</span><small>FREE PHOTO &amp; VIDEO PROMPTS</small></span></a>
   <div class="sapua-centered-header-title">Sapua Collection</div>
-  <div class="site-controls"><a class="sapua-home-link" href="index.html">Home</a></div>
+  <a class="back-link" href="index.html">← Back to Home</a>
 </header>
 <main class="sapua-main">
 <section id="sapuaCollectionView"><div class="sapua-heading"><p>EXPLORE THE COLLECTION</p><h1>Sapua Video Prompts</h1><span>Choose a card to watch its video and get its prompt.</span></div><div id="sapuaCollectionGrid" class="sapua-collection-grid"><p>Loading Sapua prompts…</p></div></section>
@@ -20,12 +27,13 @@
 <section class="sapua-content-box sapua-howto-box"><h2>How to Use</h2><div id="sapuaHowToUse"></div></section>
 </section>
 </main>
-<footer id="detailFooter" class="detail-footer site-footer sapua-site-footer">
+<footer id="detailFooter" class="detail-footer site-footer">
   <div class="footer-grid">
     <div class="footer-brand-column"><a class="footer-logo" href="index.html">FreePrompt<span>LibraryAI</span></a><p>Free AI photo editing and video prompts.</p></div>
-    <div class="footer-info-column"><h3>Information</h3><div><a href="page.html?slug=about">About Us</a><a href="page.html?slug=contact">Contact Us</a><a href="page.html?slug=privacy">Privacy Policy</a><a href="page.html?slug=terms">Terms &amp; Conditions</a></div></div>
-    <div class="footer-support-column"><h3>Support</h3><div><a href="page.html?slug=disclaimer">Disclaimer</a><a href="page.html?slug=dmca">DMCA</a><a href="page.html?slug=contact#complaint">Complaint / Suggestion</a><a href="page.html?slug=contact">Contact Us</a></div></div>
+    <div class="footer-info-column"><h3>Information</h3><div id="footerInfoLinks"><a href="page.html?slug=about">About Us</a><a href="page.html?slug=contact">Contact Us</a><a href="page.html?slug=privacy">Privacy Policy</a><a href="page.html?slug=terms">Terms &amp; Conditions</a></div></div>
+    <div class="footer-support-column"><h3>Support</h3><div id="footerSupportLinks"><a href="page.html?slug=disclaimer">Disclaimer</a><a href="page.html?slug=dmca">DMCA</a><a href="page.html?slug=contact#complaint">Complaint / Suggestion</a><a href="page.html?slug=contact">Contact Us</a></div><a id="footerEmailLink" class="footer-email-link" href="page.html?slug=contact">Email us</a></div>
+    <div class="footer-follow-column"><h3>Follow Us</h3><div id="footerSocialLinks"><span class="footer-social-empty">Social links will appear here.</span></div></div>
   </div>
-  <div class="footer-bottom">© FreePromptLibraryAI. All rights reserved.</div>
+  <div class="copyright">© <span id="detailYear">2026</span> FreePromptLibraryAI. All rights reserved. · <a href="/admin/" style="color:inherit">Admin</a></div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="sapua.js"></script></body></html>

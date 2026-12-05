@@ -19,3 +19,9 @@ body{background:#f5f6ff}.sapua-header{display:flex;align-items:center;gap:22px;p
  .sapua-media-card{max-width:none}
  .sapua-detail-photo,.sapua-video-host{max-height:520px}
 }
+
+/* V33: use the same prompt-detail header and footer system */
+.sapua-detail-topbar{position:relative;min-height:70px;padding:10px max(4%,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;border-bottom:1px solid #e7e8f0;box-shadow:0 2px 10px #34346b08}
+.sapua-centered-header-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:800;font-size:17px;color:#24213b;white-space:nowrap}
+#detailFooter.site-footer{margin-top:24px}
+@media(max-width:650px){.sapua-detail-topbar{padding:10px 14px}.sapua-centered-header-title{font-size:13px}.sapua-detail-topbar .detail-brand{font-size:14px}.sapua-detail-topbar .brand-symbol{width:32px;height:32px}}

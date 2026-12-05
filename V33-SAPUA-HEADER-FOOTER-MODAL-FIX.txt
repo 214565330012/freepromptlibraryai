@@ -1,0 +1,8 @@
+FreePromptLibraryAI V33 – precise fixes from screenshots
+
+- Sapua collection and detail pages now load the same shared detail layout CSS as prompt.html.
+- Replaced the custom header with the exact detail-topbar/detail-brand/back-link structure used by prompt detail pages; Sapua Collection is centered.
+- Replaced the Sapua footer markup with the same footer structure and classes used by prompt detail pages, including Follow Us and the matching copyright row.
+- Fixed the Sapua editor dialog specifically. The global .builder-edit-dialog rule was forcing all builder dialogs to full viewport size with !important. V33 adds a more specific #sapuaEditorDialog.builder-edit-dialog[open] override so only the Sapua editor is a centered, scrollable modal; other Homepage Builder dialogs are untouched.
+- Existing photo upload controls and Sapua card/database functionality are preserved.
+- No SQL changes.
