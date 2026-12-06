@@ -580,3 +580,36 @@
 .sapua-section-link-panel>small,.sapua-section-video-panel>small{font-size:12px;color:#77738a;line-height:1.5}
 .sapua-section-link-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:620px){.sapua-section-link-grid{grid-template-columns:1fr}}
+
+
+/* V38: force Sapua editor dialog to center in the browser viewport.
+   Move the dialog to document.body before opening so sidebar/layout ancestors
+   cannot constrain its fixed positioning. */
+html body dialog#sapuaEditorDialog.sapua-editor-modal[open]{
+  position:fixed!important;
+  inset:0!important;
+  left:0!important;right:0!important;top:0!important;bottom:0!important;
+  transform:none!important;
+  margin:auto!important;
+  width:min(760px,calc(100vw - 32px))!important;
+  max-width:760px!important;
+  height:fit-content!important;
+  max-height:88vh!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+html body dialog#sapuaEditorDialog.sapua-editor-modal[open] .builder-settings-form{
+  flex:1 1 auto!important;min-height:0!important;
+  max-height:calc(88vh - 64px)!important;
+  overflow-y:auto!important;
+}
+@media(max-width:600px){
+ html body dialog#sapuaEditorDialog.sapua-editor-modal[open]{
+  width:calc(100vw - 20px)!important;max-height:92vh!important;
+ }
+ html body dialog#sapuaEditorDialog.sapua-editor-modal[open] .builder-settings-form{
+  max-height:calc(92vh - 64px)!important;padding:12px!important;
+ }
+}

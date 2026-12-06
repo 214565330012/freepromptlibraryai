@@ -1084,7 +1084,10 @@ HINDI
     $('#sapuaPrompt').value=item?.prompt_text||DEFAULT_SAPUA_PROMPT;
     renderSapuaContentSections(item?.content_sections||[]);
     $('#sapuaPublished').checked=item?.is_published!==false;
-    setMessage($('#sapuaEditorMessage'),'');$('#sapuaEditorDialog').showModal();
+    setMessage($('#sapuaEditorMessage'),'');
+    const sapuaDialog=$('#sapuaEditorDialog');
+    if(sapuaDialog.parentElement!==document.body) document.body.appendChild(sapuaDialog);
+    sapuaDialog.showModal();
   }
   function bindSapuaImagePreview(inputSelector,previewSelector){
     $(inputSelector).addEventListener('change',()=>{
