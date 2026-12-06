@@ -1,0 +1,10 @@
+V44 - Actual root cause fix for thumbnail/sample image width mismatch
+
+Inspection of the user's newly uploaded ZIP showed that prompt.html did NOT load detail.css at all.
+The V41/V42/V43 layout rules (including the attempted full-width layout override) were present in detail.css but never reached the browser. Therefore those changes could not affect the live prompt detail page.
+
+Fix:
+- Added <link rel="stylesheet" href="detail.css?v=44"> after the existing prompt detail stylesheets in prompt.html, so the latest layout rules are actually loaded after the older CSS.
+- Preserves the existing 16:9 matching width rules for thumbnail and sample image.
+- No data, cards, images, admin, or Sapua content changed.
+- No SQL required.
