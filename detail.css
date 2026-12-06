@@ -516,3 +516,39 @@ a{color:inherit;text-decoration:none}
  #mainImageAboutPanel{padding:16px}
  .detail-layout .preview-art{aspect-ratio:16/9;min-height:0}
 }
+
+
+/* V42: keep the landscape thumbnail inside the same content width as the main sample image. */
+#detailThumbnailPanel{
+  display:block;
+  box-sizing:border-box;
+  width:min(892px, calc(100% - 28px));
+  max-width:calc(100% - 28px);
+  height:auto;
+  aspect-ratio:16 / 9;
+  margin:0 auto 16px;
+  overflow:hidden;
+  position:relative;
+}
+#detailThumbnailPanel[hidden]{display:none !important}
+#detailThumbnailPanel img,
+#detailThumbnailImage{
+  display:block;
+  box-sizing:border-box;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  height:100% !important;
+  max-height:100% !important;
+  margin:0 !important;
+  object-fit:contain !important;
+  object-position:center;
+  overflow:hidden;
+}
+@media(max-width:760px){
+  #detailThumbnailPanel{
+    width:calc(100% - 28px);
+    max-width:calc(100% - 28px);
+    aspect-ratio:16 / 9;
+  }
+}

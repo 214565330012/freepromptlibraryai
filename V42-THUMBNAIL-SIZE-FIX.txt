@@ -1,0 +1,6 @@
+V42 Thumbnail Size Fix
+- Adjusted only the Photo Prompt detail-page landscape thumbnail sizing.
+- Thumbnail is constrained to the same inner content width as the main sample image, with a fixed 16:9 frame and overflow protection.
+- Image uses contain so it stays inside the frame without spilling outside.
+- No Sapua files, database schema, cards, or image assets were changed.
+- No new SQL required; retain the previously successful V40/V41 migrations.
