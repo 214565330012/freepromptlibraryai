@@ -1,0 +1,12 @@
+V45 ROOT CAUSE FIX
+
+Inspection of the newly uploaded source ZIP showed that prompt.html did NOT load detail.css at all.
+The previous V43 thumbnail/main-image layout rules were in detail.css, but that stylesheet was absent
+from the prompt.html stylesheet list. Therefore those rules never reached the browser and could not
+change the visible page.
+
+Fix:
+- Added <link rel="stylesheet" href="detail.css?v=45"> after the existing prompt page stylesheets.
+- This makes the existing V41-V43 layout rules active after earlier conflicting stylesheet rules.
+- No database or SQL changes.
+- No Sapua files or features changed.
