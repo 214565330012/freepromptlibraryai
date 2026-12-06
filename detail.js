@@ -183,7 +183,12 @@ function renderDetail(item){
   const sample=byId('sampleImage');
   if(item.image_url){sample.src=item.image_url;sample.hidden=false;byId('previewArt').classList.add('has-sample-image');byId('previewNote').hidden=true;byId('previewNote').textContent='';byId('previewIcon').hidden=true;byId('previewCategory').hidden=true;byId('previewName').hidden=true;byId('previewLabel').hidden=true;}
   else{sample.hidden=true;sample.removeAttribute('src');byId('previewArt').classList.remove('has-sample-image');byId('previewNote').hidden=false;byId('previewNote').textContent=detailText('previewNote');byId('previewIcon').hidden=false;byId('previewCategory').hidden=false;byId('previewName').hidden=false;byId('previewLabel').hidden=false;byId('previewIcon').textContent='✦';byId('previewCategory').textContent=`${String(item.category||'').toUpperCase()} ${isVideo?'VIDEO':'PHOTO'} PROMPT`;byId('previewName').textContent=getDisplayTitle(item);}
-  byId('aboutContent').textContent=item.about_text||item.about||detailText('defaultAbout');
+  const thumbnailAbout=(item.thumbnail_about_text||'').trim();
+  byId('thumbnailAboutContent').textContent=thumbnailAbout;
+  byId('thumbnailAboutPanel').hidden=!thumbnailAbout;
+  const mainAbout=(item.about_text||item.about||'').trim();
+  byId('aboutContent').textContent=mainAbout;
+  byId('mainImageAboutPanel').hidden=!mainAbout;
   const facts=[[detailText('type'),item.type],[detailText('category'),item.category],[detailText('aspect'),item.aspect_ratio||detailText('notSpecified')]];if(isVideo&&item.duration)facts.push([detailText('duration'),item.duration]);
   byId('quickFacts').innerHTML=facts.map(([label,value])=>`<div class="fact-row"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join('');byId('quickFacts').hidden=true;
   setActivePrompt(getMainPromptText(item),item.aspect_ratio||'');renderVariants(item);

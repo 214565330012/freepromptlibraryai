@@ -587,6 +587,7 @@
     $('#sectionChooser').hidden = true;
     $('#imageFile').value = '';
     $('#thumbnailFile').value = '';
+    $('#thumbnailAboutText').value = '';
     $('#portraitImageFile').value = ''; $('#instagramImageFile').value = '';
     $('#portraitAspectRatio').value = '9:16'; $('#instagramAspectRatio').value = '4:5';
     $('#portraitDuration').value = ''; $('#instagramDuration').value = '';
@@ -622,6 +623,7 @@
       $('#type').value = prompt.type || 'Photo';
       $('#category').value = prompt.category || '';
       $('#aboutText').value = prompt.about_text || '';
+      $('#thumbnailAboutText').value = prompt.thumbnail_about_text || '';
       $('#promptEn').value = prompt.content_text || prompt.prompt_en || '';
       $('#howToUse').value = prompt.how_to_use || DEFAULT_HOW_TO_USE;
       $('#showHowToUse').checked = prompt.show_how_to_use !== false;
@@ -838,7 +840,7 @@
       const oldPrompt = state.editingPrompt || {};
       const payload = {
         title: $('#title').value.trim(), title_hi: '', type: $('#type').value, category: $('#category').value.trim() || 'General',
-        prompt_en: promptText, prompt_hi: '', content_text: promptText, about_text: $('#aboutText').value.trim(), how_to_use: $('#howToUse').value.trim() || DEFAULT_HOW_TO_USE, show_how_to_use: $('#showHowToUse').checked,
+        prompt_en: promptText, prompt_hi: '', content_text: promptText, about_text: $('#aboutText').value.trim(), thumbnail_about_text: $('#thumbnailAboutText').value.trim(), how_to_use: $('#howToUse').value.trim() || DEFAULT_HOW_TO_USE, show_how_to_use: $('#showHowToUse').checked,
         // Preserve legacy arrays for prompts created before the ordered section builder existed.
         prompt_variants: promptVariants,
         related_prompts: Array.isArray(oldPrompt.related_prompts) ? oldPrompt.related_prompts : [],

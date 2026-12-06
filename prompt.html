@@ -38,15 +38,15 @@
     <section class="detail-thumbnail-panel" id="detailThumbnailPanel" hidden>
       <img id="detailThumbnailImage" alt="Prompt landscape thumbnail" loading="eager">
     </section>
-    <section class="info-panel detail-about-top">
-      <div class="panel-heading"><div><span class="section-eyebrow">ABOUT</span><h2>About this prompt</h2></div></div>
-      <div class="single-info-box"><p id="aboutContent"></p></div>
+    <section class="info-panel detail-about-top" id="thumbnailAboutPanel">
+      <div class="panel-heading"><div><span class="section-eyebrow">THUMBNAIL ABOUT</span><h2>About this image</h2></div></div>
+      <div class="single-info-box"><p id="thumbnailAboutContent"></p></div>
     </section>
 
     <section class="detail-layout">
       <aside class="preview-column">
         <div class="preview-art" id="previewArt">
-          <img id="sampleImage" class="sample-image" alt="Prompt sample image" hidden>
+          <img id="sampleImage" class="sample-image" alt="Main prompt sample image" hidden>
           <span class="preview-label" id="previewLabel">PROMPT PREVIEW</span>
           <div class="preview-icon" id="previewIcon" aria-hidden="true">✦</div>
           <strong id="previewCategory">PHOTO PROMPT</strong>
@@ -57,6 +57,10 @@
       </aside>
 
       <div class="detail-content-column">
+        <section class="info-panel detail-about-top" id="mainImageAboutPanel">
+          <div class="panel-heading"><div><span class="section-eyebrow">MAIN IMAGE ABOUT</span><h2>About this image</h2></div></div>
+          <div class="single-info-box"><p id="aboutContent"></p></div>
+        </section>
         <section class="prompt-panel">
           <div class="panel-heading prompt-heading-row"><div><h2>Prompt</h2></div><div class="prompt-heading-actions"><button type="button" id="copyPrompt" class="copy-action">Copy Prompt</button><span id="copyFeedback" class="copy-feedback" aria-live="polite"></span></div></div>
           <pre id="promptText" class="prompt-text"></pre>

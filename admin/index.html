@@ -274,6 +274,9 @@
             <label class="full-span">Upload landscape thumbnail <span class="field-hint">JPG, PNG, WebP or AVIF · Maximum 5 MB · Recommended 16:9</span><input id="thumbnailFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><span class="image-preview-line" id="currentThumbnail">If not uploaded, the existing sample image will be used as the thumbnail.</span></label>
           </div>
         </div>
+        <div class="form-grid thumbnail-about-editor">
+          <label class="full-span">About the thumbnail<textarea id="thumbnailAboutText" rows="3" placeholder="Write a separate description for the landscape thumbnail…"></textarea><span class="field-hint">This About box appears directly below the landscape thumbnail on the website.</span></label>
+        </div>
         <div class="editor-section-title"><span>01</span><div><h3>Basic information</h3><p>Title, type and category</p></div></div>
         <div class="form-grid"><label>Prompt title<input id="title" required maxlength="180" placeholder="e.g. Birthday Portrait Collection"></label><label>Prompt type<select id="type"><option>Photo</option><option>Video</option></select></label><label class="full-span">Category<input id="category" required maxlength="80" list="categorySuggestions" placeholder="e.g. Birthday, Portrait"><datalist id="categorySuggestions"></datalist></label></div>
         <div class="editor-section-title"><span>02</span><div><h3>Prompt content</h3><p>Use one box. You can write in any language.</p></div></div>

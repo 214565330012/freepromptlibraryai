@@ -501,3 +501,18 @@ a{color:inherit;text-decoration:none}
 .detail-layout .preview-column{width:min(920px,100%)}
 .detail-layout .detail-content-column{width:min(920px,100%)}
 @media(max-width:760px){.detail-thumbnail-panel{width:100%;border-radius:10px;aspect-ratio:16/9}.detail-about-top{padding:16px}}
+
+/* V41: distinct thumbnail and main-image information flow */
+.detail-thumbnail-panel{width:min(920px,100%);aspect-ratio:16/9;height:auto;max-height:none}
+.detail-thumbnail-panel img{width:100%;height:100%;object-fit:contain;background:#f1f2f8}
+#thumbnailAboutPanel,#mainImageAboutPanel{width:min(920px,100%);margin:0 auto 16px}
+#mainImageAboutPanel{padding:20px}
+.detail-layout .preview-column{width:min(920px,100%);padding:14px}
+.detail-layout .preview-art{width:100%;aspect-ratio:16/9;min-height:0;height:auto}
+.detail-layout .sample-image{object-fit:contain;background:#f1f2f8}
+@media(max-width:760px){
+ .detail-thumbnail-panel{width:100%;aspect-ratio:16/9}
+ #thumbnailAboutPanel,#mainImageAboutPanel{width:100%}
+ #mainImageAboutPanel{padding:16px}
+ .detail-layout .preview-art{aspect-ratio:16/9;min-height:0}
+}
