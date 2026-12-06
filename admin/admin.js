@@ -8,7 +8,7 @@
   const PAGE_SIZE = 18;
   const state = {
     user: null, prompts: [], categories: [], categoryAssignments: {}, homeSections: [], page: 1, pageSize: PAGE_SIZE,
-    view: 'overview', imageUrl: '', sectionCount: 0, variantCount: 0,
+    view: 'overview', imageUrl: '', thumbnailUrl: '', sectionCount: 0, variantCount: 0,
     relatedCount: 0, homeCardCount: 0, recoveryEmail: '', resendTimer: null,
     otpVerificationInProgress: false, recoveryLinkInProgress: false, analytics: null, editingPrompt: null, contentBlockCount: 0,
     siteSettings: null, complaints: [], currentPageSlug: 'about', variantImageUrls: { portrait: '', instagram: '' }, legacyPromptVariants: []
@@ -355,7 +355,7 @@
     host.innerHTML = pageItems.length ? pageItems.map((prompt) => `
       <article class="admin-prompt-card">
         <a class="admin-prompt-thumb" href="../prompt.html?id=${encodeURIComponent(prompt.id)}" target="_blank" rel="noopener" aria-label="Preview ${escapeHtml(prompt.title)}">
-          ${prompt.image_url ? `<img src="${escapeHtml(prompt.image_url)}" alt="${escapeHtml(prompt.title)}" loading="lazy">` : '<span class="thumb-placeholder" aria-hidden="true">✦</span>'}
+          ${(prompt.thumbnail_url || prompt.image_url) ? `<img src="${escapeHtml(prompt.thumbnail_url || prompt.image_url)}" alt="${escapeHtml(prompt.title)}" loading="lazy">` : '<span class="thumb-placeholder" aria-hidden="true">✦</span>'}
         </a>
         <div class="admin-prompt-card-body"><div class="admin-prompt-card-top"><span class="prompt-no">#${escapeHtml(prompt.id)}</span><span class="type-pill ${prompt.type === 'Video' ? 'video' : ''}">${escapeHtml(prompt.type)}</span></div>
           <h3>${escapeHtml(prompt.title)}</h3><p>${escapeHtml(prompt.category || 'General')} · ${escapeHtml(prompt.status)}</p>
@@ -547,7 +547,7 @@
     } else renderPromptList();
   }));
   function renderPromptCardCompact(prompt) {
-    return `<article class="admin-prompt-card"><a class="admin-prompt-thumb" href="../prompt.html?id=${encodeURIComponent(prompt.id)}" target="_blank">${prompt.image_url ? `<img src="${escapeHtml(prompt.image_url)}" alt="${escapeHtml(prompt.title)}">` : '<span class="thumb-placeholder">✦</span>'}</a><div class="admin-prompt-card-body"><div class="admin-prompt-card-top"><span class="prompt-no">#${escapeHtml(prompt.id)}</span><span class="type-pill">${escapeHtml(prompt.type)}</span></div><h3>${escapeHtml(prompt.title)}</h3><p>${escapeHtml(prompt.category)}</p><div class="admin-prompt-actions"><button data-edit-prompt="${escapeHtml(prompt.id)}">Edit</button><button class="delete-btn" data-delete-prompt="${escapeHtml(prompt.id)}">Delete</button></div></div></article>`;
+    return `<article class="admin-prompt-card"><a class="admin-prompt-thumb" href="../prompt.html?id=${encodeURIComponent(prompt.id)}" target="_blank">${(prompt.thumbnail_url || prompt.image_url) ? `<img src="${escapeHtml(prompt.thumbnail_url || prompt.image_url)}" alt="${escapeHtml(prompt.title)}">` : '<span class="thumb-placeholder">✦</span>'}</a><div class="admin-prompt-card-body"><div class="admin-prompt-card-top"><span class="prompt-no">#${escapeHtml(prompt.id)}</span><span class="type-pill">${escapeHtml(prompt.type)}</span></div><h3>${escapeHtml(prompt.title)}</h3><p>${escapeHtml(prompt.category)}</p><div class="admin-prompt-actions"><button data-edit-prompt="${escapeHtml(prompt.id)}">Edit</button><button class="delete-btn" data-delete-prompt="${escapeHtml(prompt.id)}">Delete</button></div></div></article>`;
   }
 
   // Upload images to the public prompt-images bucket. Only admin users can write there (RLS).
@@ -578,6 +578,7 @@
     $('#promptForm').dataset.dirty = 'false';
     $('#promptId').value = '';
     state.imageUrl = '';
+    state.thumbnailUrl = '';
     state.variantImageUrls = { portrait: '', instagram: '' };
     state.legacyPromptVariants = [];
     state.contentBlockCount = 0;
@@ -585,13 +586,14 @@
     $('#contentBlockList').innerHTML = '';
     $('#sectionChooser').hidden = true;
     $('#imageFile').value = '';
+    $('#thumbnailFile').value = '';
     $('#portraitImageFile').value = ''; $('#instagramImageFile').value = '';
     $('#portraitAspectRatio').value = '9:16'; $('#instagramAspectRatio').value = '4:5';
     $('#portraitDuration').value = ''; $('#instagramDuration').value = '';
     $('#portraitPromptText').value = ''; $('#instagramPromptText').value = '';
     $('#portraitAboutText').value = '';
     $('#instagramAboutText').value = '';
-    showCurrentImage(''); showVariantImage('portrait', ''); showVariantImage('instagram', '');
+    showCurrentImage(''); showCurrentThumbnail(''); showVariantImage('portrait', ''); showVariantImage('instagram', '');
     setMessage($('#saveMessage'));
     refreshContentBlockNumbers();
   }
@@ -628,7 +630,9 @@
       $('#status').value = prompt.status || 'draft';
       $('#isTrending').checked = !!prompt.is_trending;
       state.imageUrl = prompt.image_url || '';
+      state.thumbnailUrl = prompt.thumbnail_url || prompt.image_url || '';
       showCurrentImage(state.imageUrl);
+      showCurrentThumbnail(state.thumbnailUrl);
       const storedVariants = Array.isArray(prompt.prompt_variants) ? prompt.prompt_variants : [];
       const portrait = findPromptFormatVariant(storedVariants, 'portrait');
       const instagram = findPromptFormatVariant(storedVariants, 'instagram');
@@ -668,6 +672,16 @@
     const line = $('#currentImage');
     line.innerHTML = url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">Current sample image · Open preview ↗</a>` : 'No sample image selected.';
   }
+  function showCurrentThumbnail(url) {
+    const line = $('#currentThumbnail');
+    if (!line) return;
+    line.innerHTML = url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">Current thumbnail · Open preview ↗</a>` : 'No thumbnail selected. The sample image will be used by default.';
+  }
+  $('#thumbnailFile')?.addEventListener('change', () => {
+    const file = $('#thumbnailFile').files[0];
+    if (file) showCurrentThumbnail(`${file.name} · ${(file.size / 1024 / 1024).toFixed(2)} MB · Will upload when you save`);
+    $('#promptForm').dataset.dirty = 'true';
+  });
   function refreshContentBlockNumbers() {
     $$('.content-block-editor', $('#contentBlockList')).forEach((wrap, index) => {
       const label = $('.content-block-number', wrap);
@@ -815,6 +829,9 @@
     try {
       const file = $('#imageFile').files[0];
       if (file) state.imageUrl = await uploadPublicImage(file);
+      const thumbnailFile = $('#thumbnailFile').files[0];
+      if (thumbnailFile) state.thumbnailUrl = await uploadPublicImage(thumbnailFile);
+      if (!state.thumbnailUrl) state.thumbnailUrl = state.imageUrl || (state.editingPrompt?.image_url || '');
       const contentBlocks = await collectContentBlocks();
       const promptVariants = await collectPromptFormatVariants(state.editingPrompt || {});
       const promptText = $('#promptEn').value.trim();
@@ -827,7 +844,7 @@
         related_prompts: Array.isArray(oldPrompt.related_prompts) ? oldPrompt.related_prompts : [],
         extra_sections: Array.isArray(oldPrompt.extra_sections) ? oldPrompt.extra_sections : [],
         content_blocks: contentBlocks,
-        aspect_ratio: $('#aspectRatio').value.trim(), duration: $('#duration').value.trim(), image_url: state.imageUrl,
+        aspect_ratio: $('#aspectRatio').value.trim(), duration: $('#duration').value.trim(), image_url: state.imageUrl, thumbnail_url: state.thumbnailUrl || state.imageUrl,
         is_trending: $('#isTrending').checked, status: $('#status').value, updated_at: new Date().toISOString()
       };
       const id = $('#promptId').value;

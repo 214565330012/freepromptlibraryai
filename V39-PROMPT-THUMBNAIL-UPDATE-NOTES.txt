@@ -1,0 +1,20 @@
+FreePromptLibraryAI V39 – Prompt Thumbnail Update
+
+Changes:
+1. Added a separate landscape thumbnail upload field at the top of the Admin Prompt Add/Edit editor.
+2. Homepage prompt cards now display thumbnail_url, falling back to image_url.
+3. Admin prompt cards/media previews use thumbnail_url, falling back to image_url.
+4. Prompt detail page order is now:
+   - Landscape thumbnail at the top
+   - About box directly underneath
+   - Existing sample image and Prompt section below About
+   - How to Use after the prompt
+5. Existing prompt cards retain their current image as their default thumbnail through the included additive SQL migration. If an admin uploads a new thumbnail, that image is used on homepage cards and at the top of the detail page.
+
+IMPORTANT SUPABASE STEP:
+Run supabase/prompt-thumbnail-migration.sql ONCE in Supabase SQL Editor.
+This adds prompts.thumbnail_url and initializes existing records from their current image_url.
+Do not run repeatedly; if it has already succeeded, no need to run it again.
+
+No existing prompt records or image files are deleted by this ZIP.
+ZIP integrity and JavaScript syntax checks passed. Live Cloudflare/Supabase deployment has not been tested.
