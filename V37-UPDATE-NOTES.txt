@@ -1,0 +1,18 @@
+FreePromptLibraryAI V37 Update Notes
+
+Base: latest user ZIP freepromptlibraryai-main (8).zip (same contents as V36).
+
+Changes:
+1. Admin > Sapua Collection > Add/Edit Sapua Card now has repeatable Extra Content Sections with separate controls for:
+   - Section heading and description
+   - Clickable heading link: enter link heading and URL separately. The public page displays the heading as the clickable link; it does not display the raw URL.
+   - Video box URL: a separate field for YouTube, Instagram Reel or MP4. The public detail page renders it as an embedded video box, using the existing Sapua video renderer.
+   - Optional section photo upload
+   - Add unlimited sections / remove individual sections
+2. Photo Prompt detail page footer now uses the same homepage footer sizing, layout, typography, background treatment and responsive grid. A small footer loader reads existing site_settings to populate contact email, social links, and footer appearance settings.
+3. Existing cards and stored content are preserved. New section video_url is stored inside the existing content_sections JSONB field; no new SQL column or migration is needed for this V37 addition.
+
+Important:
+- If the V35 migration adding public.sapua_items.content_sections has NOT yet been run successfully, run supabase/sapua-content-sections-migration.sql once. If it has already succeeded, do not run it again.
+- Do not rerun supabase/sapua-collection-migration.sql if that table already exists.
+- ZIP validation and JavaScript syntax checks passed. Live Cloudflare/Supabase behavior still needs to be checked after deployment.

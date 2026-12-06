@@ -61,11 +61,13 @@ HINDI
        const heading=esc(section.heading||''),description=esc(section.description||'').replace(/\r?\n/g,'<br>');
        const linkTitle=esc(section.link_title||''),linkUrl=String(section.link_url||'').trim();
        const safeLink=/^https?:\/\//i.test(linkUrl)?esc(linkUrl):'';
+       const sectionVideoUrl=String(section.video_url||'').trim();
        const imageUrl=String(section.image_url||'').trim();
        return `<section class="sapua-content-box sapua-extra-content-box">
          ${heading?`<h2>${heading}</h2>`:''}
          ${description?`<div class="sapua-extra-description">${description}</div>`:''}
-         ${safeLink&&linkTitle?`<p class="sapua-extra-link"><a href="${safeLink}" target="_blank" rel="noopener noreferrer">${linkTitle}</a></p>`:''}
+         ${safeLink&&linkTitle?`<h3 class="sapua-extra-link-heading"><a href="${safeLink}" target="_blank" rel="noopener noreferrer">${linkTitle}</a></h3>`:''}
+         ${/^https?:\/\//i.test(sectionVideoUrl)?`<div class="sapua-extra-video">${videoMarkup(sectionVideoUrl)}</div>`:''}
          ${/^https?:\/\//i.test(imageUrl)?`<img class="sapua-extra-image" src="${esc(imageUrl)}" alt="${heading}" loading="lazy">`:''}
        </section>`;
      }).join('');

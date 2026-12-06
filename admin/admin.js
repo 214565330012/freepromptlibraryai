@@ -1028,7 +1028,8 @@ HINDI
       card.innerHTML=`<div class="sapua-content-section-top"><strong>Section ${index+1}</strong><button type="button" class="btn btn-danger btn-small sapua-remove-content-section">Remove</button></div>
         <label>Section heading<input class="sapua-section-heading" maxlength="160" placeholder="Write a large section heading"></label>
         <label>Description<textarea class="sapua-section-description" rows="3" placeholder="Write the section information / About text"></textarea></label>
-        <div class="sapua-section-link-grid"><label>Clickable link heading (optional)<input class="sapua-section-link-title" maxlength="120" placeholder="e.g. Open the tutorial"></label><label>Link URL (optional)<input class="sapua-section-link-url" type="url" maxlength="1000" placeholder="https://…"></label></div>
+        <div class="sapua-section-link-panel"><strong>Clickable heading link</strong><small>Enter a heading and its URL. On the website, only the heading will appear as a clickable link; the URL itself will stay hidden.</small><div class="sapua-section-link-grid"><label>Link heading<input class="sapua-section-link-title" maxlength="120" placeholder="e.g. Watch the full tutorial"></label><label>Link URL<input class="sapua-section-link-url" type="url" maxlength="1000" placeholder="https://…"></label></div></div>
+        <div class="sapua-section-video-panel"><strong>Video box (optional)</strong><small>Paste a YouTube, Instagram Reel or MP4 link. It will appear as an embedded video box on the website.</small><label>Video URL<input class="sapua-section-video-url" type="url" maxlength="1000" placeholder="https://…"></label></div>
         <label>Upload section photo (optional)<input class="sapua-section-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><small>Choose JPG, PNG, WebP or AVIF. Maximum 5 MB.</small></label>
         <img class="sapua-section-image-preview" alt="Section image preview" hidden>
         <input class="sapua-section-image-url" type="hidden">
@@ -1037,6 +1038,7 @@ HINDI
       $('.sapua-section-description',card).value=section.description||'';
       $('.sapua-section-link-title',card).value=section.link_title||'';
       $('.sapua-section-link-url',card).value=section.link_url||'';
+      $('.sapua-section-video-url',card).value=section.video_url||'';
       $('.sapua-section-image-url',card).value=section.image_url||'';
       const preview=$('.sapua-section-image-preview',card);
       if(section.image_url){preview.src=section.image_url;preview.hidden=false;}
@@ -1049,6 +1051,7 @@ HINDI
       description:$('.sapua-section-description',row).value,
       link_title:$('.sapua-section-link-title',row).value,
       link_url:$('.sapua-section-link-url',row).value,
+      video_url:$('.sapua-section-video-url',row).value,
       image_url:$('.sapua-section-image-url',row).value
     }));
     current.push({});renderSapuaContentSections(current);
@@ -1116,14 +1119,17 @@ HINDI
         const description=$('.sapua-section-description',row).value.trim();
         const linkTitle=$('.sapua-section-link-title',row).value.trim();
         const linkUrl=$('.sapua-section-link-url',row).value.trim();
+        const sectionVideoUrl=$('.sapua-section-video-url',row).value.trim();
         let sectionImage=$('.sapua-section-image-url',row).value.trim();
         const sectionFile=$('.sapua-section-image-file',row).files?.[0];
         if(sectionFile){setMessage($('#sapuaEditorMessage'),`Uploading section ${i+1} photo…`);sectionImage=await uploadPublicImage(sectionFile);}
         if(linkUrl&&!/^https?:\/\//i.test(linkUrl))throw new Error(`Section ${i+1}: link must start with https:// or http://`);
-        if(heading||description||linkTitle||linkUrl||sectionImage){
+        if(sectionVideoUrl&&!/^https?:\/\//i.test(sectionVideoUrl))throw new Error(`Section ${i+1}: video link must start with https:// or http://`);
+        if(heading||description||linkTitle||linkUrl||sectionVideoUrl||sectionImage){
           if(!heading)throw new Error(`Please add a heading to section ${i+1}.`);
           if(linkTitle&&!linkUrl)throw new Error(`Please add a URL for the link in section ${i+1}.`);
-          contentSections.push({heading,description,link_title:linkTitle,link_url:linkUrl,image_url:sectionImage});
+          if(linkUrl&&!linkTitle)throw new Error(`Please add a clickable heading for the link in section ${i+1}.`);
+          contentSections.push({heading,description,link_title:linkTitle,link_url:linkUrl,video_url:sectionVideoUrl,image_url:sectionImage});
         }
       }
       const record={title:$('#sapuaTitle').value.trim(),description:$('#sapuaDescription').value.trim(),image_url:imageUrl,video_url:$('#sapuaVideo').value.trim(),thumbnail_url:thumbnailUrl,about_text:$('#sapuaAbout').value.trim()||DEFAULT_SAPUA_ABOUT,prompt_text:$('#sapuaPrompt').value.trim()||DEFAULT_SAPUA_PROMPT,content_sections:contentSections,is_published:$('#sapuaPublished').checked};

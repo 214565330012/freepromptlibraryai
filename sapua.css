@@ -33,3 +33,8 @@ body{background:#f5f6ff}.sapua-header{display:flex;align-items:center;gap:22px;p
 .sapua-extra-link{margin:16px 0 0}
 .sapua-extra-link a{color:#7055c8;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .sapua-extra-image{display:block;width:min(100%,620px);max-height:620px;object-fit:contain;margin:18px auto 0;border-radius:12px}
+
+.sapua-extra-link-heading{margin:18px 0 0;font-size:18px;line-height:1.4;font-weight:800}
+.sapua-extra-link-heading a{color:#7055c8;text-decoration:underline;text-underline-offset:4px}
+.sapua-extra-video{width:min(100%,760px);aspect-ratio:16/9;margin:18px auto 0;overflow:hidden;border-radius:14px;background:#080b14}
+.sapua-extra-video iframe,.sapua-extra-video video{display:block;width:100%;height:100%;border:0;object-fit:contain}
