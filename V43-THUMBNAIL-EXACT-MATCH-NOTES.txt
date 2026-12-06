@@ -1,0 +1,13 @@
+V43 - Thumbnail and main sample image exact size fix
+
+Root cause:
+Older detail.css V10 rules used !important to keep .detail-layout in a 42% / 58% two-column layout. The thumbnail was outside that grid and used nearly the full detail width, while the main sample image remained in the 42% preview column. Earlier V41/V42 width rules did not override those older !important grid rules.
+
+Fix:
+- Explicitly override the old two-column !important layout with a single-column full-width layout.
+- Give the thumbnail panel and main sample image the same 892px maximum content width and matching mobile width.
+- Give both image frames a 16:9 aspect ratio.
+- Use object-fit: contain so the full uploaded image remains visible without cropping or stretching.
+- Preserve Photo Prompt Cards data, thumbnail upload, separate About fields, and Sapua files/features.
+
+No new SQL required. This is a CSS-only layout fix.

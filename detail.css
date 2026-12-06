@@ -552,3 +552,88 @@ a{color:inherit;text-decoration:none}
     aspect-ratio:16 / 9;
   }
 }
+
+
+/* V43: exact same content width and landscape frame for thumbnail and main sample image.
+   Earlier V10 !important two-column rules were keeping the sample image at 42% width,
+   while the thumbnail used the full detail-page width. Override that conflict explicitly. */
+#detailContent > #detailThumbnailPanel,
+#detailContent > #thumbnailAboutPanel,
+#detailContent > .detail-layout,
+#detailContent > #mainImageAboutPanel {
+  box-sizing: border-box;
+  width: min(892px, calc(100% - 28px)) !important;
+  max-width: min(892px, calc(100% - 28px)) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+#detailContent > #detailThumbnailPanel {
+  height: auto !important;
+  aspect-ratio: 16 / 9 !important;
+  overflow: hidden !important;
+}
+#detailContent > #detailThumbnailPanel img,
+#detailContent > #detailThumbnailPanel #detailThumbnailImage {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+}
+#detailContent > .detail-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-areas: none !important;
+  gap: 16px !important;
+  padding: 0 !important;
+  align-items: start !important;
+}
+#detailContent > .detail-layout > .preview-column,
+#detailContent > .detail-layout > .detail-content-column {
+  grid-column: 1 / -1 !important;
+  grid-row: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+#detailContent > .detail-layout > .preview-column {
+  padding: 0 !important;
+}
+#detailContent .preview-art {
+  width: 100% !important;
+  max-width: 100% !important;
+  aspect-ratio: 16 / 9 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+#detailContent .preview-art .sample-image,
+#detailContent #sampleImage {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+}
+#detailContent > #thumbnailAboutPanel,
+#detailContent > #mainImageAboutPanel {
+  padding: 20px !important;
+}
+@media (max-width: 760px) {
+  #detailContent > #detailThumbnailPanel,
+  #detailContent > #thumbnailAboutPanel,
+  #detailContent > .detail-layout,
+  #detailContent > #mainImageAboutPanel {
+    width: calc(100% - 24px) !important;
+    max-width: calc(100% - 24px) !important;
+  }
+  #detailContent > .detail-layout { gap: 12px !important; }
+  #detailContent > #thumbnailAboutPanel,
+  #detailContent > #mainImageAboutPanel { padding: 14px !important; }
+}
