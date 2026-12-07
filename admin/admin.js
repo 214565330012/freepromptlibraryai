@@ -1026,7 +1026,7 @@
         data=seeded||[];
       }
       host.innerHTML=data?.length?data.map(item=>`<article class="sapua-admin-card">
-        <img src="${escapeHtml(item.image_url)}" alt="" onerror="this.style.opacity=.15">
+        <img src="${escapeHtml(item.thumbnail_url || item.image_url)}" alt="" onerror="this.style.opacity=.15">
         <div><strong>${escapeHtml(item.title)}</strong><small>${item.is_published?'Published':'Draft'} · ${escapeHtml(item.description||'')}</small>
         <div class="sapua-admin-actions"><button type="button" data-sapua-edit="${item.id}">Edit</button><button type="button" data-sapua-delete="${item.id}">Delete</button></div></div></article>`).join(''):'<div class="content-card empty-state">No Sapua cards yet. Use Add Sapua card to create the first one.</div>';
       $$('[data-sapua-edit]',host).forEach(b=>b.addEventListener('click',()=>editSapuaItem(data.find(x=>String(x.id)===b.dataset.sapuaEdit))));

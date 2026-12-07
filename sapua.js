@@ -74,7 +74,7 @@ HINDI
      $('#sapuaCopyPrompt').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(prompt);$('#sapuaCopyPrompt').textContent='Copied!';}catch(_){$('#sapuaCopyPrompt').textContent='Copy unavailable';}});
      $('#sapuaBack').addEventListener('click',()=>location.href='sapua.html');
    }else{
-     $('#sapuaCollectionGrid').innerHTML=items.length?items.map(item=>`<a class="sapua-story-card" href="sapua.html?id=${encodeURIComponent(item.id)}" aria-label="Get prompt: ${esc(item.title)}"><img src="${esc(item.image_url)}" alt="${esc(item.title)}" loading="lazy"><div class="sapua-card-content"><h3>${esc(item.title)}</h3><span class="sapua-get-prompt">Get Prompt</span></div></a>`).join(''):'<p class="sapua-empty">No Sapua prompts have been published yet.</p>';
+     $('#sapuaCollectionGrid').innerHTML=items.length?items.map(item=>`<a class="sapua-story-card" href="sapua.html?id=${encodeURIComponent(item.id)}" aria-label="Get prompt: ${esc(item.title)}"><img src="${esc(item.thumbnail_url || item.image_url)}" alt="${esc(item.title)}" loading="lazy"><div class="sapua-card-content"><h3>${esc(item.title)}</h3><span class="sapua-get-prompt">Get Prompt</span></div></a>`).join(''):'<p class="sapua-empty">No Sapua prompts have been published yet.</p>';
    }
  }
  init();
