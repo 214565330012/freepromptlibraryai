@@ -613,3 +613,12 @@ html body dialog#sapuaEditorDialog.sapua-editor-modal[open] .builder-settings-fo
   max-height:calc(92vh - 64px)!important;padding:12px!important;
  }
 }
+
+
+/* V46: per-prompt detail-page image-size slider */
+.detail-image-width-setting{display:grid;gap:8px;padding:13px 14px;border:1px solid #e5e1f0;border-radius:12px;background:#faf9ff}
+.detail-image-width-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.detail-image-width-heading label{font-weight:700;color:#29243f}
+.detail-image-width-heading output{display:inline-flex;align-items:center;justify-content:center;min-width:52px;padding:5px 9px;border-radius:8px;background:#eee9ff;color:#5d49ad;font-size:13px;font-weight:800}
+.detail-image-width-setting input[type="range"]{width:100%;accent-color:#7057cc;cursor:pointer}
+.detail-image-width-setting small{color:#77738a;font-size:12px;line-height:1.5}

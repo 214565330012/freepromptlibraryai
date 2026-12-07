@@ -1,0 +1,25 @@
+FreePromptLibraryAI V46 — detail-page image size control
+
+Base: user's latest uploaded freepromptlibraryai-main (1)(4).zip.
+
+Confirmed root cause:
+- layout-v12.css / layout-v14.css set the high-specificity desktop grid to 40% + 60%:
+  html body #detailContent .detail-layout { grid-template-columns: 40% 1fr !important; }
+- The same files assign grid-area: preview/content to the two child columns with !important.
+- Prior V43 rules used lower-specificity selectors and therefore did not override these layout declarations.
+- The 40% preview column constrained the main sample image, while the top thumbnail used the broader detail width.
+
+V46 fixes:
+- Loads detail.css and a new prompt-image-sizing.css after the existing stylesheets.
+- The new stylesheet uses the exact/high specificity selectors needed to override the old grid-area rules.
+- Changes the main detail layout to a single column so the thumbnail and sample image share the same full-width containing block.
+- Gives both image frames the same 16:9 aspect ratio and the same adjustable width percentage.
+- Adds an Admin slider (50%-100%, step 5, default 80%) for both images together.
+- Stores the setting in public.prompts.detail_image_width.
+- Homepage card thumbnail dimensions are unchanged.
+- Sapua files and behavior are unchanged.
+
+One-time Supabase migration:
+supabase/prompt-detail-image-width-migration.sql
+
+Existing image URLs and prompt content are preserved. Existing prompt records default to 80%.

@@ -176,6 +176,9 @@ function renderDetail(item){
   byId('detailKicker').textContent=isVideo?detailText('videoKicker'):detailText('photoKicker');
   byId('detailTitle').textContent=getDisplayTitle(item);byId('crumbTitle').textContent=getDisplayTitle(item)||'Prompt details';
   byId('detailTags').innerHTML=`<span>${escapeHtml(item.type)}</span><span>${escapeHtml(item.category)}</span>${item.aspect_ratio?`<span>${escapeHtml(item.aspect_ratio)}</span>`:''}`;
+  const detailImageWidth = Number(item.detail_image_width);
+  const safeDetailImageWidth = Number.isFinite(detailImageWidth) ? Math.min(100, Math.max(50, detailImageWidth)) : 80;
+  byId('detailContent').style.setProperty('--prompt-detail-image-width', `${safeDetailImageWidth}%`);
   byId('previewArt').style.setProperty('--preview-a',colors[0]);byId('previewArt').style.setProperty('--preview-b',colors[1]);
   const thumbnailUrl=item.thumbnail_url||item.image_url||'';
   const thumbnailPanel=byId('detailThumbnailPanel'), thumbnailImage=byId('detailThumbnailImage');

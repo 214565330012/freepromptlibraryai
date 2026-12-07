@@ -571,8 +571,19 @@
   }
 
   // -------- Prompt editor: ordered prompt and about content blocks. --------
+  function normaliseDetailImageWidth(value) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return 80;
+    return Math.min(100, Math.max(50, Math.round(number / 5) * 5));
+  }
+  function updateDetailImageWidthControl(value = $('#detailImageWidth').value) {
+    const width = normaliseDetailImageWidth(value);
+    $('#detailImageWidth').value = String(width);
+    $('#detailImageWidthValue').textContent = `${width}%`;
+  }
   function resetEditorForm() {
     $('#promptForm').reset();
+    updateDetailImageWidthControl(80);
     $('#howToUse').value = DEFAULT_HOW_TO_USE;
     $('#showHowToUse').checked = true;
     $('#promptForm').dataset.dirty = 'false';
@@ -624,6 +635,7 @@
       $('#category').value = prompt.category || '';
       $('#aboutText').value = prompt.about_text || '';
       $('#thumbnailAboutText').value = prompt.thumbnail_about_text || '';
+      updateDetailImageWidthControl(prompt.detail_image_width ?? 80);
       $('#promptEn').value = prompt.content_text || prompt.prompt_en || '';
       $('#howToUse').value = prompt.how_to_use || DEFAULT_HOW_TO_USE;
       $('#showHowToUse').checked = prompt.show_how_to_use !== false;
@@ -824,6 +836,10 @@
   });
 
   $('#showHowToUse').addEventListener('change', () => { $('#promptForm').dataset.dirty = 'true'; });
+  $('#detailImageWidth')?.addEventListener('input', () => {
+    updateDetailImageWidthControl($('#detailImageWidth').value);
+    $('#promptForm').dataset.dirty = 'true';
+  });
 
   $('#promptForm').addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -847,6 +863,7 @@
         extra_sections: Array.isArray(oldPrompt.extra_sections) ? oldPrompt.extra_sections : [],
         content_blocks: contentBlocks,
         aspect_ratio: $('#aspectRatio').value.trim(), duration: $('#duration').value.trim(), image_url: state.imageUrl, thumbnail_url: state.thumbnailUrl || state.imageUrl,
+        detail_image_width: normaliseDetailImageWidth($('#detailImageWidth').value),
         is_trending: $('#isTrending').checked, status: $('#status').value, updated_at: new Date().toISOString()
       };
       const id = $('#promptId').value;

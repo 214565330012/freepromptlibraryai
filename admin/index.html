@@ -272,6 +272,14 @@
         <div class="format-editor-card thumbnail-editor-card">
           <div class="form-grid">
             <label class="full-span">Upload landscape thumbnail <span class="field-hint">JPG, PNG, WebP or AVIF · Maximum 5 MB · Recommended 16:9</span><input id="thumbnailFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><span class="image-preview-line" id="currentThumbnail">If not uploaded, the existing sample image will be used as the thumbnail.</span></label>
+            <div class="full-span detail-image-width-setting">
+              <div class="detail-image-width-heading">
+                <label for="detailImageWidth">Detail page image size</label>
+                <output id="detailImageWidthValue" for="detailImageWidth">80%</output>
+              </div>
+              <input id="detailImageWidth" type="range" min="50" max="100" step="5" value="80">
+              <small>Controls the Thumbnail and Main Sample Image together on the prompt detail page. Move left to make both smaller, or right to make both larger. Homepage card thumbnails are unchanged.</small>
+            </div>
           </div>
         </div>
         <div class="form-grid thumbnail-about-editor">
