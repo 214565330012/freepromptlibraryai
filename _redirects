@@ -1,9 +1,2 @@
 /admin /admin/ 301
-# Explicit refresh-safe rewrites for extensionless public pages; query strings are preserved.
-/sapua /sapua.html 200
-/prompt /prompt.html 200
-/page /page.html 200
-/sapua/ /sapua.html 200
-/prompt/ /prompt.html 200
-/page/ /page.html 200
 /supabase/* /404.html 404
