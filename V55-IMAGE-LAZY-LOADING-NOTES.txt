@@ -1,0 +1,8 @@
+V55 - Site-wide image lazy loading
+
+- Added image-performance.js as a shared native lazy-loading safety net for public pages and Admin.
+- Home prompt cards, custom homepage cards, detail-page content images, related images, Sapua collection cards, Sapua extra-section images, and Admin galleries use loading=lazy and decoding=async.
+- Above-the-fold critical images (prompt landscape thumbnail and Sapua character photo) remain eager/high-priority.
+- User-selected Admin upload previews remain eager for immediate feedback.
+- Images are not removed or recompressed; original database URLs and content are unchanged.
+- No SQL migration required.

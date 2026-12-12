@@ -379,7 +379,7 @@
     host.innerHTML = pageItems.length ? pageItems.map((prompt) => { const displayNumber = promptDisplayNumber(prompt); return `
       <article class="admin-prompt-card">
         <a class="admin-prompt-thumb" href="../prompt.html?id=${encodeURIComponent(prompt.id)}" target="_blank" rel="noopener" aria-label="Preview ${escapeHtml(prompt.title)}">
-          ${(prompt.thumbnail_url || prompt.image_url) ? `<img src="${escapeHtml(prompt.thumbnail_url || prompt.image_url)}" alt="${escapeHtml(prompt.title)}" loading="lazy">` : '<span class="thumb-placeholder" aria-hidden="true">✦</span>'}
+          ${(prompt.thumbnail_url || prompt.image_url) ? `<img src="${escapeHtml(prompt.thumbnail_url || prompt.image_url)}" alt="${escapeHtml(prompt.title)}" loading="lazy" decoding="async">` : '<span class="thumb-placeholder" aria-hidden="true">✦</span>'}
         </a>
         <div class="admin-prompt-card-body"><div class="admin-prompt-card-top"><span class="prompt-no">#${displayNumber}</span><span class="type-pill ${prompt.type === 'Video' ? 'video' : ''}">${escapeHtml(prompt.type)}</span></div>
           <h3>${escapeHtml(prompt.title)}</h3><p>${escapeHtml(prompt.category || 'General')} · ${escapeHtml(prompt.status)}</p>
@@ -431,7 +431,7 @@
     $('#categoryPromptChoices').innerHTML = prompts.length ? prompts.map((prompt) => `
       <label class="category-prompt-choice">
         <input type="checkbox" name="categoryPromptIds" value="${escapeHtml(prompt.id)}" ${selectedIds.includes(String(prompt.id)) ? 'checked' : ''}>
-        ${prompt.image_url ? `<img src="${escapeHtml(prompt.image_url)}" alt="">` : '<span class="thumb-placeholder">✦</span>'}
+        ${prompt.image_url ? `<img src="${escapeHtml(prompt.image_url)}" alt="" loading="lazy" decoding="async">` : '<span class="thumb-placeholder">✦</span>'}
         <span><strong>${escapeHtml(prompt.title)}</strong><small>#${escapeHtml(prompt.id)} · ${escapeHtml(prompt.category || 'General')} · ${escapeHtml(prompt.type)}</small></span>
       </label>`).join('') : '<div class="category-manager-empty">No matching prompts.</div>';
   }
@@ -441,7 +441,7 @@
     $('#categorySelectedSummary').textContent = `${selected.length} ${selected.length === 1 ? 'card' : 'cards'} selected`;
     $('#categorySelectedCards').innerHTML = selected.length ? selected.map((prompt) => `
       <div class="category-selected-chip">
-        ${prompt.image_url ? `<img src="${escapeHtml(prompt.image_url)}" alt="">` : '<span class="category-selected-placeholder">▧</span>'}
+        ${prompt.image_url ? `<img src="${escapeHtml(prompt.image_url)}" alt="" loading="lazy" decoding="async">` : '<span class="category-selected-placeholder">▧</span>'}
         <span><strong>${escapeHtml(prompt.title)}</strong><small>#${escapeHtml(prompt.id)} · ${escapeHtml(prompt.category || 'General')}</small></span>
         <button type="button" data-remove-category-prompt="${escapeHtml(prompt.id)}" aria-label="Remove ${escapeHtml(prompt.title)}">×</button>
       </div>`).join('') : '<span class="category-selection-empty">No cards selected yet.</span>';
@@ -547,7 +547,7 @@
   function renderMedia() {
     const images = state.prompts.filter((p) => p.image_url);
     $('#mediaCount').textContent = `${images.length} ${images.length === 1 ? 'image' : 'images'}`;
-    $('#mediaGrid').innerHTML = images.length ? images.map((p) => `<article class="media-card"><img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.title)}" loading="lazy"><div class="media-info"><strong>${escapeHtml(p.title)}</strong><small>Prompt #${escapeHtml(p.id)} · ${escapeHtml(p.type)}</small><button class="media-open" type="button" data-edit-prompt="${escapeHtml(p.id)}">Edit image ↗</button></div></article>`).join('') : '<div class="content-card empty-state">No sample images have been uploaded yet.</div>';
+    $('#mediaGrid').innerHTML = images.length ? images.map((p) => `<article class="media-card"><img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.title)}" loading="lazy" decoding="async"><div class="media-info"><strong>${escapeHtml(p.title)}</strong><small>Prompt #${escapeHtml(p.id)} · ${escapeHtml(p.type)}</small><button class="media-open" type="button" data-edit-prompt="${escapeHtml(p.id)}">Edit image ↗</button></div></article>`).join('') : '<div class="content-card empty-state">No sample images have been uploaded yet.</div>';
   }
   $('#promptSearch').addEventListener('input', () => { state.page = 1; renderPromptList(); });
   ['#typeFilter', '#statusFilter', '#categoryFilter'].forEach((selector) => $(selector).addEventListener('change', () => { state.page = 1; renderPromptList(); }));
@@ -572,7 +572,7 @@
   }));
   function renderPromptCardCompact(prompt) {
     const displayNumber = promptDisplayNumber(prompt);
-    return `<article class="admin-prompt-card"><a class="admin-prompt-thumb" href="../prompt.html?id=${encodeURIComponent(prompt.id)}" target="_blank">${(prompt.thumbnail_url || prompt.image_url) ? `<img src="${escapeHtml(prompt.thumbnail_url || prompt.image_url)}" alt="${escapeHtml(prompt.title)}">` : '<span class="thumb-placeholder">✦</span>'}</a><div class="admin-prompt-card-body"><div class="admin-prompt-card-top"><span class="prompt-no">#${displayNumber}</span><span class="type-pill">${escapeHtml(prompt.type)}</span></div><h3>${escapeHtml(prompt.title)}</h3><p>${escapeHtml(prompt.category)}</p><div class="admin-prompt-actions"><button data-edit-prompt="${escapeHtml(prompt.id)}">Edit</button><button class="delete-btn" data-delete-prompt="${escapeHtml(prompt.id)}">Delete</button></div></div></article>`;
+    return `<article class="admin-prompt-card"><a class="admin-prompt-thumb" href="../prompt.html?id=${encodeURIComponent(prompt.id)}" target="_blank">${(prompt.thumbnail_url || prompt.image_url) ? `<img src="${escapeHtml(prompt.thumbnail_url || prompt.image_url)}" alt="${escapeHtml(prompt.title)}" loading="lazy" decoding="async">` : '<span class="thumb-placeholder">✦</span>'}</a><div class="admin-prompt-card-body"><div class="admin-prompt-card-top"><span class="prompt-no">#${displayNumber}</span><span class="type-pill">${escapeHtml(prompt.type)}</span></div><h3>${escapeHtml(prompt.title)}</h3><p>${escapeHtml(prompt.category)}</p><div class="admin-prompt-actions"><button data-edit-prompt="${escapeHtml(prompt.id)}">Edit</button><button class="delete-btn" data-delete-prompt="${escapeHtml(prompt.id)}">Delete</button></div></div></article>`;
   }
 
   // Upload images to the public prompt-images bucket. Only admin users can write there (RLS).
@@ -998,7 +998,7 @@
       const {cards}=await readSiteSettings();
       host.innerHTML=cards.map((card,i)=>`<button type="button" class="trend-manage-card" data-trend-index="${i}">
         <span class="trend-manage-number">0${i+1}</span>
-        <span class="trend-manage-thumb"><img src="${escapeHtml(card.image||'')}" alt="" onerror="this.style.display='none'"></span>
+        <span class="trend-manage-thumb"><img src="${escapeHtml(card.image||'')}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'"></span>
         <span class="trend-manage-copy"><strong>${escapeHtml(card.title)}</strong><small>${escapeHtml(card.subtitle||'No description')}</small><em>Edit this card →</em></span>
       </button>`).join('');
       $$('.trend-manage-card',host).forEach(btn=>btn.addEventListener('click',()=>openTrendingEditor(Number(btn.dataset.trendIndex),cards)));
@@ -1051,7 +1051,7 @@
         data=seeded||[];
       }
       host.innerHTML=data?.length?data.map(item=>`<article class="sapua-admin-card">
-        <img src="${escapeHtml(item.thumbnail_url || item.image_url)}" alt="" onerror="this.style.opacity=.15">
+        <img src="${escapeHtml(item.thumbnail_url || item.image_url)}" alt="" loading="lazy" decoding="async" onerror="this.style.opacity=.15">
         <div><strong>${escapeHtml(item.title)}</strong><small>${item.is_published?'Published':'Draft'} · ${escapeHtml(item.description||'')}</small>
         <div class="sapua-admin-actions"><button type="button" data-sapua-edit="${item.id}">Edit</button><button type="button" data-sapua-delete="${item.id}">Delete</button></div></div></article>`).join(''):'<div class="content-card empty-state">No Sapua cards yet. Use Add Sapua card to create the first one.</div>';
       $$('[data-sapua-edit]',host).forEach(b=>b.addEventListener('click',()=>editSapuaItem(data.find(x=>String(x.id)===b.dataset.sapuaEdit))));
@@ -1092,7 +1092,7 @@ HINDI
         <div class="sapua-section-link-panel"><strong>Clickable heading link</strong><small>Enter a heading and its URL. On the website, only the heading will appear as a clickable link; the URL itself will stay hidden.</small><div class="sapua-section-link-grid"><label>Link heading<input class="sapua-section-link-title" maxlength="120" placeholder="e.g. Watch the full tutorial"></label><label>Link URL<input class="sapua-section-link-url" type="url" maxlength="1000" placeholder="https://…"></label></div></div>
         <div class="sapua-section-video-panel"><strong>Video box (optional)</strong><small>Paste a YouTube, Instagram Reel or MP4 link. It will appear as an embedded video box on the website.</small><label>Video URL<input class="sapua-section-video-url" type="url" maxlength="1000" placeholder="https://…"></label></div>
         <label>Upload section photo (optional)<input class="sapua-section-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><small>Choose JPG, PNG, WebP or AVIF. Maximum 5 MB.</small></label>
-        <img class="sapua-section-image-preview" alt="Section image preview" hidden>
+        <img class="sapua-section-image-preview" alt="Section image preview" loading="eager" decoding="async" hidden>
         <input class="sapua-section-image-url" type="hidden">
       `;
       $('.sapua-section-heading',card).value=section.heading||'';
@@ -1102,7 +1102,7 @@ HINDI
       $('.sapua-section-video-url',card).value=section.video_url||'';
       $('.sapua-section-image-url',card).value=section.image_url||'';
       const preview=$('.sapua-section-image-preview',card);
-      if(section.image_url){preview.src=section.image_url;preview.hidden=false;}
+      if(section.image_url){preview.loading='eager';preview.decoding='async';preview.src=section.image_url;preview.hidden=false;}
       host.appendChild(card);
     });
   }
@@ -1128,7 +1128,7 @@ HINDI
     const file=input.files?.[0];if(!file)return;
     const row=input.closest('.sapua-content-section-editor'),preview=$('.sapua-section-image-preview',row);
     if(file.size>5*1024*1024){setMessage($('#sapuaEditorMessage'),'Section image must be 5 MB or smaller.',true);input.value='';return;}
-    preview.src=URL.createObjectURL(file);preview.hidden=false;
+    preview.loading='eager';preview.decoding='async';preview.src=URL.createObjectURL(file);preview.hidden=false;
   });
   function openSapuaEditor(item=null){
     $('#sapuaEditorForm').reset();$('#sapuaRecordId').value=item?.id||'';
@@ -1137,8 +1137,8 @@ HINDI
     $('#sapuaDescription').value=item?.description||'Create a funny Sapua video with Google Flow AI.';
     $('#sapuaImage').value=item?.image_url||DEFAULT_SAPUA_IMAGE_URL;
     $('#sapuaImageFile').value='';$('#sapuaThumbnailFile').value='';
-    $('#sapuaImagePreview').src=item?.image_url||DEFAULT_SAPUA_IMAGE_URL;$('#sapuaImagePreview').hidden=false;
-    $('#sapuaThumbnailPreview').src=item?.thumbnail_url||DEFAULT_SAPUA_IMAGE_URL;$('#sapuaThumbnailPreview').hidden=false;
+    $('#sapuaImagePreview').loading='eager';$('#sapuaImagePreview').decoding='async';$('#sapuaImagePreview').src=item?.image_url||DEFAULT_SAPUA_IMAGE_URL;$('#sapuaImagePreview').hidden=false;
+    $('#sapuaThumbnailPreview').loading='eager';$('#sapuaThumbnailPreview').decoding='async';$('#sapuaThumbnailPreview').src=item?.thumbnail_url||DEFAULT_SAPUA_IMAGE_URL;$('#sapuaThumbnailPreview').hidden=false;
     $('#sapuaVideo').value=item?.video_url||DEFAULT_SAPUA_VIDEO_URL;
     $('#sapuaThumbnail').value=item?.thumbnail_url||DEFAULT_SAPUA_IMAGE_URL;
     $('#sapuaAbout').value=DEFAULT_SAPUA_ABOUT;
@@ -1154,7 +1154,7 @@ HINDI
     $(inputSelector).addEventListener('change',()=>{
       const file=$(inputSelector).files?.[0];if(!file)return;
       if(file.size>5*1024*1024){setMessage($('#sapuaEditorMessage'),'Image must be 5 MB or smaller.',true);$(inputSelector).value='';return;}
-      const preview=$(previewSelector);preview.src=URL.createObjectURL(file);preview.hidden=false;
+      const preview=$(previewSelector);preview.loading='eager';preview.decoding='async';preview.src=URL.createObjectURL(file);preview.hidden=false;
     });
   }
   bindSapuaImagePreview('#sapuaImageFile','#sapuaImagePreview');

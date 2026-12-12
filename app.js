@@ -170,7 +170,7 @@ function renderCard(prompt, newTag = false) {
   const displayPrompt = currentSiteLanguage === 'hi' && prompt.prompt_hi ? prompt.prompt_hi : (prompt.content_text || prompt.prompt_en || '');
   return `<a class="prompt-card" href="${detailUrl}" aria-label="Open ${escapeText(displayTitle)} prompt">
     <div class="card-image" style="--a:${colors[0]};--b:${colors[1]}">
-      ${(prompt.thumbnail_url || prompt.image_url) ? `<img class="card-sample-image" src="${escapeText(prompt.thumbnail_url || prompt.image_url)}" alt="${escapeText(prompt.title)} thumbnail" loading="lazy">` : '<span class="card-image-placeholder" aria-hidden="true">✦</span>'}
+      ${(prompt.thumbnail_url || prompt.image_url) ? `<img class="card-sample-image" src="${escapeText(prompt.thumbnail_url || prompt.image_url)}" alt="${escapeText(prompt.title)} thumbnail" loading="lazy" decoding="async">` : '<span class="card-image-placeholder" aria-hidden="true">✦</span>'}
       ${newTag ? `<span class="new-tag">${siteText('newBadge')}</span>` : ''}
     </div>
     <div class="card-body">
@@ -375,7 +375,7 @@ async function loadCustomHomepageSections(){
           const card=document.createElement('a');card.className='prompt-card custom-home-card';
           card.href=item.prompt_id?`prompt.html?id=${encodeURIComponent(item.prompt_id)}`:'#latest';
           const image=document.createElement('div');image.className='card-image custom-home-card-image';
-          if(item.image_url){const img=document.createElement('img');img.src=item.image_url;img.alt=item.title||'Collection image';img.loading='lazy';image.appendChild(img);} else image.classList.add('no-image');
+          if(item.image_url){const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=item.image_url;img.alt=item.title||'Collection image';image.appendChild(img);} else image.classList.add('no-image');
           const body=document.createElement('div');body.className='card-body';
           const title=document.createElement('h3');title.textContent=item.title||'';
           const desc=document.createElement('p');desc.textContent=item.description||'';
@@ -469,7 +469,7 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
         if(index===1 && (!card.url || card.url==='#latest' || card.url==='#video')) href='sapua.html';
         const internalAction=(href==='#latest'||href==='#photo'||href==='#video'||href==='#celebration')?(card.action||fallback.action):'';
         return `<a class="trending-card" href="${safe(href)}"${internalAction?` data-trend-action="${safe(internalAction)}"`:''}>
-          <img src="${safe(card.image||'')}" alt="${safe(card.title||fallback.alt)}" loading="lazy">
+          <img src="${safe(card.image||'')}" alt="${safe(card.title||fallback.alt)}" loading="lazy" decoding="async">
           <div class="trending-card-title">${safe(card.title||'')}</div>
           ${card.subtitle?`<div class="trending-card-subtitle">${safe(card.subtitle)}</div>`:''}
         </a>`;

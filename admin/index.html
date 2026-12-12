@@ -160,9 +160,9 @@
               <input type="hidden" id="sapuaRecordId">
               <label>Title<input id="sapuaTitle" maxlength="120" required></label>
               <label>Short description<textarea id="sapuaDescription" rows="2" maxlength="500"></textarea></label>
-              <label>Upload Sapua Photo (JPG, PNG, WebP or AVIF)<input id="sapuaImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><small>Choose a photo from your computer. It will upload automatically and create its image URL.</small><img id="sapuaImagePreview" class="sapua-upload-preview" alt="Sapua photo preview" hidden><input id="sapuaImage" type="url" maxlength="1000" readonly required placeholder="Photo URL will appear here"></label>
+              <label>Upload Sapua Photo (JPG, PNG, WebP or AVIF)<input id="sapuaImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><small>Choose a photo from your computer. It will upload automatically and create its image URL.</small><img id="sapuaImagePreview" class="sapua-upload-preview" alt="Sapua photo preview" loading="eager" decoding="async" hidden><input id="sapuaImage" type="url" maxlength="1000" readonly required placeholder="Photo URL will appear here"></label>
               <label>Video URL (Instagram Reel / YouTube / MP4)<input id="sapuaVideo" type="url" maxlength="1000" required placeholder="https://…"><small class="field-hint">For clean in-page playback without social buttons, use a direct .mp4 URL. Instagram links show a clean Play card and open the Reel in a new tab.</small></label>
-              <label>Upload Collection Card Thumbnail (optional)<input id="sapuaThumbnailFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><small>This image appears on the public Sapua Collection card. If empty, the Sapua character photo is used.</small><img id="sapuaThumbnailPreview" class="sapua-upload-preview" alt="Video thumbnail preview" hidden><input id="sapuaThumbnail" type="url" maxlength="1000" readonly placeholder="Thumbnail URL will appear here"></label>
+              <label>Upload Collection Card Thumbnail (optional)<input id="sapuaThumbnailFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><small>This image appears on the public Sapua Collection card. If empty, the Sapua character photo is used.</small><img id="sapuaThumbnailPreview" class="sapua-upload-preview" alt="Video thumbnail preview" loading="eager" decoding="async" hidden><input id="sapuaThumbnail" type="url" maxlength="1000" readonly placeholder="Thumbnail URL will appear here"></label>
               <label>About<textarea id="sapuaAbout" rows="4"></textarea></label>
               <label>Prompt<textarea id="sapuaPrompt" rows="7"></textarea></label>
               <div class="sapua-sections-editor">
@@ -339,8 +339,9 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../image-performance.js?v=55"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../supabase-config.js"></script>
-  <script src="admin.js?v=52"></script>
+  <script src="admin.js?v=55"></script>
 </body>
 </html>
