@@ -1,8 +1,5 @@
 const $ = (selector) => document.querySelector(selector);
 
-const PAGE_SIZE = 18;
-const PAGE_BUTTON_WINDOW = 6;
-let currentPage = 1;
 let activeFilter = 'All';
 let appliedSearchTerm = '';
 let activeSpecialFilter = 'All';
@@ -206,47 +203,16 @@ function getFilteredPrompts() {
   });
 }
 
-function renderPagination(totalPages) {
-  const pagination = $('#pagination');
-  if (!pagination) return;
-  if (totalPages <= 1) {
-    pagination.innerHTML = '';
-    pagination.hidden = true;
-    return;
-  }
-
-  pagination.hidden = false;
-  const halfWindow = Math.floor(PAGE_BUTTON_WINDOW / 2);
-  let startPage = Math.max(1, currentPage - halfWindow);
-  let endPage = Math.min(totalPages, startPage + PAGE_BUTTON_WINDOW - 1);
-  startPage = Math.max(1, endPage - PAGE_BUTTON_WINDOW + 1);
-
-  let buttons = '';
-  if (currentPage > 1) {
-    buttons += `<button type="button" class="page-nav" data-page="${currentPage - 1}" aria-label="${siteText('previous')}">‹ ${siteText('previous')}</button>`;
-  }
-  for (let page = startPage; page <= endPage; page += 1) {
-    buttons += `<button type="button" class="page-number${page === currentPage ? ' active' : ''}" data-page="${page}"${page === currentPage ? ' aria-current="page"' : ''}>${page}</button>`;
-  }
-  if (currentPage < totalPages) {
-    buttons += `<button type="button" class="page-nav" data-page="${currentPage + 1}" aria-label="${siteText('next')}">${siteText('next')} ›</button>`;
-  }
-  pagination.innerHTML = buttons;
-}
-
 function render() {
   const filtered = getFilteredPrompts();
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  currentPage = Math.min(currentPage, totalPages);
-  const startIndex = (currentPage - 1) * PAGE_SIZE;
-  const pagePrompts = filtered.slice(startIndex, startIndex + PAGE_SIZE);
 
-  $('#latestGrid').innerHTML = pagePrompts.map((prompt) => renderCard(prompt, true)).join('');
+  // Keep the complete matching collection on one page: no numbered pagination or Next button.
+  $('#latestGrid').innerHTML = filtered.map((prompt) => renderCard(prompt, true)).join('');
   $('#noResults').hidden = filtered.length !== 0;
-  renderPagination(totalPages);
 
-  $('#photoGrid').innerHTML = PROMPT_DATA.filter((prompt) => prompt.type === 'Photo').slice(0,3).map((prompt) => renderCard(prompt)).join('');
-  $('#videoGrid').innerHTML = PROMPT_DATA.filter((prompt) => prompt.type === 'Video').slice(0,3).map((prompt) => renderCard(prompt)).join('');
+  // Show every Photo and Video card in their respective homepage sections as well.
+  $('#photoGrid').innerHTML = PROMPT_DATA.filter((prompt) => prompt.type === 'Photo').map((prompt) => renderCard(prompt)).join('');
+  $('#videoGrid').innerHTML = PROMPT_DATA.filter((prompt) => prompt.type === 'Video').map((prompt) => renderCard(prompt)).join('');
 }
 
 
@@ -539,18 +505,6 @@ $('#searchForm').addEventListener('submit', (event) => {
   appliedSearchTerm = $('#searchInput').value.trim();
   activeFilter = 'All';
   activeSpecialFilter = 'All';
-  currentPage = 1;
-  render();
-  $('#latest').scrollIntoView({behavior:'smooth', block:'start'});
-});
-
-// Pagination uses event delegation because its buttons are regenerated on every render.
-$('#pagination').addEventListener('click', (event) => {
-  const button = event.target.closest('[data-page]');
-  if (!button) return;
-  const page = Number(button.dataset.page);
-  if (!Number.isInteger(page) || page < 1) return;
-  currentPage = page;
   render();
   $('#latest').scrollIntoView({behavior:'smooth', block:'start'});
 });
@@ -570,8 +524,7 @@ document.addEventListener('click', (event) => {
     if (action === 'all') activeSpecialFilter = 'trending';
     if (action === 'celebration') activeSpecialFilter = 'celebration';
     if (action === 'photo') activeFilter = 'Photo';
-    currentPage = 1;
-    render();
+      render();
     $('#latest').scrollIntoView({behavior:'smooth', block:'start'});
   }
 });
@@ -618,7 +571,6 @@ $('#categoryList')?.addEventListener('click', (event) => {
   activeCategoryPromptIds = link.dataset.managedCategory ? (managedCategoryPromptMap[String(link.dataset.managedCategory)] || []) : null;
   activeFilter = category.toLowerCase().includes('video') ? 'Video' : 'All';
   activeSpecialFilter = 'All';
-  currentPage = 1;
   render();
   $('#latest').scrollIntoView({behavior:'smooth', block:'start'});
 });
