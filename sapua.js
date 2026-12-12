@@ -34,7 +34,7 @@ HINDI
    const yt=u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
    if(yt)return `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt[1])}?autoplay=1&mute=1&playsinline=1&rel=0" title="Sapua video" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>`;
    const ig=u.match(/instagram\.com\/(?:reel|p|tv)\/([A-Za-z0-9_-]+)/i);
-   if(ig)return `<iframe src="https://www.instagram.com/reel/${encodeURIComponent(ig[1])}/embed/?autoplay=1" title="Sapua Instagram video" loading="eager" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+   if(ig)return `<iframe src="https://www.instagram.com/reel/${encodeURIComponent(ig[1])}/embed/?autoplay=1&hidecaption=true" title="Sapua Instagram video" loading="eager" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
    if(/\.mp4(?:$|\?)/i.test(u))return `<video controls autoplay muted playsinline preload="metadata" src="${esc(u)}"></video>`;
    return `<div class="sapua-video-unavailable">Add a valid YouTube, Instagram Reel or MP4 video link in Admin to show the preview.</div>`;
  }
