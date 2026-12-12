@@ -1,0 +1,14 @@
+V51 - Sapua video card and refresh persistence improvements
+
+Changes:
+- Instagram embeds are no longer rendered in-page because Instagram's official embed always includes its own profile/like/comment/share UI and does not expose supported parameters to remove those controls. An Instagram Reel URL now displays a clean poster/play surface using the Sapua video thumbnail (falls back to the character image) and opens the Reel in a new tab.
+- Direct MP4 URLs render in a native HTML video player in the detail card, with no Instagram social UI. YouTube URLs continue to use the privacy-enhanced YouTube player.
+- Admin video URL helper text explains the distinction between direct MP4 playback and Instagram external opening.
+- Admin's selected workspace is stored as ?view=... in the Admin URL and restored after reload/sign-in.
+- Homepage scroll position is restored on refresh as well as back/forward navigation.
+- Cloudflare Pages _redirects now explicitly rewrites /sapua, /prompt and /page (including trailing slash aliases) to their matching HTML files, preserving query strings for refresh-safe detail routes.
+
+No SQL migration required. Existing content and records are unchanged.
+
+Important playback limitation:
+A clean in-page video player without social UI requires a direct public .mp4 URL. An Instagram Reel URL cannot be converted into an in-page raw video stream by this static site without an authorized MP4 source.

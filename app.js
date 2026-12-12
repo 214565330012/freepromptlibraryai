@@ -56,7 +56,8 @@ const supabaseClient = window.supabaseClient || null;
 
   const isReturnNavigation = () => {
     const navType = performance.getEntriesByType('navigation')[0]?.type;
-    if (navType === 'back_forward') return true;
+    // scrollRestoration is manual on this page, so explicitly restore after reload as well.
+    if (navType === 'back_forward' || navType === 'reload') return true;
     try { return !!document.referrer && new URL(document.referrer).origin === location.origin && !location.hash; }
     catch (_) { return false; }
   };

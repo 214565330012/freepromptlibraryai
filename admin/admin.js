@@ -146,6 +146,9 @@
     $('#profileInitials').textContent = email.slice(0, 1).toUpperCase();
     $('#dashboardView').setAttribute('aria-label', `Signed in as ${email}`);
     startAdminIdleTimeout();
+    // Restore the selected Admin workspace after a browser refresh.
+    const savedView = new URLSearchParams(window.location.search).get('view');
+    switchView(savedView || 'overview');
     loadPrompts();
   }
 
@@ -285,19 +288,29 @@
   // Navigation.
   const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', media: 'Media library', homepage: 'Homepage builder', trending: 'Trending Cards Management', sapua: 'Sapua Collection', complaints: 'Complaints & suggestions', analytics: 'Analytics' };
   function switchView(view) {
-    state.view = view;
-    $$('.view-panel').forEach((panel) => panel.classList.toggle('active', panel.dataset.panel === view));
-    $$('.nav-item').forEach((button) => button.classList.toggle('active', button.dataset.view === view));
-    $('#breadcrumbTitle').textContent = viewTitles[view] || 'Dashboard';
+    const validViews = new Set(Object.keys(viewTitles));
+    const activeView = validViews.has(view) ? view : 'overview';
+    state.view = activeView;
+    // Keep the Admin section in the URL so refresh/reopen returns to the same workspace.
+    try {
+      const nextUrl = new URL(window.location.href);
+      if (nextUrl.searchParams.get('view') !== activeView) {
+        nextUrl.searchParams.set('view', activeView);
+        window.history.replaceState(window.history.state, '', nextUrl);
+      }
+    } catch (_) {}
+    $$('.view-panel').forEach((panel) => panel.classList.toggle('active', panel.dataset.panel === activeView));
+    $$('.nav-item').forEach((button) => button.classList.toggle('active', button.dataset.view === activeView));
+    $('#breadcrumbTitle').textContent = viewTitles[activeView] || 'Dashboard';
     $('#sidebar').classList.remove('open');
-    if (view === 'prompts') renderPromptList();
-    if (view === 'categories') { loadManagedCategories().then(renderCategories).catch((error) => { $('#categoryGrid').innerHTML = `<div class="content-card empty-state">${escapeHtml(error.message)} · Run the Phase 1 category migration.</div>`; }); }
-    if (view === 'media') renderMedia();
-    if (view === 'homepage') { loadHomeSections(); loadHomepageSettings(); loadContentPage($('#contentPageSlug').value || 'about'); }
-    if (view === 'trending') loadTrendingManager();
-    if (view === 'sapua') loadSapuaItems();
-    if (view === 'complaints') loadComplaints();
-    if (view === 'analytics') loadAnalytics();
+    if (activeView === 'prompts') renderPromptList();
+    if (activeView === 'categories') { loadManagedCategories().then(renderCategories).catch((error) => { $('#categoryGrid').innerHTML = `<div class="content-card empty-state">${escapeHtml(error.message)} · Run the Phase 1 category migration.</div>`; }); }
+    if (activeView === 'media') renderMedia();
+    if (activeView === 'homepage') { loadHomeSections(); loadHomepageSettings(); loadContentPage($('#contentPageSlug').value || 'about'); }
+    if (activeView === 'trending') loadTrendingManager();
+    if (activeView === 'sapua') loadSapuaItems();
+    if (activeView === 'complaints') loadComplaints();
+    if (activeView === 'analytics') loadAnalytics();
   }
   $$('.nav-item, [data-view]').forEach((button) => button.addEventListener('click', () => switchView(button.dataset.view)));
   $('#mobileMenuButton').addEventListener('click', () => $('#sidebar').classList.toggle('open'));

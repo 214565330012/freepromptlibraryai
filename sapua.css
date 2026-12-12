@@ -295,3 +295,95 @@ body{background:#f5f6ff}.sapua-header{display:flex;align-items:center;gap:22px;p
   .sapua-detail-heading.sapua-glass-header p { font-size: 11px !important; }
   .sapua-video-host { max-height: 520px !important; }
 }
+
+
+/* V51 — Clean Sapua video surface. Instagram's official embed includes Instagram UI,
+   so Instagram URLs use a clean poster/play link. Direct MP4 URLs play inside this card. */
+.sapua-video-host {
+  position: relative !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  aspect-ratio: 9 / 16 !important;
+  overflow: hidden !important;
+  border-radius: 14px !important;
+  background: #070d1b !important;
+}
+.sapua-video-host > iframe,
+.sapua-video-host > video {
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  object-fit: contain !important;
+  background: #070d1b !important;
+}
+.sapua-video-host > video { object-fit: contain !important; }
+.sapua-instagram-clean-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  overflow: hidden;
+  border-radius: inherit;
+  color: #fff;
+  text-decoration: none;
+  background: linear-gradient(145deg, #142b55, #5143a2 58%, #263c78);
+}
+.sapua-instagram-clean-play img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #070d1b;
+}
+.sapua-instagram-clean-play::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5,12,30,.04), rgba(5,12,30,.20));
+  pointer-events: none;
+}
+.sapua-clean-play-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  padding-left: 5px;
+  border: 1px solid rgba(255,255,255,.78);
+  border-radius: 50%;
+  background: rgba(255,255,255,.20);
+  box-shadow: 0 8px 30px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.42);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  font-size: 29px;
+}
+.sapua-clean-play-label {
+  position: relative;
+  z-index: 1;
+  padding: 7px 13px;
+  border: 1px solid rgba(255,255,255,.36);
+  border-radius: 999px;
+  background: rgba(9,18,42,.46);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .2px;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.sapua-instagram-clean-play:hover .sapua-clean-play-icon {
+  transform: scale(1.06);
+  background: rgba(255,255,255,.30);
+}
+.sapua-clean-play-icon { transition: transform .18s ease, background .18s ease; }
+.sapua-extra-video .sapua-instagram-clean-play { border-radius: 14px; }

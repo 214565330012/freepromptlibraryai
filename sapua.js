@@ -29,14 +29,18 @@ HINDI
 4. Choose a vertical 9:16 video project.
 5. Upload the Sapua character photo shown above as the reference image.
 6. Paste the prompt and generate your video.`;
- function videoMarkup(url){
+ function videoMarkup(url, posterUrl=''){
    const u=String(url||'').trim();
+   const safePoster=/^https?:\/\//i.test(String(posterUrl||''))?esc(posterUrl):'';
    const yt=u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
-   if(yt)return `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt[1])}?autoplay=1&mute=1&playsinline=1&rel=0" title="Sapua video" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>`;
+   if(yt)return `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt[1])}?playsinline=1&rel=0" title="Sapua video" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
    const ig=u.match(/instagram\.com\/(?:reel|p|tv)\/([A-Za-z0-9_-]+)/i);
-   if(ig)return `<iframe src="https://www.instagram.com/reel/${encodeURIComponent(ig[1])}/embed/?autoplay=1&hidecaption=true" title="Sapua Instagram video" loading="eager" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
-   if(/\.mp4(?:$|\?)/i.test(u))return `<video controls autoplay muted playsinline preload="metadata" src="${esc(u)}"></video>`;
-   return `<div class="sapua-video-unavailable">Add a valid YouTube, Instagram Reel or MP4 video link in Admin to show the preview.</div>`;
+   if(ig){
+     const reelUrl=`https://www.instagram.com/reel/${encodeURIComponent(ig[1])}/`;
+     return `<a class="sapua-instagram-clean-play" href="${esc(reelUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Play Sapua video on Instagram">${safePoster?`<img src="${safePoster}" alt="Sapua video thumbnail" loading="lazy">`:''}<span class="sapua-clean-play-icon" aria-hidden="true">▶</span><span class="sapua-clean-play-label">Play video</span></a>`;
+   }
+   if(/\.mp4(?:$|\?)/i.test(u))return `<video controls playsinline preload="metadata"${safePoster?` poster="${safePoster}"`:''}><source src="${esc(u)}" type="video/mp4">Your browser does not support HTML video.</video>`;
+   return `<div class="sapua-video-unavailable">Add a direct MP4, YouTube or Instagram Reel link in Admin to show the video.</div>`;
  }
  async function init(){
    if(!client){$('#sapuaCollectionGrid').innerHTML='<p class="sapua-empty">Supabase connection is not available.</p>';return;}
@@ -50,7 +54,7 @@ HINDI
      $('#sapuaDetailTitle').textContent=item.title;$('#sapuaDetailDescription').textContent=item.description||'';
      const photo=$('#sapuaDetailPhoto');photo.src=item.image_url;photo.alt=item.title+' character photo';
      const download=$('#sapuaDownloadPhoto');download.href=item.image_url;download.setAttribute('download',(String(item.title||'sapua-character').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'sapua-character')+'.webp');
-     $('#sapuaVideoHost').innerHTML=videoMarkup(item.video_url);
+     $('#sapuaVideoHost').innerHTML=videoMarkup(item.video_url,item.thumbnail_url||item.image_url);
      $('#sapuaAboutText').textContent=DEFAULT_SAPUA_ABOUT;
      const prompt=item.prompt_text||DEFAULT_SAPUA_PROMPT;
      $('#sapuaPromptText').textContent=prompt;
@@ -67,7 +71,7 @@ HINDI
          ${heading?`<h2>${heading}</h2>`:''}
          ${description?`<div class="sapua-extra-description">${description}</div>`:''}
          ${safeLink&&linkTitle?`<h3 class="sapua-extra-link-heading"><a href="${safeLink}" target="_blank" rel="noopener noreferrer">${linkTitle}</a></h3>`:''}
-         ${/^https?:\/\//i.test(sectionVideoUrl)?`<div class="sapua-extra-video">${videoMarkup(sectionVideoUrl)}</div>`:''}
+         ${/^https?:\/\//i.test(sectionVideoUrl)?`<div class="sapua-extra-video">${videoMarkup(sectionVideoUrl,imageUrl)}</div>`:''}
          ${/^https?:\/\//i.test(imageUrl)?`<img class="sapua-extra-image" src="${esc(imageUrl)}" alt="${heading}" loading="lazy">`:''}
        </section>`;
      }).join('');
