@@ -3,9 +3,10 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{
   margin:0;
   background:
-    radial-gradient(ellipse at 8% 8%, rgba(163, 196, 255, .22), transparent 39%),
-    radial-gradient(ellipse at 92% 16%, rgba(208, 190, 255, .20), transparent 41%),
-    linear-gradient(135deg, #ffffff 0%, #f5f8ff 48%, #fcfaff 100%);
+    radial-gradient(ellipse at 7% 5%, rgba(139, 185, 255, .34), transparent 42%),
+    radial-gradient(ellipse at 94% 13%, rgba(193, 160, 255, .30), transparent 43%),
+    radial-gradient(ellipse at 52% 88%, rgba(194, 211, 255, .18), transparent 45%),
+    linear-gradient(132deg, #f7faff 0%, #f0f5ff 42%, #faf6ff 76%, #f8fbff 100%);
   background-attachment:fixed;
   color:#17172e;
   font-family:Poppins,Arial,sans-serif
@@ -399,3 +400,32 @@ footer#footer{margin-top:24px;padding:58px max(5%,calc((100% - 1100px)/2)) 0;bac
 .back-to-top.visible{opacity:1;visibility:visible;transform:translateY(0)}
 :root[data-theme="dark"] .home-topbar{background:#1c1b31;border-color:#393650}:root[data-theme="dark"] .home-topbar-brand{color:#f4f1ff}:root[data-theme="dark"] .home-topbar-brand small{color:#b9b5d0}
 @media(max-width:600px){.home-topbar{height:56px;padding:0 10px}.home-brand-mark{width:32px;height:32px}.home-topbar-brand strong{font-size:13px}.home-topbar-brand small{font-size:6px;letter-spacing:1px}.home-topbar .language-switch{gap:2px}.home-topbar .language-option{padding:5px 7px;font-size:9px}.home-topbar .theme-control{min-width:28px}.back-to-top{right:13px;bottom:18px;width:39px;height:39px}}
+
+/* V56: continuous white-blue-purple gradient background across the homepage. */
+html, body { min-height:100%; }
+body { background-color:#f7f9ff; }
+main, .latest-section, .other-section, .custom-home-section, .social-section { background:transparent; }
+.card-sample-image, .custom-home-card-image img, .related-art img { background:linear-gradient(135deg,#e9f0ff,#f3eaff); }
+
+
+/* V56: visible, soft blue-lavender-white page background across the complete public site. */
+html { background-color: #f6f8ff; }
+body {
+  min-height: 100vh;
+  background-color: #f6f8ff;
+  background-image:
+    radial-gradient(ellipse at 5% 8%, rgba(107, 161, 255, .30) 0%, rgba(107, 161, 255, 0) 48%),
+    radial-gradient(ellipse at 96% 18%, rgba(174, 132, 244, .25) 0%, rgba(174, 132, 244, 0) 48%),
+    radial-gradient(ellipse at 52% 88%, rgba(185, 202, 255, .18) 0%, rgba(185, 202, 255, 0) 46%),
+    linear-gradient(132deg, #f1f6ff 0%, #f8faff 40%, #f4efff 76%, #fbfcff 100%);
+  background-attachment: fixed;
+}
+main, .latest-section, .other-section, .custom-home-section, .social-section { background: transparent !important; }
+.content-page-body {
+  background-color: #f6f8ff !important;
+  background-image:
+    radial-gradient(ellipse at 5% 8%, rgba(107, 161, 255, .30) 0%, transparent 48%),
+    radial-gradient(ellipse at 96% 18%, rgba(174, 132, 244, .25) 0%, transparent 48%),
+    linear-gradient(132deg, #f1f6ff 0%, #f8faff 40%, #f4efff 76%, #fbfcff 100%) !important;
+  background-attachment: fixed !important;
+}

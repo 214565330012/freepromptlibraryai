@@ -8,6 +8,7 @@
   const PAGE_SIZE = 18;
   const state = {
     user: null, prompts: [], categories: [], categoryAssignments: {}, homeSections: [], page: 1, pageSize: PAGE_SIZE,
+    selectedRelatedPromptIds: [], relatedPromptDraftIds: [], selectedHomePromptIds: [], homePromptDraftIds: [], legacyHomeItems: [], homeSectionKey: null,
     view: 'overview', imageUrl: '', thumbnailUrl: '', sectionCount: 0, variantCount: 0,
     relatedCount: 0, homeCardCount: 0, recoveryEmail: '', resendTimer: null,
     otpVerificationInProgress: false, recoveryLinkInProgress: false, analytics: null, editingPrompt: null, contentBlockCount: 0,
@@ -286,7 +287,7 @@
   });
 
   // Navigation.
-  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', media: 'Media library', homepage: 'Homepage builder', trending: 'Trending Cards Management', sapua: 'Sapua Collection', complaints: 'Complaints & suggestions', analytics: 'Analytics' };
+  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', media: 'Media library', homepage: 'Homepage builder', trending: 'Trending Cards Management', sapua: 'Sapua Collection', complaints: 'Complaints & suggestions', analytics: 'Analytics' };
   function switchView(view) {
     const validViews = new Set(Object.keys(viewTitles));
     const activeView = validViews.has(view) ? view : 'overview';
@@ -304,7 +305,6 @@
     $('#breadcrumbTitle').textContent = viewTitles[activeView] || 'Dashboard';
     $('#sidebar').classList.remove('open');
     if (activeView === 'prompts') renderPromptList();
-    if (activeView === 'categories') { loadManagedCategories().then(renderCategories).catch((error) => { $('#categoryGrid').innerHTML = `<div class="content-card empty-state">${escapeHtml(error.message)} · Run the Phase 1 category migration.</div>`; }); }
     if (activeView === 'media') renderMedia();
     if (activeView === 'homepage') { loadHomeSections(); loadHomepageSettings(); loadContentPage($('#contentPageSlug').value || 'about'); }
     if (activeView === 'trending') loadTrendingManager();
@@ -339,8 +339,9 @@
       const { data, error } = await client.from('prompts').select('*').order('sort_order', { ascending: true }).order('id', { ascending: false });
       if (error) throw error;
       state.prompts = (data || []).sort(comparePromptDisplayOrder);
-      try { await loadManagedCategories(); } catch (categoryError) { console.warn('Managed categories are not enabled until the Phase 1 migration is run.', categoryError.message); state.categories = []; state.categoryAssignments = {}; }
-      updateMetrics(); renderSequencePreview(); populateCategoryFilters(); renderPromptList(); renderCategories(); renderMedia();
+      // Category labels remain as prompt metadata; the separate Category manager is no longer exposed.
+      state.categories = []; state.categoryAssignments = {};
+      updateMetrics(); renderSequencePreview(); populateCategoryFilters(); renderPromptList(); renderMedia();
       if (state.view === 'homepage') loadHomeSections();
     } catch (error) {
       const message = escapeHtml(error.message || 'Unable to load prompts.');
@@ -379,7 +380,7 @@
     host.innerHTML = pageItems.length ? pageItems.map((prompt) => { const displayNumber = promptDisplayNumber(prompt); return `
       <article class="admin-prompt-card">
         <a class="admin-prompt-thumb" href="../prompt.html?id=${encodeURIComponent(prompt.id)}" target="_blank" rel="noopener" aria-label="Preview ${escapeHtml(prompt.title)}">
-          ${(prompt.thumbnail_url || prompt.image_url) ? `<img src="${escapeHtml(prompt.thumbnail_url || prompt.image_url)}" alt="${escapeHtml(prompt.title)}" loading="lazy" decoding="async">` : '<span class="thumb-placeholder" aria-hidden="true">✦</span>'}
+          ${(prompt.thumbnail_url || prompt.image_url) ? `<img data-fpl-src="${escapeHtml(prompt.thumbnail_url || prompt.image_url)}" alt="${escapeHtml(prompt.title)}" loading="lazy" decoding="async">` : '<span class="thumb-placeholder" aria-hidden="true">✦</span>'}
         </a>
         <div class="admin-prompt-card-body"><div class="admin-prompt-card-top"><span class="prompt-no">#${displayNumber}</span><span class="type-pill ${prompt.type === 'Video' ? 'video' : ''}">${escapeHtml(prompt.type)}</span></div>
           <h3>${escapeHtml(prompt.title)}</h3><p>${escapeHtml(prompt.category || 'General')} · ${escapeHtml(prompt.status)}</p>
@@ -431,7 +432,7 @@
     $('#categoryPromptChoices').innerHTML = prompts.length ? prompts.map((prompt) => `
       <label class="category-prompt-choice">
         <input type="checkbox" name="categoryPromptIds" value="${escapeHtml(prompt.id)}" ${selectedIds.includes(String(prompt.id)) ? 'checked' : ''}>
-        ${prompt.image_url ? `<img src="${escapeHtml(prompt.image_url)}" alt="" loading="lazy" decoding="async">` : '<span class="thumb-placeholder">✦</span>'}
+        ${prompt.image_url ? `<img data-fpl-src="${escapeHtml(prompt.image_url)}" alt="" loading="lazy" decoding="async">` : '<span class="thumb-placeholder">✦</span>'}
         <span><strong>${escapeHtml(prompt.title)}</strong><small>#${escapeHtml(prompt.id)} · ${escapeHtml(prompt.category || 'General')} · ${escapeHtml(prompt.type)}</small></span>
       </label>`).join('') : '<div class="category-manager-empty">No matching prompts.</div>';
   }
@@ -441,7 +442,7 @@
     $('#categorySelectedSummary').textContent = `${selected.length} ${selected.length === 1 ? 'card' : 'cards'} selected`;
     $('#categorySelectedCards').innerHTML = selected.length ? selected.map((prompt) => `
       <div class="category-selected-chip">
-        ${prompt.image_url ? `<img src="${escapeHtml(prompt.image_url)}" alt="" loading="lazy" decoding="async">` : '<span class="category-selected-placeholder">▧</span>'}
+        ${prompt.image_url ? `<img data-fpl-src="${escapeHtml(prompt.image_url)}" alt="" loading="lazy" decoding="async">` : '<span class="category-selected-placeholder">▧</span>'}
         <span><strong>${escapeHtml(prompt.title)}</strong><small>#${escapeHtml(prompt.id)} · ${escapeHtml(prompt.category || 'General')}</small></span>
         <button type="button" data-remove-category-prompt="${escapeHtml(prompt.id)}" aria-label="Remove ${escapeHtml(prompt.title)}">×</button>
       </div>`).join('') : '<span class="category-selection-empty">No cards selected yet.</span>';
@@ -547,7 +548,7 @@
   function renderMedia() {
     const images = state.prompts.filter((p) => p.image_url);
     $('#mediaCount').textContent = `${images.length} ${images.length === 1 ? 'image' : 'images'}`;
-    $('#mediaGrid').innerHTML = images.length ? images.map((p) => `<article class="media-card"><img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.title)}" loading="lazy" decoding="async"><div class="media-info"><strong>${escapeHtml(p.title)}</strong><small>Prompt #${escapeHtml(p.id)} · ${escapeHtml(p.type)}</small><button class="media-open" type="button" data-edit-prompt="${escapeHtml(p.id)}">Edit image ↗</button></div></article>`).join('') : '<div class="content-card empty-state">No sample images have been uploaded yet.</div>';
+    $('#mediaGrid').innerHTML = images.length ? images.map((p) => `<article class="media-card"><img data-fpl-src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.title)}" loading="lazy" decoding="async"><div class="media-info"><strong>${escapeHtml(p.title)}</strong><small>Prompt #${escapeHtml(p.id)} · ${escapeHtml(p.type)}</small><button class="media-open" type="button" data-edit-prompt="${escapeHtml(p.id)}">Edit image ↗</button></div></article>`).join('') : '<div class="content-card empty-state">No sample images have been uploaded yet.</div>';
   }
   $('#promptSearch').addEventListener('input', () => { state.page = 1; renderPromptList(); });
   ['#typeFilter', '#statusFilter', '#categoryFilter'].forEach((selector) => $(selector).addEventListener('change', () => { state.page = 1; renderPromptList(); }));
@@ -572,7 +573,7 @@
   }));
   function renderPromptCardCompact(prompt) {
     const displayNumber = promptDisplayNumber(prompt);
-    return `<article class="admin-prompt-card"><a class="admin-prompt-thumb" href="../prompt.html?id=${encodeURIComponent(prompt.id)}" target="_blank">${(prompt.thumbnail_url || prompt.image_url) ? `<img src="${escapeHtml(prompt.thumbnail_url || prompt.image_url)}" alt="${escapeHtml(prompt.title)}" loading="lazy" decoding="async">` : '<span class="thumb-placeholder">✦</span>'}</a><div class="admin-prompt-card-body"><div class="admin-prompt-card-top"><span class="prompt-no">#${displayNumber}</span><span class="type-pill">${escapeHtml(prompt.type)}</span></div><h3>${escapeHtml(prompt.title)}</h3><p>${escapeHtml(prompt.category)}</p><div class="admin-prompt-actions"><button data-edit-prompt="${escapeHtml(prompt.id)}">Edit</button><button class="delete-btn" data-delete-prompt="${escapeHtml(prompt.id)}">Delete</button></div></div></article>`;
+    return `<article class="admin-prompt-card"><a class="admin-prompt-thumb" href="../prompt.html?id=${encodeURIComponent(prompt.id)}" target="_blank">${(prompt.thumbnail_url || prompt.image_url) ? `<img data-fpl-src="${escapeHtml(prompt.thumbnail_url || prompt.image_url)}" alt="${escapeHtml(prompt.title)}" loading="lazy" decoding="async">` : '<span class="thumb-placeholder">✦</span>'}</a><div class="admin-prompt-card-body"><div class="admin-prompt-card-top"><span class="prompt-no">#${displayNumber}</span><span class="type-pill">${escapeHtml(prompt.type)}</span></div><h3>${escapeHtml(prompt.title)}</h3><p>${escapeHtml(prompt.category)}</p><div class="admin-prompt-actions"><button data-edit-prompt="${escapeHtml(prompt.id)}">Edit</button><button class="delete-btn" data-delete-prompt="${escapeHtml(prompt.id)}">Delete</button></div></div></article>`;
   }
 
   // Upload images to the public prompt-images bucket. Only admin users can write there (RLS).
@@ -619,6 +620,8 @@
     state.legacyPromptVariants = [];
     state.contentBlockCount = 0;
     state.editingPrompt = null;
+    state.selectedRelatedPromptIds = [];
+    renderSelectedRelatedPromptCards();
     $('#contentBlockList').innerHTML = '';
     $('#sectionChooser').hidden = true;
     $('#imageFile').value = '';
@@ -646,6 +649,75 @@
     if (!line) return;
     line.innerHTML = url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">Current sample image · Open preview ↗</a>` : 'No image selected.';
   }
+  function selectedPromptPreviewHtml(prompt) {
+    const imageUrl = prompt?.thumbnail_url || prompt?.image_url || '';
+    return `<article class="selected-prompt-chip">
+      <div class="selected-prompt-chip-image">${imageUrl ? `<img data-fpl-src="${escapeHtml(imageUrl)}" alt="" loading="lazy" decoding="async">` : '<span>✦</span>'}</div>
+      <div class="selected-prompt-chip-copy"><strong>${escapeHtml(prompt?.title || 'Prompt')}</strong><small>${escapeHtml(prompt?.type || 'Photo')}</small></div>
+    </article>`;
+  }
+  function renderSelectedRelatedPromptCards() {
+    const host = $('#selectedRelatedPromptCards');
+    if (!host) return;
+    const selected = state.selectedRelatedPromptIds
+      .map(id => state.prompts.find(prompt => String(prompt.id) === String(id)))
+      .filter(Boolean);
+    $('#relatedPromptSelectionCount').textContent = selected.length
+      ? `${selected.length} related ${selected.length === 1 ? 'card' : 'cards'} selected`
+      : 'No related cards selected';
+    host.innerHTML = selected.length
+      ? selected.map(selectedPromptPreviewHtml).join('')
+      : '<span class="category-selection-empty">Automatic related prompts will be shown until you select cards.</span>';
+  }
+  function renderRelatedPromptChoices() {
+    const host = $('#relatedPromptChoices');
+    if (!host) return;
+    const search = ($('#relatedPromptSearch').value || '').trim().toLowerCase();
+    const type = $('#relatedPromptTypeFilter').value || 'all';
+    const currentId = String(state.editingPrompt?.id || '');
+    const candidates = state.prompts
+      .filter(prompt => String(prompt.id) !== currentId && prompt.status === 'published')
+      .filter(prompt => type === 'all' || prompt.type === type)
+      .filter(prompt => !search || String(prompt.title || '').toLowerCase().includes(search));
+    host.innerHTML = candidates.length ? candidates.map(prompt => {
+      const id = String(prompt.id);
+      const imageUrl = prompt.thumbnail_url || prompt.image_url || '';
+      const checked = state.relatedPromptDraftIds.includes(id);
+      return `<label class="prompt-picker-card ${checked ? 'is-selected' : ''}">
+        <input type="checkbox" data-related-prompt-choice="${escapeHtml(id)}" ${checked ? 'checked' : ''}>
+        <span class="prompt-picker-card-image">${imageUrl ? `<img data-fpl-src="${escapeHtml(imageUrl)}" alt="" loading="lazy" decoding="async">` : '<span>✦</span>'}</span>
+        <span class="prompt-picker-card-copy"><strong>${escapeHtml(prompt.title || 'Untitled prompt')}</strong><small>${escapeHtml(prompt.type || 'Photo')} · #${escapeHtml(prompt.id)}</small></span>
+      </label>`;
+    }).join('') : '<div class="empty-state">No matching published prompts found.</div>';
+    $('#relatedPromptPickerCount').textContent = `${state.relatedPromptDraftIds.length} selected`;
+  }
+  function openRelatedPromptPicker() {
+    state.relatedPromptDraftIds = [...state.selectedRelatedPromptIds];
+    $('#relatedPromptSearch').value = '';
+    $('#relatedPromptTypeFilter').value = 'all';
+    renderRelatedPromptChoices();
+    $('#relatedPromptPickerDialog').showModal();
+  }
+  $('#chooseRelatedPromptsBtn').addEventListener('click', openRelatedPromptPicker);
+  $('#closeRelatedPromptPickerBtn').addEventListener('click', () => $('#relatedPromptPickerDialog').close());
+  $('#cancelRelatedPromptPickerBtn').addEventListener('click', () => $('#relatedPromptPickerDialog').close());
+  $('#relatedPromptSearch').addEventListener('input', renderRelatedPromptChoices);
+  $('#relatedPromptTypeFilter').addEventListener('change', renderRelatedPromptChoices);
+  $('#relatedPromptChoices').addEventListener('change', event => {
+    const checkbox = event.target.closest('[data-related-prompt-choice]');
+    if (!checkbox) return;
+    const id = checkbox.dataset.relatedPromptChoice;
+    const next = new Set(state.relatedPromptDraftIds);
+    if (checkbox.checked) next.add(id); else next.delete(id);
+    state.relatedPromptDraftIds = [...next];
+    renderRelatedPromptChoices();
+  });
+  $('#applyRelatedPromptPickerBtn').addEventListener('click', () => {
+    state.selectedRelatedPromptIds = [...state.relatedPromptDraftIds];
+    renderSelectedRelatedPromptCards();
+    $('#relatedPromptPickerDialog').close();
+  });
+
   function openEditor(prompt = null) {
     resetEditorForm();
     state.editingPrompt = prompt;
@@ -668,6 +740,8 @@
       $('#duration').value = prompt.duration || '';
       $('#status').value = prompt.status || 'draft';
       $('#isTrending').checked = !!prompt.is_trending;
+      state.selectedRelatedPromptIds = Array.isArray(prompt.related_prompt_ids) ? prompt.related_prompt_ids.map(id => String(id)) : [];
+      renderSelectedRelatedPromptCards();
       state.imageUrl = prompt.image_url || '';
       state.thumbnailUrl = prompt.thumbnail_url || prompt.image_url || '';
       showCurrentImage(state.imageUrl);
@@ -885,6 +959,7 @@
         // Preserve legacy arrays for prompts created before the ordered section builder existed.
         prompt_variants: promptVariants,
         related_prompts: Array.isArray(oldPrompt.related_prompts) ? oldPrompt.related_prompts : [],
+        related_prompt_ids: [...state.selectedRelatedPromptIds].map(Number).filter(Number.isFinite),
         extra_sections: Array.isArray(oldPrompt.extra_sections) ? oldPrompt.extra_sections : [],
         content_blocks: contentBlocks,
         aspect_ratio: $('#aspectRatio').value.trim(), duration: $('#duration').value.trim(), image_url: state.imageUrl, thumbnail_url: state.thumbnailUrl || state.imageUrl,
@@ -915,7 +990,7 @@
     search: { buttonText:'Search', complaintText:'Complaint', buttonStart:'#6688ea', buttonEnd:'#874bb0', hoverAnimation:true },
     navLinks: [
       {label:'New Prompts',url:'#latest',enabled:true},{label:'Photo Prompts',url:'#photo',enabled:true},
-      {label:'Video Prompts',url:'#video',enabled:true},{label:'Categories',url:'#categories',enabled:true},{label:'AI Story Prompt',url:'#footer',enabled:true}
+      {label:'Video Prompts',url:'#video',enabled:true},{label:'AI Story Prompt',url:'#footer',enabled:true}
     ],
     footer: {background:'#071a33',textColor:'#f5f7ff',fontFamily:'Poppins',fontSize:13},
     contactEmail:'',
@@ -959,7 +1034,7 @@
         hero:mergeSettings(defaultHomepageSettings.hero,saved.hero),
         search:mergeSettings(defaultHomepageSettings.search,saved.search),
         footer:mergeSettings(defaultHomepageSettings.footer,saved.footer),
-        navLinks:Array.isArray(saved.navLinks)?saved.navLinks:defaultHomepageSettings.navLinks,
+        navLinks:(Array.isArray(saved.navLinks)?saved.navLinks:defaultHomepageSettings.navLinks).filter(item => item && !/categor(y|ies)|શ્રેણી|श्रेणि/i.test(String(item.label||'')) && !/#categories?(?:$|[?&])/i.test(String(item.url||''))),
         socials:Array.isArray(saved.socials)?saved.socials:defaultHomepageSettings.socials,
         trendingCards:Array.isArray(saved.trendingCards)?saved.trendingCards:defaultTrendingCards
       };
@@ -998,7 +1073,7 @@
       const {cards}=await readSiteSettings();
       host.innerHTML=cards.map((card,i)=>`<button type="button" class="trend-manage-card" data-trend-index="${i}">
         <span class="trend-manage-number">0${i+1}</span>
-        <span class="trend-manage-thumb"><img src="${escapeHtml(card.image||'')}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'"></span>
+        <span class="trend-manage-thumb"><img data-fpl-src="${escapeHtml(card.image||'')}" alt="" loading="lazy" decoding="async" width="640" height="360" onerror="this.style.display='none'"></span>
         <span class="trend-manage-copy"><strong>${escapeHtml(card.title)}</strong><small>${escapeHtml(card.subtitle||'No description')}</small><em>Edit this card →</em></span>
       </button>`).join('');
       $$('.trend-manage-card',host).forEach(btn=>btn.addEventListener('click',()=>openTrendingEditor(Number(btn.dataset.trendIndex),cards)));
@@ -1051,7 +1126,7 @@
         data=seeded||[];
       }
       host.innerHTML=data?.length?data.map(item=>`<article class="sapua-admin-card">
-        <img src="${escapeHtml(item.thumbnail_url || item.image_url)}" alt="" loading="lazy" decoding="async" onerror="this.style.opacity=.15">
+        <img data-fpl-src="${escapeHtml(item.thumbnail_url || item.image_url)}" alt="" loading="lazy" decoding="async" onerror="this.style.opacity=.15">
         <div><strong>${escapeHtml(item.title)}</strong><small>${item.is_published?'Published':'Draft'} · ${escapeHtml(item.description||'')}</small>
         <div class="sapua-admin-actions"><button type="button" data-sapua-edit="${item.id}">Edit</button><button type="button" data-sapua-delete="${item.id}">Delete</button></div></div></article>`).join(''):'<div class="content-card empty-state">No Sapua cards yet. Use Add Sapua card to create the first one.</div>';
       $$('[data-sapua-edit]',host).forEach(b=>b.addEventListener('click',()=>editSapuaItem(data.find(x=>String(x.id)===b.dataset.sapuaEdit))));
@@ -1223,7 +1298,7 @@ HINDI
   $('#homepageSettingsForm').addEventListener('submit',async event=>{
     event.preventDefault();const button=$('#saveHomepageSettingsBtn');button.disabled=true;setMessage($('#homepageSettingsMessage'),'Saving homepage settings…');
     try{
-      const navLinks=$$('.builder-nav-link-row',$('#homeNavLinkList')).map(row=>({label:$('.home-nav-label',row).value.trim(),url:$('.home-nav-url',row).value.trim(),enabled:$('.home-nav-enabled',row).checked})).filter(item=>item.label&&item.url);
+      const navLinks=$$('.builder-nav-link-row',$('#homeNavLinkList')).map(row=>({label:$('.home-nav-label',row).value.trim(),url:$('.home-nav-url',row).value.trim(),enabled:$('.home-nav-enabled',row).checked})).filter(item=>item.label&&item.url&&!/categor(y|ies)|શ્રેણી|श्रेणि/i.test(item.label)&&!/#categories?(?:$|[?&])/i.test(item.url));
       for(const item of navLinks){if(!/^#[A-Za-z0-9_-]+$/.test(item.url)&&!/^https?:\/\//i.test(item.url)&&! /^(page\.html\?slug=[a-z0-9-]+(?:#[a-z0-9-]+)?|prompt\.html\?id=\d+)$/i.test(item.url))throw new Error(`Invalid navigation URL: ${item.url}`);}
       const current=state.siteSettings||defaultHomepageSettings;
       const settings={
@@ -1293,26 +1368,104 @@ HINDI
     catch(error){toast(error.message||'Could not delete complaint.',true);}
   });
 
-  // Homepage section builder.
-  function addHomeCard(data = {}) {
-    state.homeCardCount += 1;
-    const wrap = document.createElement('div'); wrap.className = 'home-card-editor';
-    const options = state.prompts.map((p) => `<option value="${p.id}" ${Number(data.prompt_id) === Number(p.id) ? 'selected' : ''}>#${p.id} · ${escapeHtml(p.title)}</option>`).join('');
-    wrap.innerHTML = `<div class="dynamic-row-head"><strong>Homepage card ${state.homeCardCount}</strong><button type="button" class="remove-dynamic">Remove</button></div>
-      <div class="form-grid"><label>Card title<input class="home-card-title" required maxlength="150" value="${escapeHtml(data.title || '')}"></label><label>Linked prompt page<select class="home-card-prompt"><option value="">Choose a prompt</option>${options}</select></label>
-      <label class="full-span">Short detail<input class="home-card-description" maxlength="240" value="${escapeHtml(data.description || '')}" placeholder="Short text shown under the title"></label>
-      <label class="full-span">Card image (max 5 MB)<input class="home-card-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><small class="home-card-current">${data.image_url ? `Current image: ${escapeHtml(data.image_url)}` : 'JPG, PNG, WebP or AVIF'}</small><input type="hidden" class="home-card-image-url" value="${escapeHtml(data.image_url || '')}"></label></div>`;
-    wrap.querySelector('.remove-dynamic').addEventListener('click', () => wrap.remove());
-    $('#homeCardList').appendChild(wrap);
+  // Homepage section builder. Existing Photo/Video sections and custom sections all use
+  // selected prompt IDs, so cards always show the current saved thumbnail and title.
+  function renderHomeSelectedCards() {
+    const host = $('#homeSelectedCards');
+    if (!host) return;
+    const selected = state.selectedHomePromptIds
+      .map(id => state.prompts.find(prompt => String(prompt.id) === String(id)))
+      .filter(Boolean);
+    const legacy = state.legacyHomeItems || [];
+    const total = selected.length + legacy.length;
+    host.innerHTML = total ? [
+      ...selected.map(prompt => {
+        const imageUrl = prompt.thumbnail_url || prompt.image_url || '';
+        return `<article class="home-selected-prompt">
+          <div class="home-selected-prompt-image">${imageUrl ? `<img data-fpl-src="${escapeHtml(imageUrl)}" alt="" loading="lazy" decoding="async">` : '<span>✦</span>'}</div>
+          <div class="home-selected-prompt-copy"><strong>${escapeHtml(prompt.title || 'Prompt')}</strong><small>${escapeHtml(prompt.type || 'Photo')}</small></div>
+          <button type="button" data-remove-home-prompt="${escapeHtml(prompt.id)}" aria-label="Remove ${escapeHtml(prompt.title)}">×</button>
+        </article>`;
+      }),
+      ...legacy.map((item,index) => `<article class="home-selected-prompt legacy-home-item"><div class="home-selected-prompt-image">${item.image_url?`<img data-fpl-src="${escapeHtml(item.image_url)}" alt="" loading="lazy" decoding="async">`:'<span>✦</span>'}</div><div class="home-selected-prompt-copy"><strong>${escapeHtml(item.title||'Legacy card')}</strong><small>Existing custom card</small></div><button type="button" data-remove-legacy-home="${index}" aria-label="Remove card">×</button></article>`)
+    ].join('') : '<span class="category-selection-empty">No prompt cards selected. Use “Select prompt cards” to choose Photo or Video cards.</span>';
+    $('#homeSelectedCards').dataset.count = String(total);
   }
+
+  function renderHomePromptChoices() {
+    const host = $('#homePromptChoices');
+    if (!host) return;
+    const search = ($('#homePromptSearch').value || '').trim().toLowerCase();
+    const type = $('#homePromptTypeFilter').value || 'all';
+    const candidates = state.prompts
+      .filter(prompt => prompt.status === 'published')
+      .filter(prompt => type === 'all' || prompt.type === type)
+      .filter(prompt => !search || String(prompt.title || '').toLowerCase().includes(search));
+    host.innerHTML = candidates.length ? candidates.map(prompt => {
+      const id = String(prompt.id);
+      const imageUrl = prompt.thumbnail_url || prompt.image_url || '';
+      const checked = state.homePromptDraftIds.includes(id);
+      return `<label class="prompt-picker-card ${checked ? 'is-selected' : ''}">
+        <input type="checkbox" data-home-prompt-choice="${escapeHtml(id)}" ${checked ? 'checked' : ''}>
+        <span class="prompt-picker-card-image">${imageUrl ? `<img data-fpl-src="${escapeHtml(imageUrl)}" alt="" loading="lazy" decoding="async">` : '<span>✦</span>'}</span>
+        <span class="prompt-picker-card-copy"><strong>${escapeHtml(prompt.title || 'Untitled prompt')}</strong><small>${escapeHtml(prompt.type || 'Photo')} · #${escapeHtml(prompt.id)}</small></span>
+      </label>`;
+    }).join('') : '<div class="empty-state">No matching published prompt cards found.</div>';
+    $('#homePromptPickerCount').textContent = `${state.homePromptDraftIds.length} selected`;
+  }
+
+  function openHomePromptPicker() {
+    state.homePromptDraftIds = [...state.selectedHomePromptIds];
+    $('#homePromptSearch').value = '';
+    $('#homePromptTypeFilter').value = 'all';
+    renderHomePromptChoices();
+    $('#homePromptPickerDialog').showModal();
+  }
+  $('#chooseHomePromptsBtn').addEventListener('click', openHomePromptPicker);
+  $('#closeHomePromptPickerBtn').addEventListener('click', () => $('#homePromptPickerDialog').close());
+  $('#cancelHomePromptPickerBtn').addEventListener('click', () => $('#homePromptPickerDialog').close());
+  $('#homePromptSearch').addEventListener('input', renderHomePromptChoices);
+  $('#homePromptTypeFilter').addEventListener('change', renderHomePromptChoices);
+  $('#homePromptChoices').addEventListener('change', event => {
+    const checkbox = event.target.closest('[data-home-prompt-choice]');
+    if (!checkbox) return;
+    const id = checkbox.dataset.homePromptChoice;
+    const next = new Set(state.homePromptDraftIds);
+    if (checkbox.checked) next.add(id); else next.delete(id);
+    state.homePromptDraftIds = [...next];
+    renderHomePromptChoices();
+  });
+  $('#applyHomePromptPickerBtn').addEventListener('click', () => {
+    state.selectedHomePromptIds = [...state.homePromptDraftIds];
+    renderHomeSelectedCards();
+    $('#homePromptPickerDialog').close();
+  });
+  $('#homeSelectedCards').addEventListener('click', event => {
+    const remove = event.target.closest('[data-remove-home-prompt]');
+    if (remove) {
+      state.selectedHomePromptIds = state.selectedHomePromptIds.filter(id => String(id) !== String(remove.dataset.removeHomePrompt));
+      renderHomeSelectedCards();
+    }
+    const removeLegacy = event.target.closest('[data-remove-legacy-home]');
+    if (removeLegacy) {
+      state.legacyHomeItems.splice(Number(removeLegacy.dataset.removeLegacyHome),1);
+      renderHomeSelectedCards();
+    }
+  });
+
   function toggleHomeBuilderType() {
     const cards = $('#homeSectionType').value === 'cards';
-    $('#homeCardFields').hidden = !cards; $('#homeInfoFields').hidden = cards;
+    $('#homeCardFields').hidden = !cards;
+    $('#homeInfoFields').hidden = cards;
   }
   $('#homeSectionType').addEventListener('change', toggleHomeBuilderType);
-  $('#addHomeCardBtn').addEventListener('click', () => addHomeCard());
+
   function openHomeSectionEditor(section = null) {
-    $('#homeSectionForm').reset(); $('#homeCardList').innerHTML = ''; state.homeCardCount = 0;
+    $('#homeSectionForm').reset();
+    state.selectedHomePromptIds = [];
+    state.homePromptDraftIds = [];
+    state.legacyHomeItems = [];
+    state.homeSectionKey = section?.section_key || null;
     $('#homeSectionId').value = section?.id || '';
     $('#homeModalTitle').textContent = section ? 'Edit homepage section' : 'Add homepage section';
     $('#homeSectionTitle').value = section?.title || '';
@@ -1321,52 +1474,108 @@ HINDI
     $('#homeSectionDescription').value = section?.description || '';
     $('#homeSectionContent').value = section?.content || '';
     $('#homeSectionPublished').value = String(section?.is_published !== false);
+    $('#homeSectionPublished').disabled = false;
     $('#homeSectionOrder').value = section?.sort_order ?? 0;
-    (Array.isArray(section?.items) ? section.items : []).forEach(addHomeCard);
-    toggleHomeBuilderType(); setMessage($('#homeSaveMessage'));
-    $('#homeSectionModal').hidden = false; document.body.style.overflow = 'hidden';
+    const existingItems = Array.isArray(section?.items) ? section.items : [];
+    state.selectedHomePromptIds = [...new Set(existingItems.map(item=>item?.prompt_id).filter(value=>value!==null&&value!==undefined).map(String))];
+    state.legacyHomeItems = existingItems.filter(item=>item && (item.prompt_id===null || item.prompt_id===undefined));
+    const builtIn = ['photo_prompts','video_prompts'].includes(state.homeSectionKey);
+    $('#homeSectionType').disabled = builtIn;
+    $('#homeSectionPlacement').disabled = builtIn;
+    $('#homeModalTitle').textContent = builtIn
+      ? (state.homeSectionKey==='photo_prompts'?'Edit Photo Prompts section':'Edit Video Prompts section')
+      : (section ? 'Edit homepage section' : 'Add homepage section');
+    if (builtIn) {
+      $('#homeSectionType').value = 'cards';
+      $('#homeSectionPlacement').value = 'after_latest';
+      $('#homeSectionPublished').value = 'true';
+      $('#homeSectionPublished').disabled = true;
+    }
+    renderHomeSelectedCards();
+    toggleHomeBuilderType();
+    setMessage($('#homeSaveMessage'));
+    $('#homeSectionModal').hidden = false;
+    document.body.style.overflow = 'hidden';
   }
-  function closeHomeSectionEditor() { $('#homeSectionModal').hidden = true; document.body.style.overflow = ''; $('#homeSectionForm').reset(); $('#homeCardList').innerHTML = ''; }
+
+  function closeHomeSectionEditor() {
+    $('#homeSectionModal').hidden = true;
+    document.body.style.overflow = '';
+    $('#homeSectionForm').reset();
+    $('#homeSelectedCards').innerHTML = '';
+    $('#homeSectionType').disabled = false;
+    $('#homeSectionPlacement').disabled = false;
+    $('#homeSectionPublished').disabled = false;
+    state.selectedHomePromptIds = [];
+    state.legacyHomeItems = [];
+    state.homeSectionKey = null;
+  }
   $('#addHomeSectionBtn').addEventListener('click', () => openHomeSectionEditor());
   $('#closeHomeModalBtn').addEventListener('click', closeHomeSectionEditor);
   $('#cancelHomeBtn').addEventListener('click', closeHomeSectionEditor);
+
   async function collectHomeCards() {
     const items = [];
-    for (const wrap of $$('.home-card-editor', $('#homeCardList'))) {
-      const file = $('.home-card-file', wrap).files[0];
-      let image_url = $('.home-card-image-url', wrap).value.trim();
-      if (file) image_url = await uploadPublicImage(file);
-      const title = $('.home-card-title', wrap).value.trim();
-      const prompt_id = Number($('.home-card-prompt', wrap).value) || null;
-      const description = $('.home-card-description', wrap).value.trim();
-      if (!title || !prompt_id) throw new Error('Each homepage card needs a title and a linked prompt.');
-      items.push({ title, description, image_url, prompt_id, button_label: 'Get Prompt' });
+    for (const id of state.selectedHomePromptIds) {
+      const prompt = state.prompts.find(item => String(item.id) === String(id));
+      if (!prompt || prompt.status !== 'published') continue;
+      const description = String(prompt.content_text || prompt.prompt_en || '').replace(/\s+/g,' ').trim().slice(0,180);
+      items.push({
+        prompt_id: Number(prompt.id),
+        title: prompt.title || '',
+        description,
+        image_url: prompt.thumbnail_url || prompt.image_url || '',
+        prompt_type: prompt.type || 'Photo',
+        button_label: 'Get Prompt'
+      });
     }
+    // Preserve any existing manually-created legacy cards unless the admin removes them.
+    state.legacyHomeItems.forEach(item => items.push(item));
     return items;
   }
+
   async function loadHomeSections() {
     const host = $('#homeSectionList');
     host.innerHTML = '<div class="content-card loading-row">Loading homepage sections…</div>';
     try {
-      const { data, error } = await client.from('homepage_sections').select('*').order('placement', { ascending: true }).order('sort_order', { ascending: true }).order('id', { ascending: true });
+      const { data, error } = await client.from('homepage_sections').select('*')
+        .order('placement', { ascending: true }).order('sort_order', { ascending: true }).order('id', { ascending: true });
       if (error) throw error;
       state.homeSections = data || [];
-      host.innerHTML = state.homeSections.length ? state.homeSections.map((s) => `<article class="home-section-admin-card"><div><div class="home-section-meta"><span class="status-pill ${s.is_published ? 'published' : 'draft'}">${s.is_published ? 'Published' : 'Draft'}</span><span>${s.section_type === 'cards' ? `${(s.items || []).length} cards` : 'Information section'}</span><span>After: ${escapeHtml(s.placement.replace('after_', '').replaceAll('_', ' '))}</span></div><h3>${escapeHtml(s.title)}</h3><p>${escapeHtml(s.description || s.content || '')}</p></div><div class="admin-prompt-actions"><button type="button" data-edit-home-section="${s.id}">Edit</button><button type="button" class="delete-btn" data-delete-home-section="${s.id}">Delete</button></div></article>`).join('') : '<div class="content-card empty-state">No custom homepage sections yet. Add your first section.</div>';
+      host.innerHTML = state.homeSections.length ? state.homeSections.map(section => {
+        const builtInLabel = section.section_key==='photo_prompts' ? 'Built-in Photo Prompts' :
+          section.section_key==='video_prompts' ? 'Built-in Video Prompts' : 'Custom section';
+        return `<article class="home-section-admin-card"><div><div class="home-section-meta">
+          <span class="status-pill ${section.is_published ? 'published' : 'draft'}">${section.is_published ? 'Published' : 'Draft'}</span>
+          <span>${escapeHtml(builtInLabel)}</span>
+          <span>${section.section_type === 'cards' ? `${(section.items || []).length} cards` : 'Information section'}</span>
+          <span>After: ${escapeHtml(String(section.placement||'after_latest').replace('after_', '').replaceAll('_', ' '))}</span>
+        </div><h3>${escapeHtml(section.title)}</h3><p>${escapeHtml(section.description || section.content || '')}</p></div>
+        <div class="admin-prompt-actions"><button type="button" data-edit-home-section="${section.id}">Edit</button>
+        ${section.section_key ? '' : `<button type="button" class="delete-btn" data-delete-home-section="${section.id}">Delete</button>`}</div></article>`;
+      }).join('') : '<div class="content-card empty-state">No homepage sections yet. Run the homepage sections migration, then add your first section.</div>';
     } catch (error) {
-      host.innerHTML = `<div class="content-card empty-state">${escapeHtml(error.message)}<br><small>Run supabase/admin-upgrade-migration.sql in Supabase SQL Editor to enable Homepage Builder.</small></div>`;
+      host.innerHTML = `<div class="content-card empty-state">${escapeHtml(error.message)}<br><small>Run supabase/homepage-sections-related-prompts-migration.sql in Supabase SQL Editor.</small></div>`;
     }
   }
+
   $('#homeSectionForm').addEventListener('submit', async (event) => {
     event.preventDefault();
     const button = $('#saveHomeSectionBtn'); button.disabled = true; setMessage($('#homeSaveMessage'), 'Saving homepage section…');
     try {
       const type = $('#homeSectionType').value;
       const items = type === 'cards' ? await collectHomeCards() : [];
-      if (type === 'cards' && !items.length) throw new Error('Add at least one card to this section.');
+      if (type === 'cards' && !items.length) throw new Error('Select at least one published prompt card for this section.');
       const payload = {
-        title: $('#homeSectionTitle').value.trim(), description: $('#homeSectionDescription').value.trim(),
-        placement: $('#homeSectionPlacement').value, section_type: type, content: $('#homeSectionContent').value.trim(),
-        items, is_published: $('#homeSectionPublished').value === 'true', sort_order: Number($('#homeSectionOrder').value) || 0,
+        section_key: state.homeSectionKey,
+        title: $('#homeSectionTitle').value.trim(),
+        description: $('#homeSectionDescription').value.trim(),
+        placement: state.homeSectionKey ? 'after_latest' : $('#homeSectionPlacement').value,
+        section_type: type,
+        content: $('#homeSectionContent').value.trim(),
+        items,
+        is_published: state.homeSectionKey ? true : $('#homeSectionPublished').value === 'true',
+        sort_order: Number($('#homeSectionOrder').value) || 0,
         updated_at: new Date().toISOString()
       };
       const id = $('#homeSectionId').value;

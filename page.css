@@ -1,4 +1,4 @@
-.content-page-body{min-height:100vh;background:#f3f5ff;color:#1d2038;font-family:Poppins,Arial,sans-serif}
+.content-page-body{min-height:100vh;background:radial-gradient(ellipse at 8% 8%,rgba(139,185,255,.32),transparent 42%),radial-gradient(ellipse at 94% 15%,rgba(193,160,255,.28),transparent 43%),linear-gradient(132deg,#f7faff 0%,#f0f5ff 42%,#faf6ff 76%,#f8fbff 100%);background-attachment:fixed;color:#1d2038;font-family:Poppins,Arial,sans-serif}
 .content-page-header{max-width:1100px;margin:0 auto;padding:28px 22px 18px;display:flex;align-items:center;justify-content:space-between;gap:20px}
 .content-page-brand{font-size:19px;font-weight:800;color:#24213c;text-decoration:none;letter-spacing:-.5px}.content-page-brand span{color:#7654c6}
 .content-page-back{font-size:12px;font-weight:700;color:#6754b9;text-decoration:none}

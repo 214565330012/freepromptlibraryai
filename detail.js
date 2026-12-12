@@ -70,7 +70,7 @@ function renderVariants(item){
   host.innerHTML=normalized.map((variant,index)=>{
     const sideLayout=variant.layout!=='landscape';
     const variantImageUrl=variant.image_url||item.image_url||''; 
-    const image=variantImageUrl?`<img src="${escapeHtml(variantImageUrl)}" alt="${escapeHtml(variant.name)} sample image" loading="lazy" decoding="async">`:'<div class="format-variant-placeholder"><span>✦</span><small>Sample image</small></div>';
+    const image=variantImageUrl?`<img data-fpl-src="${escapeHtml(variantImageUrl)}" alt="${escapeHtml(variant.name)} sample image" loading="lazy" decoding="async">`:'<div class="format-variant-placeholder"><span>✦</span><small>Sample image</small></div>';
     const label=variant.format_key==='portrait'?'PORTRAIT / STORY FORMAT':variant.format_key==='instagram'?'INSTAGRAM POST FORMAT':String(variant.name).toUpperCase();
     const about=variant.about_text||item.about_text||item.about||detailText('defaultAbout');
     const how=item.how_to_use||detailText('defaultHowTo');
@@ -107,7 +107,7 @@ function renderExtraSections(sections){
   host.innerHTML=valid.map(section=>{
     const heading=section.heading||section.heading_en||section.heading_hi||'More information';
     const content=section.content||section.content_en||section.content_hi||section.paragraph_en||section.paragraph_hi||'';
-    const image=section.image_url?`<img class="extra-section-image" src="${escapeHtml(section.image_url)}" alt="${escapeHtml(section.image_alt||heading)}" loading="lazy" decoding="async">`:'';
+    const image=section.image_url?`<img class="extra-section-image" data-fpl-src="${escapeHtml(section.image_url)}" alt="${escapeHtml(section.image_alt||heading)}" loading="lazy" decoding="async">`:'';
     return `<article class="extra-section-card">${image}<h2>${escapeHtml(heading)}</h2>${content?`<p>${escapeHtml(content)}</p>`:''}</article>`;
   }).join('');host.hidden=!valid.length;
 }
@@ -118,7 +118,7 @@ function renderContentBlocks(blocks,item={}){
   const showHow=item.show_how_to_use!==false;
   const sharedHow=item.how_to_use||detailText('defaultHowTo');
   host.innerHTML=valid.map((block,index)=>{
-    const image=block.image_url?`<div class="content-block-image"><img src="${escapeHtml(block.image_url)}" alt="${escapeHtml(block.heading||block.title||'Section image')}" loading="lazy" decoding="async"></div>`:'';
+    const image=block.image_url?`<div class="content-block-image"><img data-fpl-src="${escapeHtml(block.image_url)}" alt="${escapeHtml(block.heading||block.title||'Section image')}" loading="lazy" decoding="async"></div>`:'';
     if(block.type==='about'){
       const safeUrl=/^https?:\/\//i.test(block.url||'')?block.url:'';
       return `<article class="content-block-card content-block-about">${image}<div class="content-block-body"><span class="content-block-kicker">INFORMATION</span><h2>${escapeHtml(block.heading||'')}</h2>${block.content?`<p>${escapeHtml(block.content)}</p>`:''}${safeUrl?`<a class="content-block-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">Visit link ↗</a>`:''}</div></article>`;
@@ -155,7 +155,7 @@ function renderContentBlocks(blocks,item={}){
 function renderRelatedCollection(item){
   const host=byId('relatedPromptDetails');
   const related=Array.isArray(item.related_prompts)?item.related_prompts:[];
-  host.innerHTML=related.map((entry,index)=>`<article class="related-prompt-detail"><div class="related-prompt-image">${entry.image_url?`<img src="${escapeHtml(entry.image_url)}" alt="${escapeHtml(entry.title||'Related prompt')}" loading="lazy" decoding="async">`:'<span>✦</span>'}</div><div class="related-prompt-body"><span class="related-index">PROMPT ${index+1}</span><h3>${escapeHtml(entry.title||'Related prompt')}</h3>${entry.aspect_ratio?`<small>${detailText('aspectPrefix')} ${escapeHtml(entry.aspect_ratio)}</small>`:''}<pre>${escapeHtml(entry.prompt_text||'')}</pre><button class="copy-related" type="button" data-copy-related="${index}">${detailText('copyRelated')}</button></div></article>`).join('');
+  host.innerHTML=related.map((entry,index)=>`<article class="related-prompt-detail"><div class="related-prompt-image">${entry.image_url?`<img data-fpl-src="${escapeHtml(entry.image_url)}" alt="${escapeHtml(entry.title||'Related prompt')}" loading="lazy" decoding="async">`:'<span>✦</span>'}</div><div class="related-prompt-body"><span class="related-index">PROMPT ${index+1}</span><h3>${escapeHtml(entry.title||'Related prompt')}</h3>${entry.aspect_ratio?`<small>${detailText('aspectPrefix')} ${escapeHtml(entry.aspect_ratio)}</small>`:''}<pre>${escapeHtml(entry.prompt_text||'')}</pre><button class="copy-related" type="button" data-copy-related="${index}">${detailText('copyRelated')}</button></div></article>`).join('');
   byId('relatedCollection').hidden=!related.length;
   refreshPromptSeeMore(host);
   host.querySelectorAll('[data-copy-related]').forEach(button=>button.addEventListener('click',async()=>{
@@ -164,12 +164,23 @@ function renderRelatedCollection(item){
   }));
 }
 function renderRelated(item){
-  const related=(window.PROMPTS||[]).filter(candidate=>Number(candidate.id)!==Number(item.id)&&(candidate.category===item.category||candidate.type===item.type)).slice(0,3);
+  const allPrompts=window.PROMPTS||[];
+  const selectedIds=Array.isArray(item.related_prompt_ids)
+    ? item.related_prompt_ids.map(Number).filter(Number.isFinite)
+    : [];
+  const selected=selectedIds.length
+    ? selectedIds.map(id=>allPrompts.find(candidate=>Number(candidate.id)===id)).filter(Boolean)
+    : [];
+  const related=selected.length
+    ? selected
+    : allPrompts.filter(candidate=>Number(candidate.id)!==Number(item.id)&&(candidate.category===item.category||candidate.type===item.type)).slice(0,3);
   byId('relatedGrid').innerHTML=related.map(candidate=>{
     const colors=paletteByCategory[candidate.category]||['#8d82d5','#c58bb5'];
-    const image=candidate.image_url?`<img src="${escapeHtml(candidate.image_url)}" alt="${escapeHtml(candidate.title)}" loading="lazy" decoding="async">`:'';
+    const imageUrl=candidate.thumbnail_url||candidate.image_url||'';
+    const image=imageUrl?`<img data-fpl-src="${escapeHtml(imageUrl)}" alt="${escapeHtml(candidate.title)}" loading="lazy" decoding="async" width="640" height="360">`:'';
     return `<a class="related-card" href="prompt.html?id=${encodeURIComponent(candidate.id)}"><span class="related-art" style="--related-a:${colors[0]};--related-b:${colors[1]}">${image}</span><span class="related-type">${escapeHtml(candidate.type)} · ${escapeHtml(candidate.category)}</span><strong>${escapeHtml(candidate.title)}</strong><span class="related-open">${detailText('viewPrompt')}</span></a>`;
-  }).join('');byId('relatedSection').hidden=!related.length;
+  }).join('');
+  byId('relatedSection').hidden=!related.length;
 }
 function renderDetail(item){
   promptItem=item;const isVideo=item.type==='Video';const colors=paletteByCategory[item.category]||['#8d82d5','#c58bb5'];
@@ -291,7 +302,28 @@ function visitorId(){try{let id=localStorage.getItem('fpl-visitor-id');if(!id){i
 function trackPromptView(id){if(!supabaseClient)return;supabaseClient.from('page_views').insert({page_path:location.pathname,prompt_id:id,visitor_id:visitorId()}).then(({error})=>{if(error)console.debug('Prompt analytics not enabled yet.',error.message);}).catch(()=>{});}
 async function initDetail(){
   if(supabaseClient&&requestedId){
-    try{const {data,error}=await supabaseClient.from('prompts').select('*').eq('id',requestedId).eq('status','published').maybeSingle();if(error)throw error;if(data){const normalized={...data,id:Number(data.id)};const index=window.PROMPTS.findIndex(p=>Number(p.id)===requestedId);if(index>=0)window.PROMPTS[index]=normalized;else window.PROMPTS.unshift(normalized);renderDetail(normalized);trackPromptView(requestedId);return;}showNotFound();return;}
+    try{const {data,error}=await supabaseClient.from('prompts').select('*').eq('id',requestedId).eq('status','published').maybeSingle();if(error)throw error;if(data){
+      const normalized={...data,id:Number(data.id)};
+      const existing=Array.isArray(window.PROMPTS)?window.PROMPTS:[];
+      window.PROMPTS=[normalized,...existing.filter(p=>Number(p.id)!==requestedId)];
+      // Related cards are selected by IDs in Admin. Load their real prompt metadata
+      // here; the prompt detail route otherwise only has the one requested record.
+      try{
+        let relatedQuery=supabaseClient.from('prompts')
+          .select('id,title,type,category,thumbnail_url,image_url,status')
+          .eq('status','published').neq('id',requestedId);
+        const selectedIds=Array.isArray(normalized.related_prompt_ids)
+          ? normalized.related_prompt_ids.map(Number).filter(Number.isFinite)
+          : [];
+        if(selectedIds.length) relatedQuery=relatedQuery.in('id',selectedIds);
+        else relatedQuery=relatedQuery.order('id',{ascending:false}).limit(80);
+        const {data:relatedRows,error:relatedError}=await relatedQuery;
+        if(relatedError) throw relatedError;
+        const loaded=(relatedRows||[]).map(row=>({...row,id:Number(row.id)}));
+        window.PROMPTS=[normalized,...loaded];
+      }catch(relatedError){console.warn('Related prompt cards could not be loaded.',relatedError);}
+      renderDetail(normalized);trackPromptView(requestedId);return;
+    }showNotFound();return;}
     catch(error){console.warn('Supabase detail load failed; using bundled prompt data.',error);}
   }
   if(promptItem){renderDetail(promptItem);trackPromptView(requestedId);}else showNotFound();

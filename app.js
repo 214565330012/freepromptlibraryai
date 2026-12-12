@@ -3,8 +3,6 @@ const $ = (selector) => document.querySelector(selector);
 let activeFilter = 'All';
 let appliedSearchTerm = '';
 let activeSpecialFilter = 'All';
-let activeCategoryPromptIds = null;
-let managedCategoryPromptMap = {};
 let PROMPT_DATA = window.PROMPTS || [];
 const supabaseClient = window.supabaseClient || null;
 
@@ -170,7 +168,7 @@ function renderCard(prompt, newTag = false) {
   const displayPrompt = currentSiteLanguage === 'hi' && prompt.prompt_hi ? prompt.prompt_hi : (prompt.content_text || prompt.prompt_en || '');
   return `<a class="prompt-card" href="${detailUrl}" aria-label="Open ${escapeText(displayTitle)} prompt">
     <div class="card-image" style="--a:${colors[0]};--b:${colors[1]}">
-      ${(prompt.thumbnail_url || prompt.image_url) ? `<img class="card-sample-image" src="${escapeText(prompt.thumbnail_url || prompt.image_url)}" alt="${escapeText(prompt.title)} thumbnail" loading="lazy" decoding="async">` : '<span class="card-image-placeholder" aria-hidden="true">✦</span>'}
+      ${(prompt.thumbnail_url || prompt.image_url) ? `<img class="card-sample-image" data-fpl-src="${escapeText(prompt.thumbnail_url || prompt.image_url)}" alt="${escapeText(prompt.title)} thumbnail" width="640" height="360" loading="lazy" decoding="async">` : '<span class="card-image-placeholder" aria-hidden="true">✦</span>'}
       ${newTag ? `<span class="new-tag">${siteText('newBadge')}</span>` : ''}
     </div>
     <div class="card-body">
@@ -198,8 +196,7 @@ function getFilteredPrompts() {
     const haystack = [prompt.title, prompt.title_hi, prompt.category, prompt.type, prompt.prompt_en, prompt.prompt_hi]
       .filter(Boolean).join(' ').toLowerCase();
     const searchMatches = !query || haystack.includes(query);
-    const categoryMatches = activeCategoryPromptIds === null || activeCategoryPromptIds.includes(String(prompt.id));
-    return typeMatches && specialMatches && searchMatches && categoryMatches;
+    return typeMatches && specialMatches && searchMatches;
   });
 }
 
@@ -228,7 +225,7 @@ const SITE_UI = {
     latestSubtitle:'New copy-paste prompts added regularly – celebrations, portraits, couples and creative trends.',
     photoTitle:'Free AI Photo Editing Prompts', photoSubtitle:'Explore photo editing prompts for portraits, couples, weddings and more.',
     videoTitle:'Free AI Video Prompts', videoSubtitle:'Copy video prompts for cinematic clips, reels and photo animation.',
-    categoriesTitle:'Browse Prompt Categories', howTitle:'How to Use These Prompts',
+    howTitle:'How to Use These Prompts',
     chooseTitle:'Choose a Prompt', chooseText:'Browse the latest photo or video prompt collection.',
     getTitle:'Get the Prompt', getText:'Open the prompt and review its available formats.',
     copyTitle:'Copy and Create', copyText:'Paste it into Gemini, ChatGPT or your preferred creative app.',
@@ -236,11 +233,10 @@ const SITE_UI = {
     footerAbout:'About Us', footerContact:'Contact Us', footerPrivacy:'Privacy Policy',
     footerTerms:'Terms & Conditions', footerDisclaimer:'Disclaimer', footerDmca:'DMCA', followUs:'Follow Us', complaint:'Complaint / Suggestion', emailUs:'Email us',
     footerCopyright:'All rights reserved.', navLatest:'New Prompts', navPhoto:'Photo Prompts',
-    navVideo:'Video Prompts', navCategories:'Categories', navStory:'AI Story Prompt',
+    navVideo:'Video Prompts', navStory:'AI Story Prompt',
     trendingTitle:'🔥 Trending Prompt 🔥', trendingAll:'All Trending Prompts',
     trendingSapua:'Sapua Video Prompt', trendingCelebration:'All Celebration Prompt',
     trendingSubtitle:'Birthday, Wedding, Festival, Engagement, Mehendi, All Prompts',
-    categoryNames:['Photo Editing','Gemini Photo','Couple','Wedding','Saree','Birthday','Festival','3D Cartoon','Video Generation','Photo to Video','Cinematic','YouTube Thumbnail','Family','Fashion','Travel','Nature','Product','Dance','Logo','Sports','Background']
   },
   hi: {
     getPrompt:'प्रॉम्प्ट देखें', newBadge:'नया', previous:'पिछला', next:'अगला',
@@ -250,7 +246,7 @@ const SITE_UI = {
     latestSubtitle:'नए फोटो और वीडियो प्रॉम्प्ट नियमित रूप से जोड़े जाते हैं।',
     photoTitle:'मुफ़्त AI फोटो एडिटिंग प्रॉम्प्ट', photoSubtitle:'पोर्ट्रेट, कपल, शादी और अन्य फोटो प्रॉम्प्ट देखें।',
     videoTitle:'मुफ़्त AI वीडियो प्रॉम्प्ट', videoSubtitle:'सिनेमैटिक क्लिप, रील और फोटो एनिमेशन के लिए प्रॉम्प्ट कॉपी करें।',
-    categoriesTitle:'प्रॉम्प्ट श्रेणियाँ', howTitle:'इन प्रॉम्प्ट का उपयोग कैसे करें',
+    howTitle:'इन प्रॉम्प्ट का उपयोग कैसे करें',
     chooseTitle:'प्रॉम्प्ट चुनें', chooseText:'नए फोटो या वीडियो प्रॉम्प्ट देखें।',
     getTitle:'प्रॉम्प्ट खोलें', getText:'प्रॉम्प्ट खोलें और उपलब्ध फ़ॉर्मेट देखें।',
     copyTitle:'कॉपी करें और बनाएँ', copyText:'इसे Gemini, ChatGPT या अपने पसंदीदा क्रिएटिव ऐप में पेस्ट करें।',
@@ -258,11 +254,10 @@ const SITE_UI = {
     footerAbout:'हमारे बारे में', footerContact:'संपर्क करें', footerPrivacy:'गोपनीयता नीति',
     footerTerms:'नियम और शर्तें', footerDisclaimer:'अस्वीकरण', footerDmca:'DMCA', followUs:'हमें फ़ॉलो करें', complaint:'शिकायत / सुझाव', emailUs:'ईमेल करें',
     footerCopyright:'सर्वाधिकार सुरक्षित।', navLatest:'नए प्रॉम्प्ट', navPhoto:'फोटो प्रॉम्प्ट',
-    navVideo:'वीडियो प्रॉम्प्ट', navCategories:'श्रेणियाँ', navStory:'AI स्टोरी प्रॉम्प्ट',
+    navVideo:'वीडियो प्रॉम्प्ट', navStory:'AI स्टोरी प्रॉम्प्ट',
     trendingTitle:'🔥 ट्रेंडिंग प्रॉम्प्ट 🔥', trendingAll:'सभी ट्रेंडिंग प्रॉम्प्ट',
     trendingSapua:'सपुआ वीडियो प्रॉम्प्ट', trendingCelebration:'सभी समारोह प्रॉम्प्ट',
     trendingSubtitle:'जन्मदिन, शादी, त्योहार, सगाई, मेहंदी और सभी प्रॉम्प्ट',
-    categoryNames:['फोटो एडिटिंग','Gemini फोटो','कपल','शादी','साड़ी','जन्मदिन','त्योहार','3D कार्टून','वीडियो जनरेशन','फोटो से वीडियो','सिनेमैटिक','YouTube थंबनेल','परिवार','फैशन','यात्रा','प्रकृति','प्रोडक्ट','डांस','लोगो','खेल','बैकग्राउंड']
   }
 };
 let currentSiteLanguage = 'en';
@@ -277,16 +272,15 @@ function applySiteLanguage(language) {
   setText('.hero-headings h2', currentSiteLanguage === 'hi' ? 'मुफ़्त Google Flow वीडियो प्रॉम्प्ट' : 'Free Google Flow Video Prompts');
   setText('.hero-subtitle', text.subtitle); setText('#searchForm button', text.search);
   setText('#latest h2', text.latestTitle); setText('#latest .section-subtitle', text.latestSubtitle);
-  setText('#photo h2', text.photoTitle); setText('#photo .section-subtitle', text.photoSubtitle);
-  setText('#video h2', text.videoTitle); setText('#video .section-subtitle', text.videoSubtitle);
-  setText('#categories h2', text.categoriesTitle); setText('.how-section h2', text.howTitle);
+  if (!$('#photo h2')?.dataset.adminManaged) { setText('#photo h2', text.photoTitle); setText('#photo .section-subtitle', text.photoSubtitle); }
+  if (!$('#video h2')?.dataset.adminManaged) { setText('#video h2', text.videoTitle); setText('#video .section-subtitle', text.videoSubtitle); }
+  setText('.how-section h2', text.howTitle);
   setText('#noResults', text.noResults);
   setText('.how-grid article:nth-child(1) h3', text.chooseTitle); setText('.how-grid article:nth-child(1) p', text.chooseText);
   setText('.how-grid article:nth-child(2) h3', text.getTitle); setText('.how-grid article:nth-child(2) p', text.getText);
   setText('.how-grid article:nth-child(3) h3', text.copyTitle); setText('.how-grid article:nth-child(3) p', text.copyText);
   setText('.hero-nav a:nth-child(1)', text.navLatest); setText('.hero-nav a:nth-child(2)', text.navPhoto);
-  setText('.hero-nav a:nth-child(3)', text.navVideo); setText('.hero-nav a:nth-child(4)', text.navCategories);
-  setText('.hero-nav a:nth-child(5)', text.navStory); setText('#trendingTitle', text.trendingTitle);
+  setText('.hero-nav a:nth-child(3)', text.navVideo); setText('.hero-nav a:nth-child(4)', text.navStory); setText('#trendingTitle', text.trendingTitle);
   setText('.trending-card:nth-child(1) .trending-card-title', text.trendingAll);
   setText('.trending-card:nth-child(2) .trending-card-title', text.trendingSapua);
   setText('.trending-card:nth-child(3) .trending-card-title', text.trendingCelebration);
@@ -315,14 +309,9 @@ function applySiteLanguage(language) {
   });
   document.documentElement.lang = currentSiteLanguage;
   localStorage.setItem('fpl-language', currentSiteLanguage);
-  if ($('#categoryList')) {
-    document.querySelectorAll('#categoryList [data-category-index]').forEach((link, index) => {
-      const category = text.categoryNames[index];
-      if (category) { link.textContent = category; link.dataset.cat = SITE_UI.en.categoryNames[index]; }
-    });
-  }
   render();
   if (window.FPL_SITE_SETTINGS) applyConfiguredSiteSettings(window.FPL_SITE_SETTINGS);
+  loadCustomHomepageSections();
 }
 (function setupSiteControls() {
   const savedTheme = localStorage.getItem('fpl-theme') || 'light';
@@ -359,31 +348,69 @@ async function loadCustomHomepageSections(){
   if(!supabaseClient) return;
   document.querySelectorAll('.custom-home-section').forEach(node=>node.remove());
   try{
-    const {data,error}=await supabaseClient.from('homepage_sections').select('*').eq('is_published',true).order('placement',{ascending:true}).order('sort_order',{ascending:true}).order('id',{ascending:true});
+    const {data,error}=await supabaseClient.from('homepage_sections').select('*')
+      .eq('is_published',true).order('placement',{ascending:true})
+      .order('sort_order',{ascending:true}).order('id',{ascending:true});
     if(error) throw error;
-    const anchors={after_trending:document.querySelector('#trending'),after_latest:document.querySelector('#latest'),after_photo:document.querySelector('#photo'),after_video:document.querySelector('#video'),after_categories:document.querySelector('#categories'),after_howto:document.querySelector('.how-section')};
+    const sections=data||[];
+
+    const renderSelectedItems=(items, fallbackType=null)=>{
+      const ids=(Array.isArray(items)?items:[]).map(item=>Number(item?.prompt_id)).filter(Number.isFinite);
+      let prompts=ids.map(id=>PROMPT_DATA.find(p=>Number(p.id)===id)).filter(Boolean);
+      if(!prompts.length && fallbackType){
+        prompts=PROMPT_DATA.filter(p=>p.type===fallbackType);
+      }
+      if(prompts.length){
+        return prompts.map(prompt=>renderCard(prompt,false)).join('');
+      }
+      return (Array.isArray(items)?items:[]).map(item=>{
+        const imageUrl=item.image_url||'';
+        return `<a class="prompt-card custom-home-card" href="${item.prompt_id?`prompt.html?id=${encodeURIComponent(item.prompt_id)}`:'#latest'}">
+          <div class="card-image custom-home-card-image">${imageUrl?`<img data-fpl-src="${escapeText(imageUrl)}" alt="${escapeText(item.title||'Collection image')}" loading="lazy" decoding="async" width="640" height="360">`:'<span class="card-image-placeholder">✦</span>'}</div>
+          <div class="card-body"><h3>${escapeText(item.title||'')}</h3><p>${escapeText(item.description||'')}</p><span class="get-prompt">Get Prompt →</span></div>
+        </a>`;
+      }).join('');
+    };
+
+    // The two built-in Photo and Video collections are managed in Admin just like custom sections.
+    const photoSection=sections.find(section=>section.section_key==='photo_prompts');
+    const videoSection=sections.find(section=>section.section_key==='video_prompts');
+    const syncBuiltIn=(section,selector,fallbackType)=>{
+      const host=document.querySelector(selector);
+      if(!host) return;
+      if(!section){ host.hidden=false; return; }
+      host.hidden=section.is_published===false;
+      const heading=host.querySelector('h2');
+      const subtitle=host.querySelector('.section-subtitle');
+      const grid=host.querySelector('.cards-grid');
+      if(heading){ heading.textContent=section.title|| (fallbackType==='Photo'?'Free AI Photo Editing Prompts':'Free AI Video Prompts'); heading.dataset.adminManaged='true'; }
+      if(subtitle) { subtitle.textContent=section.description||''; subtitle.dataset.adminManaged='true'; }
+      if(grid) grid.innerHTML=renderSelectedItems(section.items,fallbackType);
+    };
+    syncBuiltIn(photoSection,'#photo','Photo');
+    syncBuiltIn(videoSection,'#video','Video');
+
+    const anchors={
+      after_trending:document.querySelector('#trending'),
+      after_latest:document.querySelector('#latest'),
+      after_photo:document.querySelector('#photo'),
+      after_video:document.querySelector('#video'),
+      after_categories:document.querySelector('#video'),
+      after_howto:document.querySelector('.how-section')
+    };
     const lastByPlacement=new Map();
-    (data||[]).forEach(section=>{
-      const anchor=lastByPlacement.get(section.placement)||anchors[section.placement];
+    sections.filter(section=>!['photo_prompts','video_prompts'].includes(section.section_key)).forEach(section=>{
+      const anchor=lastByPlacement.get(section.placement)||anchors[section.placement]||anchors.after_latest;
       if(!anchor) return;
       const node=document.createElement('section');
       node.className=`custom-home-section custom-home-${section.section_type||'info'}`;
-      node.innerHTML=`<h2>${escapeText(section.title||'')}</h2>${section.description?`<p class="section-subtitle">${escapeText(section.description)}</p>`:''}`;
+      const heading=document.createElement('h2'); heading.textContent=section.title||''; node.appendChild(heading);
+      if(section.description){const subtitle=document.createElement('p');subtitle.className='section-subtitle';subtitle.textContent=section.description;node.appendChild(subtitle);}
       if(section.section_type==='cards'){
         const grid=document.createElement('div');grid.className='cards-grid custom-home-card-grid';
-        (Array.isArray(section.items)?section.items:[]).forEach(item=>{
-          const card=document.createElement('a');card.className='prompt-card custom-home-card';
-          card.href=item.prompt_id?`prompt.html?id=${encodeURIComponent(item.prompt_id)}`:'#latest';
-          const image=document.createElement('div');image.className='card-image custom-home-card-image';
-          if(item.image_url){const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=item.image_url;img.alt=item.title||'Collection image';image.appendChild(img);} else image.classList.add('no-image');
-          const body=document.createElement('div');body.className='card-body';
-          const title=document.createElement('h3');title.textContent=item.title||'';
-          const desc=document.createElement('p');desc.textContent=item.description||'';
-          const button=document.createElement('span');button.className='get-prompt';button.textContent='Get Prompt →';
-          body.append(title,desc,button);card.append(image,body);grid.appendChild(card);
-        });
+        grid.innerHTML=renderSelectedItems(section.items);
         node.appendChild(grid);
-      } else if(section.content){
+      }else if(section.content){
         const content=document.createElement('div');content.className='custom-home-info-content';content.textContent=section.content;node.appendChild(content);
       }
       anchor.insertAdjacentElement('afterend',node);
@@ -436,7 +463,7 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
   const nav = $('#nav');
   if (nav && Array.isArray(settings.navLinks) && settings.navLinks.length) {
     nav.innerHTML = '';
-    settings.navLinks.filter(item => item && item.enabled !== false && item.label && item.url).forEach(item => {
+    settings.navLinks.filter(item => item && item.enabled !== false && item.label && item.url && !/categor(y|ies)|શ્રેણી|श्रेणि/i.test(String(item.label)) && !/#categories?(?:$|[?&])/i.test(String(item.url))).forEach(item => {
       const anchor = document.createElement('a'); anchor.textContent = item.label; anchor.href = safeSiteUrl(item.url);
       if (/^https?:\/\//i.test(item.url)) { anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; }
       nav.appendChild(anchor);
@@ -469,7 +496,7 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
         if(index===1 && (!card.url || card.url==='#latest' || card.url==='#video')) href='sapua.html';
         const internalAction=(href==='#latest'||href==='#photo'||href==='#video'||href==='#celebration')?(card.action||fallback.action):'';
         return `<a class="trending-card" href="${safe(href)}"${internalAction?` data-trend-action="${safe(internalAction)}"`:''}>
-          <img src="${safe(card.image||'')}" alt="${safe(card.title||fallback.alt)}" loading="lazy" decoding="async">
+          <img data-fpl-src="${safe(card.image||'')}" alt="${safe(card.title||fallback.alt)}" loading="lazy" decoding="async" width="640" height="360">
           <div class="trending-card-title">${safe(card.title||'')}</div>
           ${card.subtitle?`<div class="trending-card-subtitle">${safe(card.subtitle)}</div>`:''}
         </a>`;
@@ -527,52 +554,6 @@ document.addEventListener('click', (event) => {
       render();
     $('#latest').scrollIntoView({behavior:'smooth', block:'start'});
   }
-});
-
-const fallbackCategories = ['Photo Editing','Gemini Photo','Couple','Wedding','Saree','Birthday','Festival','3D Cartoon','Video Generation','Photo to Video','Cinematic','YouTube Thumbnail','Family','Fashion','Travel','Nature','Product','Dance','Logo','Sports','Background'];
-function renderHomepageCategories(items, managed = false) {
-  const host = $('#categoryList');
-  if (!host) return;
-  host.innerHTML = items.map((category, index) => {
-    const name = typeof category === 'string' ? category : (currentSiteLanguage === 'hi' && category.name_hi ? category.name_hi : category.name);
-    const value = typeof category === 'string' ? category : category.name;
-    return `<a class="category-link" href="#latest" data-cat="${escapeText(value)}"${managed ? ` data-managed-category="${category.id}"` : ` data-category-index="${index}"`}>${escapeText(name)}</a>`;
-  }).join('');
-}
-renderHomepageCategories(fallbackCategories);
-applySiteLanguage(currentSiteLanguage);
-
-async function loadManagedHomepageCategories() {
-  if (!supabaseClient) return;
-  try {
-    const [{ data: categories, error }, { data: links, error: linksError }] = await Promise.all([
-      supabaseClient.from('prompt_categories').select('id,name,name_hi,sort_order').eq('is_published', true).order('sort_order', {ascending:true}).order('name', {ascending:true}),
-      supabaseClient.from('prompt_category_items').select('category_id,prompt_id').order('sort_order', {ascending:true})
-    ]);
-    if (error) throw error;
-    if (linksError) throw linksError;
-    if (!categories || !categories.length) return;
-    managedCategoryPromptMap = {};
-    (links || []).forEach((link) => { (managedCategoryPromptMap[String(link.category_id)] ||= []).push(String(link.prompt_id)); });
-    renderHomepageCategories(categories, true);
-  } catch (error) {
-    console.debug('Managed categories are not enabled yet; showing the original category list.', error.message);
-  }
-}
-loadManagedHomepageCategories();
-
-$('#categoryList')?.addEventListener('click', (event) => {
-  const link = event.target.closest('[data-cat]');
-  if (!link) return;
-  event.preventDefault();
-  const category = link.dataset.cat;
-  $('#searchInput').value = '';
-  appliedSearchTerm = '';
-  activeCategoryPromptIds = link.dataset.managedCategory ? (managedCategoryPromptMap[String(link.dataset.managedCategory)] || []) : null;
-  activeFilter = category.toLowerCase().includes('video') ? 'Video' : 'All';
-  activeSpecialFilter = 'All';
-  render();
-  $('#latest').scrollIntoView({behavior:'smooth', block:'start'});
 });
 
 $('#mobileMenu').addEventListener('click', () => $('#nav').classList.toggle('open'));

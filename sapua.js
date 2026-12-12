@@ -37,7 +37,7 @@ HINDI
    const ig=u.match(/instagram\.com\/(?:reel|p|tv)\/([A-Za-z0-9_-]+)/i);
    if(ig){
      const reelUrl=`https://www.instagram.com/reel/${encodeURIComponent(ig[1])}/`;
-     return `<a class="sapua-instagram-clean-play" href="${esc(reelUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Play Sapua video on Instagram">${safePoster?`<img src="${safePoster}" alt="Sapua video thumbnail" loading="lazy" decoding="async">`:''}<span class="sapua-clean-play-icon" aria-hidden="true">▶</span><span class="sapua-clean-play-label">Play video</span></a>`;
+     return `<a class="sapua-instagram-clean-play" href="${esc(reelUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Play Sapua video on Instagram">${safePoster?`<img data-fpl-src="${safePoster}" alt="Sapua video thumbnail" loading="lazy" decoding="async">`:''}<span class="sapua-clean-play-icon" aria-hidden="true">▶</span><span class="sapua-clean-play-label">Play video</span></a>`;
    }
    if(/\.mp4(?:$|\?)/i.test(u))return `<video controls playsinline preload="metadata"${safePoster?` poster="${safePoster}"`:''}><source src="${esc(u)}" type="video/mp4">Your browser does not support HTML video.</video>`;
    return `<div class="sapua-video-unavailable">Add a direct MP4, YouTube or Instagram Reel link in Admin to show the video.</div>`;
@@ -72,12 +72,12 @@ HINDI
          ${description?`<div class="sapua-extra-description">${description}</div>`:''}
          ${safeLink&&linkTitle?`<h3 class="sapua-extra-link-heading"><a href="${safeLink}" target="_blank" rel="noopener noreferrer">${linkTitle}</a></h3>`:''}
          ${/^https?:\/\//i.test(sectionVideoUrl)?`<div class="sapua-extra-video">${videoMarkup(sectionVideoUrl,imageUrl)}</div>`:''}
-         ${/^https?:\/\//i.test(imageUrl)?`<img class="sapua-extra-image" src="${esc(imageUrl)}" alt="${heading}" loading="lazy" decoding="async">`:''}
+         ${/^https?:\/\//i.test(imageUrl)?`<img class="sapua-extra-image" data-fpl-src="${esc(imageUrl)}" alt="${heading}" loading="lazy" decoding="async">`:''}
        </section>`;
      }).join('');
      $('#sapuaCopyPrompt').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(prompt);$('#sapuaCopyPrompt').textContent='Copied!';}catch(_){$('#sapuaCopyPrompt').textContent='Copy unavailable';}});
    }else{
-     $('#sapuaCollectionGrid').innerHTML=items.length?items.map(item=>`<a class="sapua-story-card" href="sapua.html?id=${encodeURIComponent(item.id)}" aria-label="Get prompt: ${esc(item.title)}"><img src="${esc(item.thumbnail_url || item.image_url)}" alt="${esc(item.title)}" loading="lazy" decoding="async"><div class="sapua-card-content"><h3>${esc(item.title)}</h3><span class="sapua-get-prompt">Get Prompt</span></div></a>`).join(''):'<p class="sapua-empty">No Sapua prompts have been published yet.</p>';
+     $('#sapuaCollectionGrid').innerHTML=items.length?items.map(item=>`<a class="sapua-story-card" href="sapua.html?id=${encodeURIComponent(item.id)}" aria-label="Get prompt: ${esc(item.title)}"><img data-fpl-src="${esc(item.thumbnail_url || item.image_url)}" alt="${esc(item.title)}" loading="lazy" decoding="async"><div class="sapua-card-content"><h3>${esc(item.title)}</h3><span class="sapua-get-prompt">Get Prompt</span></div></a>`).join(''):'<p class="sapua-empty">No Sapua prompts have been published yet.</p>';
    }
  }
  init();

@@ -65,7 +65,6 @@
       <nav class="side-nav" aria-label="Admin navigation">
         <button class="nav-item active" type="button" data-view="overview"><span class="nav-icon">▦</span><span>Dashboard</span></button>
         <button class="nav-item" type="button" data-view="prompts"><span class="nav-icon">▤</span><span>All prompts</span><span class="nav-count" id="navPromptCount">52</span></button>
-        <button class="nav-item" type="button" data-view="categories"><span class="nav-icon">◇</span><span>Categories</span></button>
         <button class="nav-item" type="button" data-view="media"><span class="nav-icon">▧</span><span>Media library</span></button>
         <button class="nav-item" type="button" data-view="homepage"><span class="nav-icon">▦</span><span>Homepage builder</span></button>
         <button class="nav-item" type="button" data-view="trending"><span class="nav-icon">✦</span><span>Trending Cards Management</span></button>
@@ -105,13 +104,13 @@
         <section class="view-panel" data-panel="prompts">
           <div class="page-heading"><div><div class="eyebrow">CONTENT MANAGEMENT</div><h1>All prompts</h1><p>Cards are displayed in the same sequence as your website.</p></div><button class="btn btn-primary" type="button" data-action="new-prompt">＋ Add new prompt</button></div>
           <section class="content-card prompt-list-card">
-            <div class="list-toolbar"><div class="search-box"><span>⌕</span><input id="promptSearch" type="search" placeholder="Search title, category or prompt text…" aria-label="Search prompts"></div><select id="typeFilter" aria-label="Filter by type"><option value="all">All types</option><option value="Photo">Photo</option><option value="Video">Video</option></select><select id="statusFilter" aria-label="Filter by status"><option value="all">All statuses</option><option value="published">Published</option><option value="draft">Draft</option></select><select id="categoryFilter" aria-label="Filter by category"><option value="all">All categories</option></select></div>
+            <div class="list-toolbar"><div class="search-box"><span>⌕</span><input id="promptSearch" type="search" placeholder="Search title, category or prompt text…" aria-label="Search prompts"></div><select id="typeFilter" aria-label="Filter by type"><option value="all">All types</option><option value="Photo">Photo</option><option value="Video">Video</option></select><select id="statusFilter" aria-label="Filter by status"><option value="all">All statuses</option><option value="published">Published</option><option value="draft">Draft</option></select><select id="categoryFilter" aria-label="Filter by category" hidden><option value="all">All categories</option></select></div>
             <div class="prompt-card-grid" id="promptCards"><div class="loading-row">Loading prompts…</div></div>
             <div class="table-footer"><span id="listSummary">Showing prompts</span><nav class="pagination" id="adminPagination" aria-label="Prompt pages"></nav></div>
           </section>
         </section>
 
-        <section class="view-panel" data-panel="categories">
+        <section class="view-panel" data-panel="categories" hidden>
           <div class="page-heading"><div><div class="eyebrow">LIBRARY ORGANISATION</div><h1>Categories</h1><p>Add, rename, publish, delete categories and choose which existing prompt cards belong to each category.</p></div><button class="btn btn-primary" type="button" id="addCategoryBtn">＋ Add category</button></div>
           <div class="category-grid" id="categoryGrid"><div class="content-card loading-row">Loading categories…</div></div>
           <dialog id="categoryEditorDialog" class="builder-edit-dialog">
@@ -313,11 +312,19 @@
         <div class="editor-section-title"><span>06</span><div><h3>Page content sections</h3><p>Add prompt entries or information sections. They appear on the website in the exact order you add them.</p></div></div>
         <div id="contentBlockList" class="content-block-list" aria-live="polite"></div>
         <div class="section-builder-actions"><button type="button" class="btn btn-add-section" id="addSectionBtn">＋ Add Section</button></div>
+        <section class="related-prompt-admin-section">
+          <div class="editor-section-title"><span>07</span><div><h3>Related prompt cards</h3><p>Choose which existing Photo or Video cards appear in the Related Prompts area below this prompt.</p></div></div>
+          <div class="related-prompt-admin-toolbar">
+            <div><strong id="relatedPromptSelectionCount">No related cards selected</strong><small>Selected cards will show their real thumbnail and title on the public detail page.</small></div>
+            <button type="button" class="btn btn-outline" id="chooseRelatedPromptsBtn">＋ Choose related cards</button>
+          </div>
+          <div id="selectedRelatedPromptCards" class="selected-related-prompt-cards"><span class="category-selection-empty">Automatic related prompts will be shown until you select cards.</span></div>
+        </section>
         <div id="sectionChooser" class="section-type-chooser" hidden>
           <div class="section-type-chooser-copy"><strong>What would you like to add?</strong><span>Choose the type of section to add below the existing content.</span></div>
           <div class="section-type-chooser-actions"><button type="button" class="section-choice section-choice-prompt" id="addPromptBlockBtn"><span class="choice-icon">＋</span><span><strong>Add Prompt</strong><small>Title, type, category, prompt, ratio, duration and image</small></span></button><button type="button" class="section-choice section-choice-about" id="addAboutBlockBtn"><span class="choice-icon">▤</span><span><strong>Add About Section</strong><small>Heading, information, link and image</small></span></button></div>
         </div>
-        <div class="editor-section-title"><span>07</span><div><h3>Publishing settings</h3><p>Control website visibility and trending placement.</p></div></div>
+        <div class="editor-section-title"><span>08</span><div><h3>Publishing settings</h3><p>Control website visibility and trending placement.</p></div></div>
         <div class="form-grid form-grid-small"><label>Publication status<select id="status"><option value="draft">Draft</option><option value="published">Published</option></select></label><label class="toggle-field"><span><b>Show in Trending</b><small>Feature this prompt in trending collections.</small></span><input id="isTrending" type="checkbox"></label></div>
         <div class="modal-footer"><p id="saveMessage" class="form-message" role="status" aria-live="polite"></p><button type="button" class="btn btn-quiet" id="cancelBtn">Cancel</button><button type="submit" class="btn btn-primary" id="saveBtn">Save prompt</button></div>
       </form>
@@ -329,19 +336,36 @@
       <header class="modal-header"><div><div class="eyebrow">HOMEPAGE BUILDER</div><h2 id="homeModalTitle">Add homepage section</h2><p>Choose a position, then create cards or an information block.</p></div><button class="modal-close" id="closeHomeModalBtn" type="button" aria-label="Close homepage builder">×</button></header>
       <form id="homeSectionForm" class="editor-form">
         <input type="hidden" id="homeSectionId">
-        <div class="form-grid"><label>Section title<input id="homeSectionTitle" required maxlength="160" placeholder="e.g. Birthday collections"></label><label>Section type<select id="homeSectionType"><option value="cards">Card collection</option><option value="info">Information / About section</option></select></label><label class="full-span">Show this section after<select id="homeSectionPlacement"><option value="after_trending">Trending Prompt</option><option value="after_latest">New Prompts</option><option value="after_photo">Free AI Photo Editing Prompt</option><option value="after_video">Free AI Video Prompt</option><option value="after_categories">Browse Prompt Categories</option><option value="after_howto">How to Use</option></select></label><label class="full-span">Short section description<input id="homeSectionDescription" maxlength="240" placeholder="Optional subtitle"></label></div>
+        <div class="form-grid"><label>Section title<input id="homeSectionTitle" required maxlength="160" placeholder="e.g. Birthday collections"></label><label>Section type<select id="homeSectionType"><option value="cards">Card collection</option><option value="info">Information / About section</option></select></label><label class="full-span">Show this section after<select id="homeSectionPlacement"><option value="after_trending">Trending Prompt</option><option value="after_latest">New Prompts</option><option value="after_photo">Free AI Photo Editing Prompt</option><option value="after_video">Free AI Video Prompt</option><option value="after_howto">How to Use</option></select></label><label class="full-span">Short section description<input id="homeSectionDescription" maxlength="240" placeholder="Optional subtitle"></label></div>
         <div id="homeInfoFields"><label class="full-span">Information text<textarea id="homeSectionContent" rows="6" placeholder="Write About, announcement or any information here…"></textarea></label></div>
-        <div id="homeCardFields" hidden><div class="builder-subhead"><div><h3>Cards in this section</h3><p>Each card needs an image, title, short detail and a linked prompt page.</p></div><button type="button" class="btn btn-outline btn-small" id="addHomeCardBtn">＋ Add card</button></div><div id="homeCardList" class="home-card-list"></div></div>
+        <div id="homeCardFields" hidden>
+          <div class="builder-subhead"><div><h3>Cards in this section</h3><p>Select existing Photo or Video prompt cards. Their thumbnail, title and detail will be taken from the prompt automatically.</p></div><button type="button" class="btn btn-outline btn-small" id="chooseHomePromptsBtn">＋ Select prompt cards</button></div>
+          <div id="homeSelectedCards" class="home-selected-prompts"><span class="category-selection-empty">No prompt cards selected.</span></div>
+        </div>
         <div class="form-grid form-grid-small"><label>Visibility<select id="homeSectionPublished"><option value="true">Published</option><option value="false">Draft</option></select></label><label>Display order<input id="homeSectionOrder" type="number" min="0" step="1" value="0"></label></div>
         <div class="modal-footer"><p id="homeSaveMessage" class="form-message" role="status" aria-live="polite"></p><button type="button" class="btn btn-quiet" id="cancelHomeBtn">Cancel</button><button type="submit" class="btn btn-primary" id="saveHomeSectionBtn">Save section</button></div>
       </form>
     </section>
   </div>
 
+  <dialog id="relatedPromptPickerDialog" class="prompt-picker-dialog" aria-labelledby="relatedPromptPickerTitle">
+    <div class="prompt-picker-header"><div><span class="eyebrow">PROMPT EDITOR</span><h2 id="relatedPromptPickerTitle">Choose related prompt cards</h2><p>Select the cards that should appear in Related Prompts on this detail page.</p></div><button type="button" class="builder-dialog-close" id="closeRelatedPromptPickerBtn" aria-label="Close">×</button></div>
+    <div class="prompt-picker-toolbar"><input type="search" id="relatedPromptSearch" placeholder="Search prompt title…" aria-label="Search related prompts"><select id="relatedPromptTypeFilter" aria-label="Filter prompt type"><option value="all">All Photo &amp; Video</option><option value="Photo">Photo only</option><option value="Video">Video only</option></select></div>
+    <div id="relatedPromptChoices" class="prompt-picker-grid"></div>
+    <div class="prompt-picker-footer"><span id="relatedPromptPickerCount">0 selected</span><button type="button" class="btn btn-secondary" id="cancelRelatedPromptPickerBtn">Cancel</button><button type="button" class="btn btn-primary" id="applyRelatedPromptPickerBtn">Apply selection</button></div>
+  </dialog>
+
+  <dialog id="homePromptPickerDialog" class="prompt-picker-dialog" aria-labelledby="homePromptPickerTitle">
+    <div class="prompt-picker-header"><div><span class="eyebrow">HOMEPAGE BUILDER</span><h2 id="homePromptPickerTitle">Select prompt cards for this section</h2><p>Choose any mix of published Photo and Video prompts. Their current thumbnails will be used automatically.</p></div><button type="button" class="builder-dialog-close" id="closeHomePromptPickerBtn" aria-label="Close">×</button></div>
+    <div class="prompt-picker-toolbar"><input type="search" id="homePromptSearch" placeholder="Search prompt title…" aria-label="Search homepage prompt cards"><select id="homePromptTypeFilter" aria-label="Filter prompt type"><option value="all">All Photo &amp; Video</option><option value="Photo">Photo only</option><option value="Video">Video only</option></select></div>
+    <div id="homePromptChoices" class="prompt-picker-grid"></div>
+    <div class="prompt-picker-footer"><span id="homePromptPickerCount">0 selected</span><button type="button" class="btn btn-secondary" id="cancelHomePromptPickerBtn">Cancel</button><button type="button" class="btn btn-primary" id="applyHomePromptPickerBtn">Apply selection</button></div>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="../image-performance.js?v=55"></script>
+  <script src="../image-performance.js?v=56"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../supabase-config.js"></script>
-  <script src="admin.js?v=55"></script>
+  <script src="admin.js?v=56"></script>
 </body>
 </html>

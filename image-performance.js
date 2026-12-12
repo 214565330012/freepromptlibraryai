@@ -1,29 +1,85 @@
 (() => {
   'use strict';
 
-  // Native browser lazy loading defers off-screen images until the reader scrolls near them.
-  // Keep explicitly eager/critical images eager (e.g. a detail-page hero image or chosen upload preview).
-  const prepareImage = (image) => {
+  // Images with data-fpl-src do not request their file until they approach the viewport.
+  // This is shared by the homepage, prompt detail, Sapua, and Admin pages.
+  const selector = 'img[data-fpl-src]';
+  let observer = null;
+
+  function loadImage(image) {
     if (!(image instanceof HTMLImageElement)) return;
-    const explicitlyEager = image.loading === 'eager' || image.dataset.loadPriority === 'high';
-    if (!explicitlyEager) image.loading = 'lazy';
+    const source = image.getAttribute('data-fpl-src');
+    if (!source) return;
+    image.loading = 'lazy';
     image.decoding = 'async';
-  };
+    image.fetchPriority = 'low';
+    image.removeAttribute('data-fpl-src');
+    image.src = source;
+    image.dataset.fplLoaded = 'true';
+  }
 
-  const prepareTree = (node) => {
-    if (!node || node.nodeType !== Node.ELEMENT_NODE) return;
-    if (node instanceof HTMLImageElement) prepareImage(node);
-    node.querySelectorAll?.('img').forEach(prepareImage);
-  };
+  function observeImage(image) {
+    if (!(image instanceof HTMLImageElement) || image.dataset.fplObserved === 'true') return;
+    const source = image.getAttribute('data-fpl-src');
+    if (!source) return;
+    const explicitlyEager = image.dataset.fplEager === 'true'
+      || image.getAttribute('loading') === 'eager'
+      || image.dataset.loadPriority === 'high';
+    image.dataset.fplObserved = 'true';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.fetchPriority = explicitlyEager ? 'high' : 'low';
+    if (explicitlyEager || !observer) {
+      loadImage(image);
+      return;
+    }
+    observer.observe(image);
+  }
 
-  // Run before page-specific scripts and cover images added later by cards, sections and admin views.
-  if (document.documentElement) {
-    document.querySelectorAll('img').forEach(prepareImage);
-    const observer = new MutationObserver((mutations) => {
-      mutations.forEach((mutation) => {
-        mutation.addedNodes.forEach(prepareTree);
+  function scan(root = document) {
+    if (!root) return;
+    if (root instanceof HTMLImageElement) observeImage(root);
+    if (root.querySelectorAll) root.querySelectorAll(selector).forEach(observeImage);
+  }
+
+  if ('IntersectionObserver' in window) {
+    observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        loadImage(entry.target);
+      });
+    }, { root: null, rootMargin: '100px 0px', threshold: 0.01 });
+  }
+
+  // Mark ordinary static images as browser-lazy too. Critical hero/detail images
+  // explicitly using loading="eager" remain eager.
+  document.querySelectorAll('img:not([data-fpl-src])').forEach((image) => {
+    if (image.getAttribute('loading') !== 'eager' && image.dataset.loadPriority !== 'high') {
+      image.loading = 'lazy';
+      image.decoding = 'async';
+    }
+  });
+  scan(document);
+
+  // Observe image nodes added later by database renderers, pickers and Admin previews.
+  const mutationObserver = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      mutation.addedNodes.forEach((node) => {
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+        scan(node);
+        if (node.querySelectorAll) {
+          node.querySelectorAll('img:not([data-fpl-src])').forEach((image) => {
+            if (image.getAttribute('loading') !== 'eager' && image.dataset.loadPriority !== 'high') {
+              image.loading = 'lazy';
+              image.decoding = 'async';
+            }
+          });
+        }
       });
     });
-    observer.observe(document.documentElement, { childList: true, subtree: true });
-  }
+  });
+  if (document.documentElement) mutationObserver.observe(document.documentElement, { childList: true, subtree: true });
+
+  window.FPLLazyLoad = { scan, observe: observeImage };
 })();

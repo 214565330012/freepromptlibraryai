@@ -622,3 +622,60 @@ html body dialog#sapuaEditorDialog.sapua-editor-modal[open] .builder-settings-fo
 .detail-image-width-heading output{display:inline-flex;align-items:center;justify-content:center;min-width:52px;padding:5px 9px;border-radius:8px;background:#eee9ff;color:#5d49ad;font-size:13px;font-weight:800}
 .detail-image-width-setting input[type="range"]{width:100%;accent-color:#7057cc;cursor:pointer}
 .detail-image-width-setting small{color:#77738a;font-size:12px;line-height:1.5}
+
+
+/* V56 prompt picker dialogs: choose existing cards with a visible thumbnail preview. */
+.prompt-picker-dialog{
+  width:min(1080px,94vw);
+  max-width:1080px;
+  max-height:88vh;
+  padding:0;
+  border:1px solid #e7e4f1;
+  border-radius:18px;
+  color:var(--ink);
+  background:#fff;
+  box-shadow:0 24px 80px rgba(24,20,58,.28);
+  overflow:hidden;
+}
+.prompt-picker-dialog::backdrop{background:rgba(18,17,42,.58);backdrop-filter:blur(4px)}
+.prompt-picker-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:20px 22px;border-bottom:1px solid #eeeaf5;background:linear-gradient(115deg,#fff,#f7f5ff)}
+.prompt-picker-header h2{margin:5px 0;font:800 19px Manrope,sans-serif;color:#292544}
+.prompt-picker-header p{margin:0;color:#827f94;font-size:12px;line-height:1.5}
+.prompt-picker-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;padding:14px 20px;border-bottom:1px solid #eeeaf5}
+.prompt-picker-toolbar input,.prompt-picker-toolbar select{width:100%;min-width:0;border:1px solid #e4e1ee;border-radius:9px;padding:10px 12px;background:#fff;color:#302d46}
+.prompt-picker-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px 20px;max-height:min(58vh,600px);overflow:auto;align-content:start}
+.prompt-picker-card{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #e4e3ee;border-radius:11px;background:#fff;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.prompt-picker-card:hover{border-color:#9b8be0;box-shadow:0 5px 16px #5143a51a}
+.prompt-picker-card.is-selected{border-color:#735dd0;box-shadow:0 0 0 2px #735dd033}
+.prompt-picker-card>input{position:absolute;z-index:2;top:9px;left:9px;width:19px;height:19px;accent-color:#7158cb}
+.prompt-picker-card-image{display:grid;place-items:center;width:100%;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(135deg,#e8efff,#f4eaff);color:#8b7bcb}
+.prompt-picker-card-image img{width:100%;height:100%;object-fit:cover;display:block}
+.prompt-picker-card-copy{display:grid;gap:4px;padding:9px 10px 11px}
+.prompt-picker-card-copy strong{font:700 11px/1.4 Manrope,sans-serif;color:#302d46}
+.prompt-picker-card-copy small{font-size:9px;color:#89869b}
+.prompt-picker-footer{position:sticky;bottom:0;display:flex;align-items:center;justify-content:flex-end;gap:9px;padding:13px 20px;border-top:1px solid #eeeaf5;background:#fff}
+.prompt-picker-footer>span{margin-right:auto;color:#77738d;font-size:11px;font-weight:700}
+.related-prompt-admin-section{margin:18px 0 22px;padding:16px;border:1px solid #e4e0f2;border-radius:13px;background:#faf9ff}
+.related-prompt-admin-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:6px 0 13px}
+.related-prompt-admin-toolbar>div{display:grid;gap:4px}
+.related-prompt-admin-toolbar strong{font-size:12px;color:#37324f}
+.related-prompt-admin-toolbar small{color:#858198;font-size:10px}
+.selected-related-prompt-cards,.home-selected-prompts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.selected-prompt-chip,.home-selected-prompt{display:flex;align-items:center;gap:9px;min-width:0;padding:7px;border:1px solid #e9e6f2;border-radius:10px;background:#fff}
+.selected-prompt-chip-image,.home-selected-prompt-image{width:56px;height:44px;flex:0 0 56px;display:grid;place-items:center;overflow:hidden;border-radius:7px;background:#f0effa;color:#7c6ac7}
+.selected-prompt-chip-image img,.home-selected-prompt-image img{width:100%;height:100%;object-fit:cover}
+.selected-prompt-chip-copy,.home-selected-prompt-copy{display:grid;gap:2px;min-width:0;flex:1}
+.selected-prompt-chip-copy strong,.home-selected-prompt-copy strong{font-size:10px;line-height:1.35;color:#37334c;overflow-wrap:anywhere}
+.selected-prompt-chip-copy small,.home-selected-prompt-copy small{font-size:9px;color:#88859a}
+.home-selected-prompt>button{width:24px;height:24px;flex:0 0 24px;border:0;border-radius:7px;background:#f6f3fb;color:#7460c0;font-size:17px}
+.home-selected-prompt.legacy-home-item{border-style:dashed}
+.home-selected-prompts{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:13px}
+#homeSectionType:disabled,#homeSectionPlacement:disabled{opacity:.7;background:#f7f6fb}
+@media(max-width:760px){
+  .prompt-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:9px}
+  .prompt-picker-header{padding:15px}
+  .prompt-picker-toolbar{grid-template-columns:1fr;padding:11px 12px}
+  .prompt-picker-footer{padding:11px 12px;flex-wrap:wrap}
+  .related-prompt-admin-toolbar{align-items:flex-start;flex-direction:column}
+  .selected-related-prompt-cards,.home-selected-prompts{grid-template-columns:1fr}
+}

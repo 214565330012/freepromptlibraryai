@@ -1,0 +1,14 @@
+FreePromptLibraryAI V56
+
+Changes in this release:
+- Site-wide IntersectionObserver image loading: card/gallery image URLs remain in data-fpl-src until images approach the viewport. Cards remain visible in the page; their image requests are deferred until scroll brings them near the viewport.
+- Soft blue-lavender-white background across homepage, prompt detail and information pages.
+- Soft green-white background across Sapua collection and detail pages.
+- Homepage Categories section/old category loading removed from the public page; category metadata remains on existing prompts and in the Admin prompt form. Admin Category navigation/route and category-loading requests are disabled without deleting database rows or prompt category metadata.
+- Admin Homepage Builder can edit the built-in Photo and Video section headings/descriptions and select existing published Photo/Video prompts through a thumbnail picker. It can also add more custom sections and select any mix of published prompts.
+- Admin Prompt Editor can choose Related Prompt cards through a thumbnail picker. The detail page now fetches the selected prompt metadata so the actual thumbnail appears instead of an empty gradient placeholder.
+
+Database migration:
+Run supabase/homepage-sections-related-prompts-migration.sql once. It adds related_prompt_ids and section_key, creates/ensures homepage_sections, and inserts built-in Photo/Video sections only when those keys do not already exist. It does not delete categories or prompts.
+
+No existing prompt, Sapua record, or uploaded image was deleted or rewritten by this ZIP build.
