@@ -387,3 +387,85 @@ body{background:#f5f6ff}.sapua-header{display:flex;align-items:center;gap:22px;p
 }
 .sapua-clean-play-icon { transition: transform .18s ease, background .18s ease; }
 .sapua-extra-video .sapua-instagram-clean-play { border-radius: 14px; }
+
+
+/* V53: remove the stretched black tail under the Sapua video and restore the
+   centered, compact content-box width used before the full-width glass header.
+   Keep the banner full-width; constrain only detail content below the media row. */
+
+/* The previous align-self:stretch made the video figure inherit the taller
+   character-photo figure height (photo + download button + caption), leaving
+   an empty black strip beneath the actual video surface. */
+.sapua-media-row {
+  align-items: start !important;
+}
+.sapua-video-card {
+  align-self: start !important;
+  height: auto !important;
+  min-height: 0 !important;
+  background: transparent !important;
+}
+.sapua-video-host {
+  display: block !important;
+  position: relative !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 9 / 16 !important;
+  overflow: hidden !important;
+  background: transparent !important;
+}
+.sapua-instagram-clean-play {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+.sapua-instagram-clean-play img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  background: transparent !important;
+}
+.sapua-video-host > video {
+  object-fit: cover !important;
+  background: transparent !important;
+}
+.sapua-video-card::after,
+.sapua-video-card > figcaption {
+  display: none !important;
+}
+
+/* Before V50 the Sapua main content sat in a centered max-1240px / 92vw
+   container. V50 made the main wrapper full width for the edge-to-edge glass
+   banner; restore that former width for the information boxes only. */
+#sapuaDetailView > .sapua-content-box,
+#sapuaDetailView > .sapua-extra-sections {
+  width: min(1240px, 92vw) !important;
+  max-width: min(1240px, 92vw) !important;
+  box-sizing: border-box !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+#sapuaDetailView > .sapua-content-box {
+  margin-top: 16px !important;
+  margin-bottom: 16px !important;
+}
+#sapuaDetailView > .sapua-extra-sections {
+  display: grid !important;
+  gap: 16px !important;
+  margin-top: 16px !important;
+  margin-bottom: 24px !important;
+}
+#sapuaDetailView > .sapua-extra-sections > .sapua-extra-content-box {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 600px) {
+  #sapuaDetailView > .sapua-content-box,
+  #sapuaDetailView > .sapua-extra-sections {
+    width: calc(100% - 24px) !important;
+    max-width: calc(100% - 24px) !important;
+  }
+}
