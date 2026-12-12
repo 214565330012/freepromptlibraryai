@@ -18,6 +18,17 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
 
+  // Prompt display order is independent of the immutable database ID.
+  // Existing prompts keep their migrated order; new prompts use sort_order=0 and appear first.
+  function comparePromptDisplayOrder(a, b) {
+    const orderDifference = Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0);
+    return orderDifference || (Number(b.id) - Number(a.id));
+  }
+  function promptDisplayNumber(prompt) {
+    const index = state.prompts.findIndex((item) => String(item.id) === String(prompt?.id));
+    return index >= 0 ? index + 1 : '—';
+  }
+
   function setMessage(element, message = '', isError = false) {
     if (!element) return;
     element.textContent = message;
@@ -305,16 +316,16 @@
     $('#typeBreakdown').innerHTML = `<div class="breakdown-line"><span>Photo</span><div class="bar-track"><div class="bar-fill" style="width:${photo / max * 100}%"></div></div><b>${photo}</b></div><div class="breakdown-line"><span>Video</span><div class="bar-track"><div class="bar-fill video" style="width:${video / max * 100}%"></div></div><b>${video}</b></div>`;
   }
   function renderSequencePreview() {
-    const preview = [...state.prompts].sort((a, b) => Number(a.id) - Number(b.id)).slice(0, 6);
-    $('#sequencePreview').innerHTML = preview.length ? preview.map((prompt) => `<div class="sequence-item"><span class="sequence-number">${escapeHtml(prompt.id)}</span><span class="sequence-title"><strong>${escapeHtml(prompt.title)}</strong><small>${escapeHtml(prompt.category || 'General')}</small></span><span class="type-pill ${prompt.type === 'Video' ? 'video' : ''}">${escapeHtml(prompt.type)}</span><button class="sequence-edit" type="button" data-edit-prompt="${escapeHtml(prompt.id)}">Edit</button></div>`).join('') : '<div class="empty-state">No prompts available yet.</div>';
+    const preview = [...state.prompts].sort(comparePromptDisplayOrder).slice(0, 6);
+    $('#sequencePreview').innerHTML = preview.length ? preview.map((prompt, index) => `<div class="sequence-item"><span class="sequence-number">${index + 1}</span><span class="sequence-title"><strong>${escapeHtml(prompt.title)}</strong><small>${escapeHtml(prompt.category || 'General')}</small></span><span class="type-pill ${prompt.type === 'Video' ? 'video' : ''}">${escapeHtml(prompt.type)}</span><button class="sequence-edit" type="button" data-edit-prompt="${escapeHtml(prompt.id)}">Edit</button></div>`).join('') : '<div class="empty-state">No prompts available yet.</div>';
   }
   async function loadPrompts() {
     $('#sequencePreview').innerHTML = '<div class="loading-row">Loading your prompt sequence…</div>';
     $('#promptCards').innerHTML = '<div class="loading-row">Loading prompts…</div>';
     try {
-      const { data, error } = await client.from('prompts').select('*').order('id', { ascending: true });
+      const { data, error } = await client.from('prompts').select('*').order('sort_order', { ascending: true }).order('id', { ascending: false });
       if (error) throw error;
-      state.prompts = (data || []).sort((a, b) => Number(a.id) - Number(b.id));
+      state.prompts = (data || []).sort(comparePromptDisplayOrder);
       try { await loadManagedCategories(); } catch (categoryError) { console.warn('Managed categories are not enabled until the Phase 1 migration is run.', categoryError.message); state.categories = []; state.categoryAssignments = {}; }
       updateMetrics(); renderSequencePreview(); populateCategoryFilters(); renderPromptList(); renderCategories(); renderMedia();
       if (state.view === 'homepage') loadHomeSections();
@@ -334,7 +345,7 @@
       if (category !== 'all' && prompt.category !== category) return false;
       if (!search) return true;
       return [prompt.id, prompt.title, prompt.category, prompt.type, prompt.prompt_en, prompt.content_text].join(' ').toLowerCase().includes(search);
-    }).sort((a, b) => Number(a.id) - Number(b.id));
+    }).sort(comparePromptDisplayOrder);
   }
   function renderPagination(totalPages) {
     const nav = $('#adminPagination');
@@ -352,16 +363,16 @@
     state.page = Math.min(state.page, totalPages);
     const start = (state.page - 1) * PAGE_SIZE;
     const pageItems = filtered.slice(start, start + PAGE_SIZE);
-    host.innerHTML = pageItems.length ? pageItems.map((prompt) => `
+    host.innerHTML = pageItems.length ? pageItems.map((prompt) => { const displayNumber = promptDisplayNumber(prompt); return `
       <article class="admin-prompt-card">
         <a class="admin-prompt-thumb" href="../prompt.html?id=${encodeURIComponent(prompt.id)}" target="_blank" rel="noopener" aria-label="Preview ${escapeHtml(prompt.title)}">
           ${(prompt.thumbnail_url || prompt.image_url) ? `<img src="${escapeHtml(prompt.thumbnail_url || prompt.image_url)}" alt="${escapeHtml(prompt.title)}" loading="lazy">` : '<span class="thumb-placeholder" aria-hidden="true">✦</span>'}
         </a>
-        <div class="admin-prompt-card-body"><div class="admin-prompt-card-top"><span class="prompt-no">#${escapeHtml(prompt.id)}</span><span class="type-pill ${prompt.type === 'Video' ? 'video' : ''}">${escapeHtml(prompt.type)}</span></div>
+        <div class="admin-prompt-card-body"><div class="admin-prompt-card-top"><span class="prompt-no">#${displayNumber}</span><span class="type-pill ${prompt.type === 'Video' ? 'video' : ''}">${escapeHtml(prompt.type)}</span></div>
           <h3>${escapeHtml(prompt.title)}</h3><p>${escapeHtml(prompt.category || 'General')} · ${escapeHtml(prompt.status)}</p>
           <div class="admin-prompt-actions"><button type="button" data-edit-prompt="${escapeHtml(prompt.id)}">Edit</button><button type="button" class="delete-btn" data-delete-prompt="${escapeHtml(prompt.id)}">Delete</button></div>
         </div>
-      </article>`).join('') : '<div class="content-card empty-state">No prompts match these filters.</div>';
+      </article>`; }).join('') : '<div class="content-card empty-state">No prompts match these filters.</div>';
     const from = filtered.length ? start + 1 : 0, to = Math.min(start + PAGE_SIZE, filtered.length);
     $('#listSummary').textContent = `Showing ${from}–${to} of ${filtered.length} prompts · ordered by prompt number`;
     renderPagination(totalPages);
@@ -547,7 +558,8 @@
     } else renderPromptList();
   }));
   function renderPromptCardCompact(prompt) {
-    return `<article class="admin-prompt-card"><a class="admin-prompt-thumb" href="../prompt.html?id=${encodeURIComponent(prompt.id)}" target="_blank">${(prompt.thumbnail_url || prompt.image_url) ? `<img src="${escapeHtml(prompt.thumbnail_url || prompt.image_url)}" alt="${escapeHtml(prompt.title)}">` : '<span class="thumb-placeholder">✦</span>'}</a><div class="admin-prompt-card-body"><div class="admin-prompt-card-top"><span class="prompt-no">#${escapeHtml(prompt.id)}</span><span class="type-pill">${escapeHtml(prompt.type)}</span></div><h3>${escapeHtml(prompt.title)}</h3><p>${escapeHtml(prompt.category)}</p><div class="admin-prompt-actions"><button data-edit-prompt="${escapeHtml(prompt.id)}">Edit</button><button class="delete-btn" data-delete-prompt="${escapeHtml(prompt.id)}">Delete</button></div></div></article>`;
+    const displayNumber = promptDisplayNumber(prompt);
+    return `<article class="admin-prompt-card"><a class="admin-prompt-thumb" href="../prompt.html?id=${encodeURIComponent(prompt.id)}" target="_blank">${(prompt.thumbnail_url || prompt.image_url) ? `<img src="${escapeHtml(prompt.thumbnail_url || prompt.image_url)}" alt="${escapeHtml(prompt.title)}">` : '<span class="thumb-placeholder">✦</span>'}</a><div class="admin-prompt-card-body"><div class="admin-prompt-card-top"><span class="prompt-no">#${displayNumber}</span><span class="type-pill">${escapeHtml(prompt.type)}</span></div><h3>${escapeHtml(prompt.title)}</h3><p>${escapeHtml(prompt.category)}</p><div class="admin-prompt-actions"><button data-edit-prompt="${escapeHtml(prompt.id)}">Edit</button><button class="delete-btn" data-delete-prompt="${escapeHtml(prompt.id)}">Delete</button></div></div></article>`;
   }
 
   // Upload images to the public prompt-images bucket. Only admin users can write there (RLS).
@@ -627,7 +639,7 @@
     $('#editorModal').hidden = false;
     document.body.style.overflow = 'hidden';
     $('#editorTitle').textContent = prompt ? 'Edit prompt' : 'Create a prompt';
-    $('#editorSequence').textContent = prompt ? `· PROMPT #${prompt.id}` : '· NEW ITEM';
+    $('#editorSequence').textContent = prompt ? `· PROMPT #${promptDisplayNumber(prompt)}` : '· NEW ITEM — WILL BE #1';
     if (prompt) {
       $('#promptId').value = prompt.id;
       $('#title').value = prompt.title || '';
@@ -863,24 +875,24 @@
         extra_sections: Array.isArray(oldPrompt.extra_sections) ? oldPrompt.extra_sections : [],
         content_blocks: contentBlocks,
         aspect_ratio: $('#aspectRatio').value.trim(), duration: $('#duration').value.trim(), image_url: state.imageUrl, thumbnail_url: state.thumbnailUrl || state.imageUrl,
-        detail_image_width: normaliseDetailImageWidth($('#detailImageWidth').value),
+        detail_image_width: normaliseDetailImageWidth($('#detailImageWidth').value), sort_order: Number(oldPrompt.sort_order ?? 0),
         is_trending: $('#isTrending').checked, status: $('#status').value, updated_at: new Date().toISOString()
       };
       const id = $('#promptId').value;
       const result = id ? await client.from('prompts').update(payload).eq('id', Number(id)) : await client.from('prompts').insert(payload);
       if (result.error) throw result.error;
-      closeEditor(true); await loadPrompts(); toast(id ? 'Prompt updated successfully.' : 'Prompt collection added to the end of the sequence.');
+      closeEditor(true); await loadPrompts(); toast(id ? 'Prompt updated successfully.' : 'New prompt added at the top of the sequence.');
     } catch (error) { setMessage($('#saveMessage'), error.message || 'Could not save this prompt. Check the Supabase Admin permissions and required database migrations.', true); }
     finally { button.disabled = false; }
   });
 
   async function deletePrompt(id) {
     const prompt = state.prompts.find((p) => String(p.id) === String(id));
-    if (!prompt || !window.confirm(`Delete prompt #${prompt.id} — “${prompt.title}”? This cannot be undone.`)) return;
+    if (!prompt || !window.confirm(`Delete prompt #${promptDisplayNumber(prompt)} — “${prompt.title}”? This cannot be undone.`)) return;
     try {
       const { error } = await client.from('prompts').delete().eq('id', Number(id));
       if (error) throw error;
-      await loadPrompts(); toast(`Prompt #${id} deleted.`);
+      await loadPrompts(); toast(`Prompt #${promptDisplayNumber(prompt)} deleted.`);
     } catch (error) { toast(error.message || 'Could not delete prompt.', true); }
   }
 
@@ -1173,7 +1185,17 @@ HINDI
       }
       const record={title:$('#sapuaTitle').value.trim(),description:$('#sapuaDescription').value.trim(),image_url:imageUrl,video_url:$('#sapuaVideo').value.trim(),thumbnail_url:thumbnailUrl,about_text:$('#sapuaAbout').value.trim()||DEFAULT_SAPUA_ABOUT,prompt_text:$('#sapuaPrompt').value.trim()||DEFAULT_SAPUA_PROMPT,content_sections:contentSections,is_published:$('#sapuaPublished').checked};
       const id=$('#sapuaRecordId').value;
-      const query=id?client.from('sapua_items').update(record).eq('id',id):client.from('sapua_items').insert(record);
+      let query;
+      if(id){
+        // Editing a card keeps its current position in the collection.
+        query=client.from('sapua_items').update(record).eq('id',id);
+      }else{
+        // New Sapua cards always receive an order value before every existing card.
+        const {data:firstItem,error:orderError}=await client.from('sapua_items').select('sort_order').order('sort_order',{ascending:true}).order('id',{ascending:true}).limit(1).maybeSingle();
+        if(orderError)throw orderError;
+        record.sort_order=firstItem ? Number(firstItem.sort_order ?? 0)-1 : 0;
+        query=client.from('sapua_items').insert(record);
+      }
       const {error}=await query;if(error)throw error;
       $('#sapuaEditorDialog').close();toast('Sapua card saved.');loadSapuaItems();
     }catch(error){setMessage($('#sapuaEditorMessage'),error.message||'Could not save Sapua card.',true);}finally{btn.disabled=false;}

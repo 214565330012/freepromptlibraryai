@@ -139,7 +139,7 @@ function escapeText(value) {
 async function loadPromptsFromSupabase() {
   if (!supabaseClient) return;
   try {
-    const { data, error } = await supabaseClient.from('prompts').select('*').eq('status', 'published').order('id', { ascending: true });
+    const { data, error } = await supabaseClient.from('prompts').select('*').eq('status', 'published').order('sort_order', { ascending: true }).order('id', { ascending: false });
     if (error) throw error;
     PROMPT_DATA = (data || []).map((row) => ({...row, id:Number(row.id)}));
     window.PROMPTS = PROMPT_DATA;
