@@ -288,7 +288,7 @@
   });
 
   // Navigation.
-  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', media: 'Media library', homepage: 'Homepage builder', 'social-section': 'Social Media Section', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', 'sapua-howto': 'Sapua How to Use', complaints: 'Complaints & suggestions', analytics: 'Analytics' };
+  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', media: 'Media library', homepage: 'Homepage builder', 'social-section': 'Social Media Section', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', 'sapua-howto': 'Sapua How to Use', complaints: 'Complaints & suggestions', analytics: 'Analytics' };
   function switchView(view) {
     const validViews = new Set(Object.keys(viewTitles));
     const activeView = validViews.has(view) ? view : 'overview';
@@ -306,6 +306,12 @@
     $('#breadcrumbTitle').textContent = viewTitles[activeView] || 'Dashboard';
     $('#sidebar').classList.remove('open');
     if (activeView === 'prompts') renderPromptList();
+    if (activeView === 'categories') {
+      const host = $('#categoryGrid');
+      if (host) host.innerHTML = '<div class="content-card loading-row">Loading categories…</div>';
+      loadManagedCategories().then(() => { renderCategories(); populateCategoryFilters(); populatePromptCategorySelect(); })
+        .catch((error) => { if (host) host.innerHTML = `<div class="content-card empty-state">Could not load categories: ${escapeHtml(error.message || 'Unknown error')}</div>`; });
+    }
     if (activeView === 'media') renderMedia();
     if (activeView === 'homepage') { loadHomeSections(); loadHomepageSettings(); loadContentPage($('#contentPageSlug').value || 'about'); }
     if (activeView === 'social-section') loadSocialSectionSettings();

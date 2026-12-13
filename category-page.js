@@ -4,7 +4,7 @@
   const pathSlug = location.pathname.match(/^\/category\/([^/]+)\/?$/)?.[1];
   const slug = decodeURIComponent(pathSlug || params.get('slug') || '').replace(/\/+$/,'');
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const slugify = value => String(value || '').toLowerCase().trim().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const slugify = value => String(value || '').toLowerCase().trim().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const title = document.getElementById('categoryTitle');
   const desc = document.getElementById('categoryDescription');
   const grid = document.getElementById('categoryPromptGrid');
