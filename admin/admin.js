@@ -1085,8 +1085,8 @@
   };
   const defaultTrendingCards = [
     {key:'sapua',kind:'sapua',title:'Sapua Video Prompt',subtitle:'Explore the Sapua video collection and choose a prompt.',image:'assets/trending-sapua.svg',url:'sapua.html',action:'sapua',fixed:true},
-    {key:'all',title:'All Trending Prompts',subtitle:'Browse all popular photo and video prompts.',image:'assets/trending-all.svg',url:'#latest',action:'all'},
-    {key:'celebration',title:'All Celebration Prompt',subtitle:'Birthday, Wedding, Festival, Engagement, Mehendi, All Prompts',image:'assets/trending-celebration.svg',url:'#latest',action:'celebration'},
+    {key:'all',title:'All Photo Prompts',subtitle:'Browse all published AI photo prompts.',image:'assets/trending-all.svg',url:'all-prompts.html?view=photo',action:'all'},
+    {key:'celebration',title:'All Celebration Prompt',subtitle:'Birthday, Wedding, Festival and Engagement prompts.',image:'assets/trending-celebration.svg',url:'all-prompts.html?view=celebration',action:'celebration'},
     {key:'photo',title:'Photo Editing Prompts',subtitle:'Portrait, Couple, Fashion, Saree and Creative Photo Prompts',image:'assets/trending-photo.svg',url:'#photo',action:'photo'}
   ];
   function normaliseHomeButtons(items){
