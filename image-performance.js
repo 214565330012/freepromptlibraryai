@@ -13,9 +13,17 @@
     image.loading = 'lazy';
     image.decoding = 'async';
     image.fetchPriority = 'low';
+    image.classList.add('fpl-image-loading');
+    image.addEventListener('load', async () => {
+      try { if (image.decode) await image.decode(); } catch (_) {}
+      image.classList.remove('fpl-image-loading');
+      image.classList.add('fpl-image-ready');
+    }, { once: true });
+    image.addEventListener('error', () => { image.classList.remove('fpl-image-loading'); image.dataset.fplLoadError = 'true'; }, { once: true });
     image.removeAttribute('data-fpl-src');
     image.src = source;
     image.dataset.fplLoaded = 'true';
+    if (image.complete && image.naturalWidth > 0) { image.classList.remove('fpl-image-loading'); image.classList.add('fpl-image-ready'); }
   }
 
   function observeImage(image) {
@@ -49,7 +57,7 @@
         observer.unobserve(entry.target);
         loadImage(entry.target);
       });
-    }, { root: null, rootMargin: '100px 0px', threshold: 0.01 });
+    }, { root: null, rootMargin: '320px 0px', threshold: 0.01 });
   }
 
   // Mark ordinary static images as browser-lazy too. Critical hero/detail images

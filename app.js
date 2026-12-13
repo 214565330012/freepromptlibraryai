@@ -366,9 +366,10 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
     searchButton.classList.toggle('search-button-animated', search.hoverAnimation !== false);
   }
   const complaintLink = $('#searchComplaintLink');
-  if (complaintLink) { complaintLink.textContent = search.complaintText || siteText('complaint'); complaintLink.href = 'page.html?slug=contact#complaint'; }
+  if (complaintLink) { const complaintText = search.complaintText ?? siteText('complaint'); complaintLink.textContent = complaintText; complaintLink.href = 'page.html?slug=contact#complaint'; complaintLink.hidden = search.complaintEnabled === false || !String(complaintText).trim(); }
   const nav = $('#nav');
-  if (nav && Array.isArray(settings.navLinks) && settings.navLinks.length) {
+  if (nav && Array.isArray(settings.navLinks)) {
+    const categoryMenu = nav.querySelector('.category-nav-wrap');
     nav.innerHTML = '';
     settings.navLinks.filter(item => item && item.enabled !== false && item.label && item.url && !/categor(y|ies)|શ્રેણી|श्रेणि/i.test(String(item.label)) && !/#categories?(?:$|[?&])/i.test(String(item.url))).forEach(item => {
       let destination=String(item.url||'');
@@ -380,6 +381,8 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
       if (/^https?:\/\//i.test(destination)) { anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; }
       nav.appendChild(anchor);
     });
+    // Category is a dedicated menu, not a removable custom nav link.
+    if (categoryMenu) nav.appendChild(categoryMenu);
   }
   const footerFont = SITE_SAFE_FONTS.has(footer.fontFamily) ? footer.fontFamily : 'Poppins';
   root.style.setProperty('--site-footer-bg', safeColor(footer.background,'#071a33'));

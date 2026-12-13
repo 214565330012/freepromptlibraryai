@@ -654,8 +654,8 @@ main, .latest-section, .other-section, .custom-home-section, .social-section { b
 .collection-heading-row h2{margin:0!important;text-align:left!important;font-size:15px!important;font-weight:800!important;line-height:1.3}
 .collection-see-all{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;padding:7px 12px;border:1px solid #ffffff9c;border-radius:8px;background:linear-gradient(115deg,#ffad35,#f4770b);color:#fff;text-decoration:none;font-size:10px;font-weight:800;box-shadow:0 3px 8px #b75c2530}
 .latest-section .section-subtitle{margin:0 auto 15px;font-size:11px}
-.trending-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:15px}
-.cards-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.trending-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cards-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
 .trending-card{min-width:0}
 @media(max-width:760px){.trending-grid,.cards-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.hero-nav .category-nav-button{min-width:120px}}
 @media(max-width:480px){.trending-grid,.cards-grid{grid-template-columns:1fr!important}.collection-heading-row{padding:9px 10px}.collection-heading-row h2{font-size:13px!important}.category-nav-menu{left:auto;right:0;transform:none}}
@@ -667,3 +667,9 @@ main, .latest-section, .other-section, .custom-home-section, .social-section { b
 .trending-card-title{font-size:12px!important;font-weight:800!important}
 .trending-card-subtitle{font-size:10px!important;line-height:1.5}
 .latest-section>h2,.other-section>h2{font-size:15px;font-weight:800}
+
+/* V67: lightweight image loading shimmer; real images fade in after decoding. */
+img.fpl-image-loading{background:linear-gradient(100deg,#e9eaf2 20%,#f8f8fc 38%,#e9eaf2 56%);background-size:220% 100%;animation:fplImageShimmer 1.25s ease-in-out infinite;color:transparent}
+img.fpl-image-ready{animation:none;background:none;transition:opacity .22s ease}
+@keyframes fplImageShimmer{to{background-position-x:-220%}}
+@media(prefers-reduced-motion:reduce){img.fpl-image-loading{animation:none}}

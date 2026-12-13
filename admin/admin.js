@@ -1070,14 +1070,14 @@
     {key:'photo',title:'Photo Editing Prompts',subtitle:'Portrait, Couple, Fashion, Saree and Creative Photo Prompts',image:'assets/trending-photo.svg',url:'#photo',action:'photo'}
   ];
   function normaliseHomeButtons(items){
-    const source=Array.isArray(items)&&items.length?items:defaultHomepageSettings.navLinks;
+    const source=Array.isArray(items)?items:defaultHomepageSettings.navLinks;
     const result=source.filter(item=>item&&item.label&&item.url&&!/categor(y|ies)|શ્રેણી|श्रेणि/i.test(String(item.label))&&!/#categories?(?:$|[?&])/i.test(String(item.url))).map(item=>({...item}));
     // Move legacy defaults to the new required destinations without overwriting custom destinations.
     const video=result.find(item=>/video prompts?/i.test(String(item.label||'')));
     if(video&&['#video','#latest',''].includes(video.url)) video.url='sapua.html';
     const story=result.find(item=>/story/i.test(String(item.label||'')));
     if(story&&['#footer','#latest',''].includes(story.url)) story.url='story.html';
-    return result.length?result:defaultHomepageSettings.navLinks.map(item=>({...item}));
+    return result;
   }
   function normaliseTrendingCards(items){
     const raw=Array.isArray(items)?items:[];
@@ -1111,7 +1111,7 @@
       if($('#homeHeroTitle1')){
         $('#homeHeroTitle1').value=hero.title1||'';$('#homeHeroTitle2').value=hero.title2||'';$('#homeHeroSubtitle').value=hero.subtitle||'';
         $('#homeHeroFont').value=hero.fontFamily||'Poppins';$('#homeHeroTitle1Size').value=hero.title1Size||32;$('#homeHeroTitle2Size').value=hero.title2Size||29;
-        $('#homeSearchButtonText').value=search.buttonText||'Search';$('#homeComplaintButtonText').value=search.complaintText||'Complaint';
+        $('#homeSearchButtonText').value=search.buttonText||'Search';$('#homeComplaintButtonText').value=search.complaintText??'Complaint';$('#homeComplaintEnabled').checked=search.complaintEnabled!==false;
         $('#homeSearchButtonStart').value=search.buttonStart||'#6688ea';$('#homeSearchButtonEnd').value=search.buttonEnd||'#874bb0';$('#homeSearchHover').checked=search.hoverAnimation!==false;
         $('#homeFooterBg').value=footer.background||'#071a33';$('#homeFooterText').value=footer.textColor||'#f5f7ff';$('#homeFooterFont').value=footer.fontFamily||'Poppins';$('#homeFooterFontSize').value=footer.fontSize||13;
         $('#homeContactEmail').value=state.siteSettings.contactEmail||'';
@@ -1659,8 +1659,8 @@ HINDI
       const settings={
         ...current,
         hero:{title1:$('#homeHeroTitle1').value.trim(),title2:$('#homeHeroTitle2').value.trim(),subtitle:$('#homeHeroSubtitle').value.trim(),fontFamily:$('#homeHeroFont').value,title1Size:Number($('#homeHeroTitle1Size').value)||32,title2Size:Number($('#homeHeroTitle2Size').value)||29},
-        search:{buttonText:$('#homeSearchButtonText').value.trim()||'Search',complaintText:$('#homeComplaintButtonText').value.trim()||'Complaint',buttonStart:$('#homeSearchButtonStart').value,buttonEnd:$('#homeSearchButtonEnd').value,hoverAnimation:$('#homeSearchHover').checked},
-        navLinks:current.navLinks||defaultHomepageSettings.navLinks,
+        search:{buttonText:$('#homeSearchButtonText').value.trim()||'Search',complaintText:$('#homeComplaintButtonText').value.trim(),complaintEnabled:$('#homeComplaintEnabled').checked,buttonStart:$('#homeSearchButtonStart').value,buttonEnd:$('#homeSearchButtonEnd').value,hoverAnimation:$('#homeSearchHover').checked},
+        navLinks:Array.isArray(current.navLinks)?current.navLinks:defaultHomepageSettings.navLinks,
         footer:{background:$('#homeFooterBg').value,textColor:$('#homeFooterText').value,fontFamily:$('#homeFooterFont').value,fontSize:Number($('#homeFooterFontSize').value)||13},
         contactEmail:$('#homeContactEmail').value.trim(),
         socialSection:mergeSettings(defaultHomepageSettings.socialSection,current.socialSection),
