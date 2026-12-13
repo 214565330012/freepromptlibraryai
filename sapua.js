@@ -53,6 +53,20 @@ HINDI
    const {data,error}=await client.from('sapua_items').select('*').eq('is_published',true).order('sort_order',{ascending:true}).order('id',{ascending:true});
    if(error){$('#sapuaCollectionGrid').innerHTML='<p class="sapua-empty">Sapua collection is being prepared. Please try again later.</p>';return;}
    const items=data||[];
+   let publicSettings={};
+   try{
+     const settingsResult=await client.from('site_settings').select('settings').eq('id',1).maybeSingle();
+     if(!settingsResult.error) publicSettings=settingsResult.data?.settings||{};
+   }catch(_){ publicSettings={}; }
+   const howTo={...DEFAULT_SAPUA_HOW_TO_USE,...(publicSettings.sapuaHowToUse||{})};
+   const howSteps=Array.isArray(howTo.steps)&&howTo.steps.length?howTo.steps:DEFAULT_SAPUA_HOW_TO_USE.steps;
+   const renderHowTo=(titleSelector,introSelector,gridSelector)=>{
+     const titleNode=$(titleSelector), introNode=$(introSelector), gridNode=$(gridSelector);
+     if(!titleNode||!introNode||!gridNode) return;
+     titleNode.textContent=howTo.title||DEFAULT_SAPUA_HOW_TO_USE.title;
+     introNode.textContent=howTo.intro||DEFAULT_SAPUA_HOW_TO_USE.intro;
+     gridNode.innerHTML=howSteps.map((step,index)=>`<article class="how-step-card how-step-${['one','two','three','four'][index%4]}"><b>${index+1}</b><h3>${esc(step.title||`Step ${index+1}`)}</h3><p>${esc(step.description||'')}</p></article>`).join('');
+   };
    if(id){
      const item=items.find(x=>String(x.id)===id);
      if(!item){$('#sapuaCollectionView').hidden=false;$('#sapuaCollectionGrid').innerHTML='<p class="sapua-empty">This Sapua prompt is not available.</p>';return;}
@@ -64,13 +78,7 @@ HINDI
      $('#sapuaAboutText').textContent=DEFAULT_SAPUA_ABOUT;
      const prompt=item.prompt_text||DEFAULT_SAPUA_PROMPT;
      $('#sapuaPromptText').textContent=prompt;
-     let publicSettings={};
-     try{const settingsResult=await client.from('site_settings').select('settings').eq('id',1).maybeSingle();if(!settingsResult.error)publicSettings=settingsResult.data?.settings||{};}catch(_){publicSettings={};}
-     const howTo={...DEFAULT_SAPUA_HOW_TO_USE,...(publicSettings.sapuaHowToUse||{})};
-     const howSteps=Array.isArray(howTo.steps)&&howTo.steps.length?howTo.steps:DEFAULT_SAPUA_HOW_TO_USE.steps;
-     $('#sapuaHowToTitle').textContent=howTo.title||DEFAULT_SAPUA_HOW_TO_USE.title;
-     $('#sapuaHowToIntro').textContent=howTo.intro||DEFAULT_SAPUA_HOW_TO_USE.intro;
-     $('#sapuaHowToUse').innerHTML=howSteps.map((step,index)=>`<article class="how-step-card how-step-${['one','two','three','four'][index%4]}"><b>${index+1}</b><h3>${esc(step.title||`Step ${index+1}`)}</h3><p>${esc(step.description||'')}</p></article>`).join('');
+     renderHowTo('#sapuaHowToTitle','#sapuaHowToIntro','#sapuaHowToUse');
      const extraHost=$('#sapuaExtraSections');
      const extraSections=Array.isArray(item.content_sections)?item.content_sections:[];
      extraHost.innerHTML=extraSections.map(section=>{
@@ -90,6 +98,7 @@ HINDI
      $('#sapuaCopyPrompt').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(prompt);$('#sapuaCopyPrompt').textContent='Copied!';}catch(_){$('#sapuaCopyPrompt').textContent='Copy unavailable';}});
    }else{
      $('#sapuaCollectionGrid').innerHTML=items.length?items.map(item=>`<a class="sapua-story-card" href="sapua.html?id=${encodeURIComponent(item.id)}" aria-label="Get prompt: ${esc(item.title)}"><img data-fpl-src="${esc(item.thumbnail_url || item.image_url)}" alt="${esc(item.title)}" loading="lazy" decoding="async"><div class="sapua-card-content"><h3>${esc(item.title)}</h3><span class="sapua-get-prompt">Get Prompt</span></div></a>`).join(''):'<p class="sapua-empty">No Sapua prompts have been published yet.</p>';
+     renderHowTo('#sapuaCollectionHowToTitle','#sapuaCollectionHowToIntro','#sapuaCollectionHowToUse');
    }
  }
  init();

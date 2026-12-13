@@ -517,3 +517,35 @@ body.sapua-site .sapua-extra-sections { background: transparent !important; }
 .sapua-site .social-section>.section-subtitle{color:#5a7865}
 @media(max-width:900px){.sapua-howto-box .how-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.sapua-howto-box{width:calc(100% - 24px);padding:20px 15px}.sapua-howto-box .how-grid{grid-template-columns:1fr}.sapua-howto-box .how-step-card{min-height:0}.sapua-social-section{width:calc(100% - 24px)}}
+
+
+/* V63: Sapua How-to is shared on collection and detail pages; compact 3-column layout. */
+body.sapua-site .sapua-howto-box .how-section-heading { margin-bottom: 18px !important; }
+body.sapua-site .sapua-howto-box .how-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  align-items: stretch !important;
+}
+body.sapua-site .sapua-howto-box .how-step-card {
+  min-height: 0 !important;
+  padding: 17px 17px 16px !important;
+  border-radius: 15px !important;
+}
+body.sapua-site .sapua-howto-box .how-step-card > b {
+  width: 36px !important; height: 36px !important; margin-bottom: 10px !important;
+}
+body.sapua-site .sapua-howto-box .how-step-card h3 {
+  font-size: 14px !important; margin: 5px 0 7px !important; line-height: 1.35 !important;
+}
+body.sapua-site .sapua-howto-box .how-step-card p {
+  font-size: 12px !important; line-height: 1.55 !important;
+}
+.sapua-collection-howto { margin-top: 38px !important; }
+@media (max-width: 900px) {
+  body.sapua-site .sapua-howto-box .how-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 600px) {
+  body.sapua-site .sapua-howto-box .how-grid { grid-template-columns: 1fr !important; }
+  body.sapua-site .sapua-howto-box .how-step-card { padding: 16px !important; }
+}
