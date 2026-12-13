@@ -6,127 +6,13 @@ let activeSpecialFilter = 'All';
 let PROMPT_DATA = window.PROMPTS || [];
 const supabaseClient = window.supabaseClient || null;
 
-// Preserve homepage position exactly when visitors open a prompt/information page and return.
-// The site uses smooth scrolling globally, so restoration must explicitly disable it.
-(() => {
-  const key = 'fpl-home-scroll-position';
-  const root = document.documentElement;
-  let restoring = false;
-  let restoreTimer = 0;
-  let restoreObserver = null;
-  let resizeObserver = null;
-  let lastSavedY = 0;
-  try { history.scrollRestoration = 'manual'; } catch (_) {}
-
-  const readY = () => Math.max(0, window.scrollY || window.pageYOffset || root.scrollTop || 0);
-  const save = () => {
-    if (restoring) return;
-    lastSavedY = readY();
-    try {
-      sessionStorage.setItem(key, String(lastSavedY));
-      sessionStorage.setItem(key + ':time', String(Date.now()));
-    } catch (_) {}
-  };
-  const instantScroll = (y) => {
-    root.style.setProperty('scroll-behavior', 'auto', 'important');
-    if (document.body) document.body.style.setProperty('scroll-behavior', 'auto', 'important');
-    try { window.scrollTo({ left: 0, top: y, behavior: 'instant' }); }
-    catch (_) { window.scrollTo(0, y); }
-    root.scrollTop = y;
-    if (document.body) document.body.scrollTop = y;
-  };
-  window.addEventListener('scroll', save, { passive: true });
-  window.addEventListener('pagehide', save);
-  window.addEventListener('beforeunload', save);
-
-  // Save before every same-tab internal navigation, including prompt cards and footer links.
-  document.addEventListener('click', (event) => {
-    const link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
-    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === '_blank') return;
-    try {
-      const url = new URL(link.href, location.href);
-      if (url.origin === location.origin && !link.hasAttribute('download')) save();
-    } catch (_) {}
-  }, true);
-
-  const isReturnNavigation = () => {
-    const navType = performance.getEntriesByType('navigation')[0]?.type;
-    // scrollRestoration is manual on this page, so explicitly restore after reload as well.
-    if (navType === 'back_forward' || navType === 'reload') return true;
-    try { return !!document.referrer && new URL(document.referrer).origin === location.origin && !location.hash; }
-    catch (_) { return false; }
-  };
-
-  const restore = () => {
-    let y;
-    try {
-      const stored = sessionStorage.getItem(key);
-      if (stored === null) return;
-      y = Number(stored);
-    } catch (_) { return; }
-    if (!Number.isFinite(y) || y < 0) return;
-
-    restoring = true;
-    root.classList.add('fpl-restoring-scroll');
-    if (restoreObserver) restoreObserver.disconnect();
-    if (resizeObserver) resizeObserver.disconnect();
-    if (restoreTimer) clearTimeout(restoreTimer);
-
-    const started = Date.now();
-    let stableFrames = 0;
-    let previousHeight = -1;
-    const apply = () => {
-      instantScroll(y);
-      const height = Math.max(root.scrollHeight, document.body?.scrollHeight || 0);
-      stableFrames = height === previousHeight ? stableFrames + 1 : 0;
-      previousHeight = height;
-      // Keep the saved position while async prompt data, fonts and images settle.
-      if (Date.now() - started < 12000 && (height < y + window.innerHeight || stableFrames < 8)) {
-        requestAnimationFrame(apply);
-      } else {
-        instantScroll(y);
-        // Keep scroll events caused by the final instant jump from overwriting the saved value.
-        setTimeout(() => {
-          restoring = false;
-          root.classList.remove('fpl-restoring-scroll');
-          root.style.removeProperty('scroll-behavior');
-          if (document.body) document.body.style.removeProperty('scroll-behavior');
-          if (restoreObserver) restoreObserver.disconnect();
-          if (resizeObserver) resizeObserver.disconnect();
-        }, 180);
-      }
-    };
-    requestAnimationFrame(apply);
-    restoreObserver = new MutationObserver(() => {
-      if (Date.now() - started < 12000) instantScroll(y);
-    });
-    if (document.body) restoreObserver.observe(document.body, { childList: true, subtree: true, attributes: true });
-    if ('ResizeObserver' in window) {
-      resizeObserver = new ResizeObserver(() => {
-        if (Date.now() - started < 12000) instantScroll(y);
-      });
-      resizeObserver.observe(document.body || root);
-    }
-    // Re-apply after images finish loading (their intrinsic dimensions can change page height).
-    document.addEventListener('load', (event) => {
-      if (event.target && event.target.tagName === 'IMG' && Date.now() - started < 12000) instantScroll(y);
-    }, true);
-    restoreTimer = setTimeout(() => {
-      instantScroll(y);
-      restoring = false;
-      root.classList.remove('fpl-restoring-scroll');
-      root.style.removeProperty('scroll-behavior');
-      if (document.body) document.body.style.removeProperty('scroll-behavior');
-      if (restoreObserver) restoreObserver.disconnect();
-      if (resizeObserver) resizeObserver.disconnect();
-    }, 12200);
-  };
-
-  window.addEventListener('pageshow', (event) => {
-    if (event.persisted || isReturnNavigation()) restore();
-  });
-  if (isReturnNavigation()) restore();
-})();
+// Use the browser's native scroll restoration.
+// The previous custom restore loop repeatedly forced the saved Y position for up to
+// 12 seconds (MutationObserver + ResizeObserver + image-load callbacks). That could
+// pull visitors back to an old position while they were actively scrolling.
+try {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
+} catch (_) {}
 
 function escapeText(value) {
   return String(value ?? '').replace(/[&<>\"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;', "'":'&#39;'}[char]));
