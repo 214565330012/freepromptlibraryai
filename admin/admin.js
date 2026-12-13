@@ -301,7 +301,15 @@
         window.history.replaceState(window.history.state, '', nextUrl);
       }
     } catch (_) {}
-    $$('.view-panel').forEach((panel) => panel.classList.toggle('active', panel.dataset.panel === activeView));
+    // The Categories panel ships with a static hidden attribute. CSS alone cannot
+    // reveal it because the Admin stylesheet intentionally uses [hidden]!important.
+    // Synchronise the HTML hidden state for every panel on every navigation change.
+    $$('.view-panel').forEach((panel) => {
+      const isActive = panel.dataset.panel === activeView;
+      panel.hidden = !isActive;
+      panel.classList.toggle('active', isActive);
+      panel.setAttribute('aria-hidden', String(!isActive));
+    });
     $$('.nav-item').forEach((button) => button.classList.toggle('active', button.dataset.view === activeView));
     $('#breadcrumbTitle').textContent = viewTitles[activeView] || 'Dashboard';
     $('#sidebar').classList.remove('open');
@@ -309,8 +317,14 @@
     if (activeView === 'categories') {
       const host = $('#categoryGrid');
       if (host) host.innerHTML = '<div class="content-card loading-row">Loading categories…</div>';
-      loadManagedCategories().then(() => { renderCategories(); populateCategoryFilters(); populatePromptCategorySelect(); })
-        .catch((error) => { if (host) host.innerHTML = `<div class="content-card empty-state">Could not load categories: ${escapeHtml(error.message || 'Unknown error')}</div>`; });
+      loadManagedCategories().then(() => {
+        renderCategories();
+        populateCategoryFilters();
+        populatePromptCategorySelect();
+      }).catch((error) => {
+        console.error('Admin category manager load failed:', error);
+        if (host) host.innerHTML = `<div class="content-card empty-state"><strong>Could not load categories.</strong><br>${escapeHtml(error.message || 'Unknown error')}<br><small>Check that the V66 category SQL migration has been run and that this signed-in account is an authorised admin.</small></div>`;
+      });
     }
     if (activeView === 'media') renderMedia();
     if (activeView === 'homepage') { loadHomeSections(); loadHomepageSettings(); loadContentPage($('#contentPageSlug').value || 'about'); }

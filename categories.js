@@ -16,6 +16,13 @@
         button.setAttribute('aria-expanded','false');
       }
     });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !menu.hidden) {
+        menu.hidden = true;
+        button.setAttribute('aria-expanded','false');
+        button.focus();
+      }
+    });
     (async () => {
       try {
         if (!client) throw new Error('Supabase unavailable');

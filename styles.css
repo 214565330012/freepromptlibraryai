@@ -673,3 +673,12 @@ img.fpl-image-loading{background:linear-gradient(100deg,#e9eaf2 20%,#f8f8fc 38%,
 img.fpl-image-ready{animation:none;background:none;transition:opacity .22s ease}
 @keyframes fplImageShimmer{to{background-position-x:-220%}}
 @media(prefers-reduced-motion:reduce){img.fpl-image-loading{animation:none}}
+
+
+/* V69: keep the category dropdown above the hero boundary on desktop. */
+.hero{position:relative;z-index:30;overflow:visible!important}
+.hero-inner{position:relative;z-index:31;overflow:visible!important}
+.hero-nav{z-index:32}
+.category-nav-wrap{position:relative;z-index:50}
+.category-nav-menu{z-index:1000}
+.trending-section{position:relative;z-index:1}
