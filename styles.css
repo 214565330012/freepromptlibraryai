@@ -682,3 +682,9 @@ img.fpl-image-ready{animation:none;background:none;transition:opacity .22s ease}
 .category-nav-wrap{position:relative;z-index:50}
 .category-nav-menu{z-index:1000}
 .trending-section{position:relative;z-index:1}
+
+/* V72: clear pagination and readable collection loading states. */
+.fpl-pagination{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:26px auto 18px}.fpl-pagination button{min-width:40px;height:40px;padding:0 12px;border:1px solid #ded8f5;border-radius:9px;background:#fff;color:#38304e;font:800 13px Poppins,Arial,sans-serif;cursor:pointer}.fpl-pagination button.active{background:linear-gradient(110deg,#ffb13f,#f07816);color:#fff;border-color:#f07816;box-shadow:0 4px 12px #f0781640}.all-prompts-loading{grid-column:1/-1;text-align:center;color:#514a72;padding:44px 16px;font-size:20px;font-weight:800}.all-prompts-list-section .cards-grid{row-gap:18px}
+.category-page-state:has(:only-child){font-size:16px}
+#categoryPageState:not(:has(.fpl-pagination)):not(:empty){font-size:18px;font-weight:800}
+#categoryPageState:not(:has(.fpl-pagination)):not(:empty)::before{content:'P';display:grid;place-items:center;width:42px;height:42px;margin:0 auto 10px;border-radius:13px;background:linear-gradient(135deg,#6b83e8,#8752bd);color:#fff;font-size:23px;font-weight:800;box-shadow:0 5px 16px #6b62c844}
