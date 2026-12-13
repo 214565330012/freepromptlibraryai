@@ -503,3 +503,17 @@ body.sapua-site #sapuaDetailView,
 body.sapua-site .sapua-media-row,
 body.sapua-site .sapua-content-box,
 body.sapua-site .sapua-extra-sections { background: transparent !important; }
+
+
+/* V62 — Sapua Flow-specific How to Use and shared Social section at page end */
+.sapua-howto-box{width:100%;max-width:100%;margin:28px auto 30px;padding:clamp(22px,3vw,36px);border-radius:22px}
+.sapua-howto-box .how-section-heading{margin-bottom:22px}
+.sapua-howto-box .how-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sapua-howto-box .how-step-card{min-height:175px}
+.sapua-social-section{width:min(1100px,100%);margin:28px auto 34px}
+.sapua-social-section[hidden]{display:none!important}
+.sapua-site .social-section{background:linear-gradient(120deg,rgba(207,255,222,.72),rgba(255,255,255,.94) 48%,rgba(228,255,235,.78));border:1px solid rgba(255,255,255,.95);box-shadow:0 16px 42px rgba(57,105,77,.10),inset 0 1px 0 #fff}
+.sapua-site .social-section h2{color:#28513b}
+.sapua-site .social-section>.section-subtitle{color:#5a7865}
+@media(max-width:900px){.sapua-howto-box .how-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.sapua-howto-box{width:calc(100% - 24px);padding:20px 15px}.sapua-howto-box .how-grid{grid-template-columns:1fr}.sapua-howto-box .how-step-card{min-height:0}.sapua-social-section{width:calc(100% - 24px)}}

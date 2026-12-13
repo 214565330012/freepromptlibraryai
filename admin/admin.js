@@ -288,7 +288,7 @@
   });
 
   // Navigation.
-  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', media: 'Media library', homepage: 'Homepage builder', 'social-section': 'Social Media Section', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', complaints: 'Complaints & suggestions', analytics: 'Analytics' };
+  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', media: 'Media library', homepage: 'Homepage builder', 'social-section': 'Social Media Section', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', 'sapua-howto': 'Sapua How to Use', complaints: 'Complaints & suggestions', analytics: 'Analytics' };
   function switchView(view) {
     const validViews = new Set(Object.keys(viewTitles));
     const activeView = validViews.has(view) ? view : 'overview';
@@ -312,6 +312,7 @@
     if (activeView === 'home-buttons') loadHomepageSettings();
     if (activeView === 'trending') loadTrendingManager();
     if (activeView === 'sapua') loadSapuaItems();
+    if (activeView === 'sapua-howto') loadSapuaHowToSettings();
     if (activeView === 'complaints') loadComplaints();
     if (activeView === 'analytics') loadAnalytics();
   }
@@ -558,8 +559,30 @@
   function renderMedia() {
     const images = state.prompts.filter((p) => p.image_url);
     $('#mediaCount').textContent = `${images.length} ${images.length === 1 ? 'image' : 'images'}`;
-    $('#mediaGrid').innerHTML = images.length ? images.map((p) => `<article class="media-card"><img data-fpl-src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.title)}" loading="lazy" decoding="async"><div class="media-info"><strong>${escapeHtml(p.title)}</strong><small>Prompt #${escapeHtml(p.id)} · ${escapeHtml(p.type)}</small><button class="media-open" type="button" data-edit-prompt="${escapeHtml(p.id)}">Edit image ↗</button></div></article>`).join('') : '<div class="content-card empty-state">No sample images have been uploaded yet.</div>';
+    $('#mediaGrid').innerHTML = images.length ? images.map((p) => `<article class="media-card"><div class="media-thumb media-landscape-thumb"><img data-fpl-src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.title)}" loading="lazy" decoding="async"></div><div class="media-info"><strong>${escapeHtml(p.title)}</strong><small>Prompt #${escapeHtml(p.id)} · ${escapeHtml(p.type)}</small><div class="media-actions"><button class="media-download" type="button" data-download-media="${escapeHtml(p.image_url)}" data-download-name="${escapeHtml(p.title)}">Download image ↓</button><button class="media-open" type="button" data-edit-prompt="${escapeHtml(p.id)}">Edit image ↗</button></div></div></article>`).join('') : '<div class="content-card empty-state">No sample images have been uploaded yet.</div>';
   }
+  $('#mediaGrid').addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-download-media]');
+    if (!button) return;
+    const url = button.dataset.downloadMedia;
+    const name = (button.dataset.downloadName || 'prompt-image').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'prompt-image';
+    const originalText = button.textContent;
+    button.disabled = true; button.textContent = 'Preparing…';
+    try {
+      const response = await fetch(url, { mode: 'cors', credentials: 'omit' });
+      if (!response.ok) throw new Error(`Image download failed (${response.status}).`);
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement('a'); anchor.href = objectUrl;
+      const ext = (blob.type.split('/')[1] || 'webp').replace('jpeg', 'jpg');
+      anchor.download = `${name}.${ext}`; document.body.appendChild(anchor); anchor.click(); anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+      toast('Image downloaded.');
+    } catch (error) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+      toast('Opened image in a new tab. Use Save image as to download.', true);
+    } finally { button.disabled = false; button.textContent = originalText; }
+  });
   $('#promptSearch').addEventListener('input', () => { state.page = 1; renderPromptList(); });
   ['#typeFilter', '#statusFilter', '#categoryFilter'].forEach((selector) => $(selector).addEventListener('change', () => { state.page = 1; renderPromptList(); }));
   $('#adminPagination').addEventListener('click', (event) => {
@@ -1006,6 +1029,18 @@
     contactEmail:'',
     socialSection:{title:'Follow Us on Social Media',description:'Connect with FreePromptLibraryAI on your favourite platforms.'},
     socials:[{platform:'WhatsApp',url:''},{platform:'Instagram',url:''},{platform:'Facebook',url:''},{platform:'Threads',url:''}]
+  };
+  const DEFAULT_SAPUA_HOW_TO_USE = {
+    title: 'How to Use Sapua Video Prompts',
+    intro: 'Follow these simple steps to create your Sapua video with Google Flow AI using the character photo as a reference.',
+    steps: [
+      {title:'Watch the sample video',description:'Watch the example video on this page to understand the scene, actions and expected style.'},
+      {title:'Download the Sapua photo',description:'Use the Download Sapua Photo button above the video to save the character reference image.'},
+      {title:'Copy the video prompt',description:'Select Copy Prompt and copy the complete Sapua video instructions.'},
+      {title:'Open Google Flow AI',description:'Open Google Flow in your browser or app and start a new video project.'},
+      {title:'Upload the reference photo',description:'Choose the downloaded Sapua character photo as the reference image so the same character identity is maintained.'},
+      {title:'Set format and generate',description:'Choose vertical 9:16, set the duration requested by the prompt, paste the prompt and generate your video.'}
+    ]
   };
   const defaultTrendingCards = [
     {key:'sapua',kind:'sapua',title:'Sapua Video Prompt',subtitle:'Explore the Sapua video collection and choose a prompt.',image:'assets/trending-sapua.svg',url:'sapua.html',action:'sapua',fixed:true},
@@ -1487,6 +1522,69 @@ HINDI
     const {error}=await client.from('sapua_items').delete().eq('id',id);
     if(error)toast(error.message,true);else{toast('Sapua card deleted.');loadSapuaItems();}
   }
+
+  function renderSapuaHowToAdminPreview(settings = DEFAULT_SAPUA_HOW_TO_USE) {
+    $('#sapuaHowToPreviewTitle').textContent = settings.title || DEFAULT_SAPUA_HOW_TO_USE.title;
+    $('#sapuaHowToPreviewIntro').textContent = settings.intro || DEFAULT_SAPUA_HOW_TO_USE.intro;
+    const steps = Array.isArray(settings.steps) && settings.steps.length ? settings.steps : DEFAULT_SAPUA_HOW_TO_USE.steps;
+    $('#sapuaHowToPreviewSteps').innerHTML = steps.map((step,index) => `<article class="sapua-howto-preview-card"><b>${index+1}</b><strong>${escapeHtml(step.title||`Step ${index+1}`)}</strong><p>${escapeHtml(step.description||'')}</p></article>`).join('');
+  }
+  function fillSapuaHowToForm(settings = DEFAULT_SAPUA_HOW_TO_USE) {
+    $('#sapuaHowToAdminTitle').value = settings.title || DEFAULT_SAPUA_HOW_TO_USE.title;
+    $('#sapuaHowToAdminIntro').value = settings.intro || DEFAULT_SAPUA_HOW_TO_USE.intro;
+    const steps = Array.isArray(settings.steps) && settings.steps.length ? settings.steps : DEFAULT_SAPUA_HOW_TO_USE.steps;
+    $('#sapuaHowToStepFields').innerHTML = steps.map((step,index) => `<article class="sapua-howto-step-editor"><div class="sapua-howto-step-editor-title"><b>STEP ${index+1}</b></div><label>Step heading<input class="sapua-how-step-title" maxlength="100" value="${escapeHtml(step.title||'')}" required></label><label>Step description<textarea class="sapua-how-step-description" rows="2" maxlength="400">${escapeHtml(step.description||'')}</textarea></label></article>`).join('');
+  }
+  async function readSiteSettingsFresh() {
+    const {data,error}=await client.from('site_settings').select('settings').eq('id',1).maybeSingle();
+    if(error)throw error;
+    return data?.settings||{};
+  }
+  async function loadSapuaHowToSettings() {
+    try {
+      const current=await readSiteSettingsFresh();
+      const saved={...DEFAULT_SAPUA_HOW_TO_USE,...(current.sapuaHowToUse||{})};
+      if(!Array.isArray(saved.steps)||!saved.steps.length)saved.steps=DEFAULT_SAPUA_HOW_TO_USE.steps;
+      state.sapuaHowToSettings=saved;
+      renderSapuaHowToAdminPreview(saved);
+      fillSapuaHowToForm(saved);
+      setMessage($('#sapuaHowToAdminMessage'),'Sapua How to Use settings loaded.');
+    } catch(error) { setMessage($('#sapuaHowToAdminMessage'),error.message||'Could not load Sapua How to Use settings.',true); }
+  }
+  function openSapuaHowToEditor() {
+    fillSapuaHowToForm(state.sapuaHowToSettings||DEFAULT_SAPUA_HOW_TO_USE);
+    setMessage($('#sapuaHowToAdminMessage'));
+    $('#sapuaHowToDialog').showModal();
+  }
+  $('#openSapuaHowToDialog').addEventListener('click',openSapuaHowToEditor);
+  $('#closeSapuaHowToDialog').addEventListener('click',()=>$('#sapuaHowToDialog').close());
+  $('#cancelSapuaHowToDialog').addEventListener('click',()=>$('#sapuaHowToDialog').close());
+  $('#sapuaHowToForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const button=$('#saveSapuaHowToBtn');button.disabled=true;
+    setMessage($('#sapuaHowToAdminMessage'),'Saving Sapua How to Use…');
+    try {
+      const current=await readSiteSettingsFresh();
+      const sapuaHowToUse={
+        title:$('#sapuaHowToAdminTitle').value.trim()||DEFAULT_SAPUA_HOW_TO_USE.title,
+        intro:$('#sapuaHowToAdminIntro').value.trim(),
+        steps:$$('#sapuaHowToStepFields .sapua-howto-step-editor').map((row,index)=>({
+          title:$('.sapua-how-step-title',row).value.trim()||`Step ${index+1}`,
+          description:$('.sapua-how-step-description',row).value.trim()
+        }))
+      };
+      if(!sapuaHowToUse.steps.length)throw new Error('Add at least one How to Use step.');
+      const settings={...current,sapuaHowToUse};
+      const {error}=await client.from('site_settings').upsert({id:1,settings,updated_at:new Date().toISOString()},{onConflict:'id'});
+      if(error)throw error;
+      state.sapuaHowToSettings=sapuaHowToUse;
+      renderSapuaHowToAdminPreview(sapuaHowToUse);
+      setMessage($('#sapuaHowToAdminMessage'),'Sapua How to Use saved successfully.');
+      toast('Sapua How to Use saved.');
+      $('#sapuaHowToDialog').close();
+    } catch(error) { setMessage($('#sapuaHowToAdminMessage'),error.message||'Could not save Sapua How to Use.',true); }
+    finally { button.disabled=false; }
+  });
 
   async function loadSocialSectionSettings(){
     const message=$('#socialSectionSettingsMessage');

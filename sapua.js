@@ -23,12 +23,18 @@ HINDI
 7. थोड़ी देर इंतज़ार करें; आपका वीडियो बन जाएगा।
 8. वीडियो को किसी भी Editing App में खोलें, चाहें तो Funny Clips या Sound Effects जोड़ें और Export कर लें।`;
  const DEFAULT_SAPUA_PROMPT = `Use the uploaded Sapua character image as the exact character reference. Create a 10-second vertical 9:16 video. Preserve the same green snake body, yellow belly, face, large expressive eyes, and overall character identity. Animate natural head movement, lively facial reactions, and small expressive gestures. Keep the character centered and maintain consistent proportions, colors, and appearance throughout the video. Use smooth, believable motion and a clean, softly blurred outdoor background. Start immediately with an engaging action and finish with a clear ending. Do not redesign the character, add captions or logos, or introduce extra characters.`;
- const DEFAULT_HOW_TO_USE = `1. Read the prompt carefully.
-2. Copy the prompt using the Copy Prompt button.
-3. Open Google Flow AI or your preferred video generator.
-4. Choose a vertical 9:16 video project.
-5. Upload the Sapua character photo shown above as the reference image.
-6. Paste the prompt and generate your video.`;
+ const DEFAULT_SAPUA_HOW_TO_USE = {
+   title: 'How to Use Sapua Video Prompts',
+   intro: 'Follow these simple steps to create your Sapua video with Google Flow AI using the character photo as a reference.',
+   steps: [
+     {title:'Watch the sample video',description:'Watch the example video on this page to understand the scene, actions and expected style.'},
+     {title:'Download the Sapua photo',description:'Use the Download Sapua Photo button above the video to save the character reference image.'},
+     {title:'Copy the video prompt',description:'Select Copy Prompt and copy the complete Sapua video instructions.'},
+     {title:'Open Google Flow AI',description:'Open Google Flow in your browser or app and start a new video project.'},
+     {title:'Upload the reference photo',description:'Choose the downloaded Sapua character photo as the reference image so the same character identity is maintained.'},
+     {title:'Set format and generate',description:'Choose vertical 9:16, set the duration requested by the prompt, paste the prompt and generate your video.'}
+   ]
+ };
  function videoMarkup(url, posterUrl=''){
    const u=String(url||'').trim();
    const safePoster=/^https?:\/\//i.test(String(posterUrl||''))?esc(posterUrl):'';
@@ -58,7 +64,13 @@ HINDI
      $('#sapuaAboutText').textContent=DEFAULT_SAPUA_ABOUT;
      const prompt=item.prompt_text||DEFAULT_SAPUA_PROMPT;
      $('#sapuaPromptText').textContent=prompt;
-     $('#sapuaHowToUse').textContent=DEFAULT_HOW_TO_USE;
+     let publicSettings={};
+     try{const settingsResult=await client.from('site_settings').select('settings').eq('id',1).maybeSingle();if(!settingsResult.error)publicSettings=settingsResult.data?.settings||{};}catch(_){publicSettings={};}
+     const howTo={...DEFAULT_SAPUA_HOW_TO_USE,...(publicSettings.sapuaHowToUse||{})};
+     const howSteps=Array.isArray(howTo.steps)&&howTo.steps.length?howTo.steps:DEFAULT_SAPUA_HOW_TO_USE.steps;
+     $('#sapuaHowToTitle').textContent=howTo.title||DEFAULT_SAPUA_HOW_TO_USE.title;
+     $('#sapuaHowToIntro').textContent=howTo.intro||DEFAULT_SAPUA_HOW_TO_USE.intro;
+     $('#sapuaHowToUse').innerHTML=howSteps.map((step,index)=>`<article class="how-step-card how-step-${['one','two','three','four'][index%4]}"><b>${index+1}</b><h3>${esc(step.title||`Step ${index+1}`)}</h3><p>${esc(step.description||'')}</p></article>`).join('');
      const extraHost=$('#sapuaExtraSections');
      const extraSections=Array.isArray(item.content_sections)?item.content_sections:[];
      extraHost.innerHTML=extraSections.map(section=>{

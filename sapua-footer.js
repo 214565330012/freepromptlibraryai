@@ -13,6 +13,17 @@
   const email=String(settings.contactEmail||'').trim(), emailLink=$('#footerEmailLink');
   if(emailLink){emailLink.href='page.html?slug=contact';emailLink.textContent=email?'Email: '+email:'Email us';}
   const socials=(Array.isArray(settings.socials)?settings.socials:[]).filter(x=>x&&x.url&&/^https?:\/\//i.test(x.url));
+  const socialSectionSettings=settings.socialSection||{};
+  const socialTitle=$('#sapuaSocialSectionTitle'), socialDescription=$('#sapuaSocialSectionSubtitle');
+  if(socialTitle&&socialSectionSettings.title)socialTitle.textContent=socialSectionSettings.title;
+  if(socialDescription&&socialSectionSettings.description)socialDescription.textContent=socialSectionSettings.description;
+  const sapuaSocialSection=$('#sapuaSocialSection'), sapuaSocialGrid=$('#sapuaSocialLinkGrid');
+  const brand={instagram:['I','instagram'],facebook:['f','facebook'],threads:['t','threads'],whatsapp:['W','whatsapp']};
+  const safeText=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  if(sapuaSocialSection&&sapuaSocialGrid){
+   sapuaSocialSection.hidden=!socials.length;
+   sapuaSocialGrid.innerHTML=socials.map(item=>{const key=String(item.platform||'').toLowerCase(),mark=brand[key]||[(item.platform||'S').slice(0,1).toUpperCase(),'social-generic'];return `<a class="social-link-card" href="${safeText(item.url)}" target="_blank" rel="noopener noreferrer"><span class="social-link-icon ${mark[1]}">${mark[0]}</span><strong>${safeText(item.platform||'Social')}</strong><span>Follow ↗</span></a>`;}).join('');
+  }
   const grid=$('#footerSocialLinks');
   const map={instagram:['I','instagram'],facebook:['f','facebook'],threads:['t','threads'],whatsapp:['W','whatsapp']};
   if(grid)grid.innerHTML=socials.length?socials.map(x=>{

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=59">
+  <link rel="stylesheet" href="admin.css?v=62">
 </head>
 <body>
   <section class="auth-screen" id="loginView">
@@ -65,14 +65,16 @@
       <nav class="side-nav" aria-label="Admin navigation">
         <button class="nav-item active" type="button" data-view="overview"><span class="nav-icon">▦</span><span>Dashboard</span></button>
         <button class="nav-item" type="button" data-view="prompts"><span class="nav-icon">▤</span><span>All prompts</span><span class="nav-count" id="navPromptCount">52</span></button>
-        <button class="nav-item" type="button" data-view="media"><span class="nav-icon">▧</span><span>Media library</span></button>
+        
         <button class="nav-item" type="button" data-view="homepage"><span class="nav-icon">▦</span><span>Homepage builder</span></button>
         <button class="nav-item" type="button" data-view="social-section"><span class="nav-icon">◎</span><span>Social Media Section</span></button>
         <button class="nav-item" type="button" data-view="trending"><span class="nav-icon">✦</span><span>Trending Cards Management</span></button>
         <button class="nav-item" type="button" data-view="home-buttons"><span class="nav-icon">☷</span><span>Homepage Buttons Management</span></button>
         <button class="nav-item" type="button" data-view="sapua"><span class="nav-icon">▶</span><span>Sapua Collection</span></button>
+        <button class="nav-item" type="button" data-view="sapua-howto"><span class="nav-icon">☷</span><span>Sapua How to Use</span></button>
         <button class="nav-item" type="button" data-view="complaints"><span class="nav-icon">✉</span><span>Complaints</span><span class="nav-count" id="navComplaintCount">0</span></button>
         <button class="nav-item" type="button" data-view="analytics"><span class="nav-icon">⌁</span><span>Analytics</span></button>
+        <button class="nav-item" type="button" data-view="media"><span class="nav-icon">▧</span><span>Media library</span></button>
       </nav>
       <div class="sidebar-bottom">
         <a class="sidebar-site-link" href="../index.html" target="_blank" rel="noopener"><span>↗</span> View live website</a>
@@ -138,9 +140,9 @@
         </section>
 
         <section class="view-panel" data-panel="social-section">
-          <div class="page-heading"><div><div class="eyebrow">HOMEPAGE SOCIAL CONTENT</div><h1>Social Media Section</h1><p>Edit the heading and description displayed above How to Use on the homepage. Social profile URLs remain managed in Homepage Builder → Follow Us.</p></div></div>
+          <div class="page-heading"><div><div class="eyebrow">HOMEPAGE SOCIAL CONTENT</div><h1>Social Media Section</h1><p>Edit the heading and description displayed below the FAQ section on the homepage. Social profile URLs remain managed in Homepage Builder → Follow Us.</p></div></div>
           <section class="content-card homepage-builder-card">
-            <div class="card-heading"><div><h2>Follow Us on Social Media</h2><p>These text fields update the public homepage section. Your Instagram, Facebook, Threads and WhatsApp links are preserved.</p></div></div>
+            <div class="card-heading"><div><h2>Follow Us on Social Media</h2><p>These text fields update the public homepage section after FAQ. Your Instagram, Facebook, Threads and WhatsApp links are preserved.</p></div></div>
             <form id="socialSectionSettingsForm" class="builder-settings-form">
               <label class="full-span">Section heading<input id="socialSectionHeading" maxlength="120" value="Follow Us on Social Media" required></label>
               <label class="full-span">Section description<textarea id="socialSectionDescription" rows="3" maxlength="350">Connect with FreePromptLibraryAI on your favourite platforms.</textarea></label>
@@ -217,8 +219,22 @@
           </dialog>
         </section>
 
+        <section class="view-panel" data-panel="sapua-howto">
+          <div class="page-heading"><div><div class="eyebrow">SAPUA VIDEO INSTRUCTIONS</div><h1>Sapua How to Use</h1><p>Edit the Google Flow steps shown at the bottom of every Sapua video prompt detail page.</p></div><button class="btn btn-primary" type="button" id="openSapuaHowToDialog">Edit How to Use</button></div>
+          <section class="content-card sapua-howto-admin-preview"><div class="card-heading"><div><h2 id="sapuaHowToPreviewTitle">How to Use Sapua Video Prompts</h2><p id="sapuaHowToPreviewIntro">Follow these simple steps to create your Sapua video with Google Flow AI.</p></div></div><div id="sapuaHowToPreviewSteps" class="sapua-howto-preview-grid"></div></section>
+          <dialog id="sapuaHowToDialog" class="builder-edit-dialog sapua-howto-dialog">
+            <div class="builder-dialog-head"><div><span class="eyebrow">SAPUA VIDEO INSTRUCTIONS</span><h2>Edit Sapua How to Use</h2></div><button class="builder-dialog-close" id="closeSapuaHowToDialog" type="button">×</button></div>
+            <form id="sapuaHowToForm" class="builder-settings-form sapua-howto-dialog-form">
+              <label>Section heading<input id="sapuaHowToAdminTitle" maxlength="120" required></label>
+              <label>Short introduction<textarea id="sapuaHowToAdminIntro" rows="2" maxlength="450"></textarea></label>
+              <div id="sapuaHowToStepFields" class="sapua-howto-step-fields"></div>
+              <div class="builder-dialog-actions"><p id="sapuaHowToAdminMessage" class="form-message" role="status" aria-live="polite"></p><button class="btn btn-secondary" id="cancelSapuaHowToDialog" type="button">Cancel</button><button class="btn btn-primary" type="submit" id="saveSapuaHowToBtn">Save How to Use</button></div>
+            </form>
+          </dialog>
+        </section>
+
         <section class="view-panel" data-panel="media">
-          <div class="page-heading"><div><div class="eyebrow">VISUAL ASSETS</div><h1>Media library</h1><p>Sample images attached to your prompts.</p></div><span class="subtle-chip" id="mediaCount">0 images</span></div><div class="media-grid" id="mediaGrid"><div class="content-card loading-row">Loading media…</div></div>
+          <div class="page-heading"><div><div class="eyebrow">VISUAL ASSETS</div><h1>Media library</h1><p>Landscape previews of prompt sample images. Download any image for reuse.</p></div><span class="subtle-chip" id="mediaCount">0 images</span></div><div class="media-grid" id="mediaGrid"><div class="content-card loading-row">Loading media…</div></div>
         </section>
 
         <section class="view-panel" data-panel="homepage">
@@ -431,6 +447,6 @@
   <script src="../image-performance.js?v=56"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../supabase-config.js"></script>
-  <script src="admin.js?v=61"></script>
+  <script src="admin.js?v=62"></script>
 </body>
 </html>
