@@ -224,12 +224,18 @@ footer{margin-top:25px;background:#17172c;color:#e9e8f2;padding:32px max(5%,calc
   font-weight: 800;
 }
 .trending-card-subtitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: 26px;
   padding: 0 9px 11px;
   margin-top: -3px;
   color: #74758a;
   font-size: 9px;
   line-height: 1.45;
 }
+.trending-card-image-placeholder{display:grid;place-items:center;width:100%;height:135px;background:linear-gradient(135deg,#7287e7,#8d5cb8);color:#fff;font-size:30px}
 .pagination {
   display: flex;
   align-items: center;

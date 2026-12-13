@@ -68,6 +68,7 @@
         <button class="nav-item" type="button" data-view="media"><span class="nav-icon">▧</span><span>Media library</span></button>
         <button class="nav-item" type="button" data-view="homepage"><span class="nav-icon">▦</span><span>Homepage builder</span></button>
         <button class="nav-item" type="button" data-view="trending"><span class="nav-icon">✦</span><span>Trending Cards Management</span></button>
+        <button class="nav-item" type="button" data-view="home-buttons"><span class="nav-icon">☷</span><span>Homepage Buttons Management</span></button>
         <button class="nav-item" type="button" data-view="sapua"><span class="nav-icon">▶</span><span>Sapua Collection</span></button>
         <button class="nav-item" type="button" data-view="complaints"><span class="nav-icon">✉</span><span>Complaints</span><span class="nav-count" id="navComplaintCount">0</span></button>
         <button class="nav-item" type="button" data-view="analytics"><span class="nav-icon">⌁</span><span>Analytics</span></button>
@@ -136,16 +137,45 @@
         </section>
 
         <section class="view-panel" data-panel="trending">
-          <div class="page-heading"><div><div class="eyebrow">HOMEPAGE FEATURED CONTENT</div><h1>Trending Cards Management</h1><p>દરેક કાર્ડ અલગથી પસંદ કરીને તેની વિગતો Edit કરો.</p></div></div>
+          <div class="page-heading"><div><div class="eyebrow">HOMEPAGE FEATURED CONTENT</div><h1>Trending Cards Management</h1><p>Card #1 is permanently reserved for Sapua. Manage the other cards by selecting existing prompts or creating a new card.</p></div><button class="btn btn-primary" id="addTrendingCardBtn" type="button">＋ Add new trending card</button></div>
           <div id="trendingManagementGrid" class="trend-manage-grid"></div>
           <dialog id="trendingEditDialog" class="builder-edit-dialog">
-            <div class="builder-dialog-head"><div><span class="eyebrow">TRENDING CARD</span><h2 id="trendEditHeading">Edit card</h2></div><button class="builder-dialog-close" id="closeTrendDialog" type="button">×</button></div>
+            <div class="builder-dialog-head"><div><span class="eyebrow">TRENDING CARD</span><h2 id="trendEditHeading">Edit card</h2><p id="trendEditSubheading">Edit the card shown on the homepage.</p></div><button class="builder-dialog-close" id="closeTrendDialog" type="button" aria-label="Close">×</button></div>
             <form id="trendEditForm" class="builder-settings-form">
-              <label>Card title<input id="trendTitle" maxlength="90" required></label>
-              <label>Short description<input id="trendSubtitle" maxlength="180"></label>
-              <label>Image path or URL<input id="trendImage" maxlength="500"></label>
-              <label>Click destination / page link<input id="trendUrl" maxlength="500" required></label>
+              <input type="hidden" id="trendCardKey">
+              <div id="trendSapuaLockNote" class="trend-fixed-note" hidden>① Sapua is a fixed first card. Its position and destination cannot be changed.</div>
+              <div id="trendPromptSelectionArea">
+                <div class="trend-prompt-select-row"><div><strong id="trendSelectedPromptLabel">No existing prompt selected</strong><small>Select a Photo or Video prompt to use its thumbnail and page link.</small></div><button class="btn btn-outline btn-small" id="chooseTrendPromptBtn" type="button">＋ Select existing prompt</button><button class="btn btn-quiet btn-small" id="clearTrendPromptBtn" type="button">Clear</button></div>
+                <input type="hidden" id="trendPromptId">
+              </div>
+              <label>Card title<input id="trendTitle" maxlength="90" required placeholder="Write the card title"></label>
+              <label>Short description <span class="field-hint">This appears below the title, limited to two lines on the website.</span><textarea id="trendSubtitle" rows="2" maxlength="240" placeholder="Write a short two-line description"></textarea></label>
+              <div class="form-grid"><label class="full-span">Upload card thumbnail <span class="field-hint">JPG, PNG, WebP or AVIF · Maximum 5 MB</span><input id="trendImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><span id="trendImagePreview" class="image-preview-line">No thumbnail uploaded.</span></label></div>
+              <input type="hidden" id="trendImage">
+              <label id="trendUrlField">Click destination / page link<input id="trendUrl" maxlength="500" required placeholder="#latest or sapua.html"></label>
               <div class="builder-form-actions"><p id="trendEditMessage" class="form-message" role="status"></p><button class="btn btn-secondary" id="cancelTrendEdit" type="button">Cancel</button><button class="btn btn-primary" type="submit">Save card</button></div>
+            </form>
+          </dialog>
+          <dialog id="trendPromptPickerDialog" class="prompt-picker-dialog" aria-labelledby="trendPromptPickerTitle">
+            <div class="prompt-picker-header"><div><span class="eyebrow">TRENDING CARD</span><h2 id="trendPromptPickerTitle">Select an existing Photo or Video card</h2><p>Choose one published prompt. Its current thumbnail and page will be linked to the Trending card.</p></div><button type="button" class="builder-dialog-close" id="closeTrendPromptPickerBtn" aria-label="Close">×</button></div>
+            <div class="prompt-picker-toolbar"><input type="search" id="trendPromptSearch" placeholder="Search prompt title…"><select id="trendPromptType"><option value="all">All Photo &amp; Video</option><option value="Photo">Photo only</option><option value="Video">Video only</option></select></div>
+            <div id="trendPromptChoices" class="prompt-picker-grid"></div>
+            <div class="prompt-picker-footer"><span id="trendPromptCount">Choose one card</span><button type="button" class="btn btn-secondary" id="cancelTrendPromptPickerBtn">Cancel</button><button type="button" class="btn btn-primary" id="applyTrendPromptPickerBtn">Use selected card</button></div>
+          </dialog>
+        </section>
+
+        <section class="view-panel" data-panel="home-buttons">
+          <div class="page-heading"><div><div class="eyebrow">HOMEPAGE HERO NAVIGATION</div><h1>Homepage Buttons Management</h1><p>Edit the four main homepage buttons, choose which page or prompt they open, and add more buttons when needed. Video Prompts opens the Sapua video collection; AI Story Prompt opens the Coming Soon page by default.</p></div><button class="btn btn-primary" id="addHomeButtonBtn" type="button">＋ Add new button</button></div>
+          <div id="homeButtonsAdminList" class="home-buttons-admin-list"></div>
+          <dialog id="homeButtonDialog" class="builder-edit-dialog">
+            <div class="builder-dialog-head"><div><span class="eyebrow">HOMEPAGE BUTTON</span><h2 id="homeButtonDialogTitle">Edit homepage button</h2></div><button class="builder-dialog-close" type="button" id="closeHomeButtonDialog" aria-label="Close">×</button></div>
+            <form id="homeButtonForm" class="builder-settings-form">
+              <label>Button name<input id="homeButtonLabel" maxlength="70" required placeholder="e.g. New Prompts"></label>
+              <label>What should it open?<select id="homeButtonDestination"><option value="#latest">New Prompts section</option><option value="#photo">Photo Prompts section</option><option value="sapua.html">Sapua Video Collection</option><option value="story.html">AI Story Coming Soon page</option><option value="prompt">A selected prompt card</option><option value="custom">Custom URL</option></select></label>
+              <label id="homeButtonPromptField" hidden>Choose prompt card<select id="homeButtonPromptId"></select></label>
+              <label id="homeButtonCustomField" hidden>Custom destination<input id="homeButtonCustomUrl" maxlength="500" placeholder="https://example.com or page.html?slug=about"></label>
+              <label class="toggle-field"><span><b>Show this button</b><small>Uncheck to hide it from the homepage.</small></span><input type="checkbox" id="homeButtonEnabled" checked></label>
+              <div class="builder-form-actions"><p id="homeButtonMessage" class="form-message" role="status"></p><button class="btn btn-secondary" type="button" id="cancelHomeButtonDialog">Cancel</button><button class="btn btn-primary" type="submit" id="saveHomeButton">Save button</button></div>
             </form>
           </dialog>
         </section>
@@ -179,7 +209,7 @@
         </section>
 
         <section class="view-panel" data-panel="homepage">
-          <div class="page-heading"><div><div class="eyebrow">PUBLIC WEBSITE CONTENT</div><h1>Homepage builder</h1><p>Control the hero, search, navigation, information pages, footer, social links and custom homepage sections.</p></div></div>
+          <div class="page-heading"><div><div class="eyebrow">PUBLIC WEBSITE CONTENT</div><h1>Homepage builder</h1><p>Control the hero, search, information pages, footer, social links and custom homepage sections. Edit the main buttons separately in Homepage Buttons Management.</p></div></div>
 
           <section class="content-card homepage-builder-card">
             <div class="card-heading"><div><h2>Header and search controls</h2><p>Edit the two large homepage headings, subtitle, fonts and search button appearance.</p></div></div>
@@ -201,9 +231,6 @@
                 <label>Button second colour<input id="homeSearchButtonEnd" type="color" value="#874bb0"></label>
                 <label class="toggle-field"><span><b>Gradient hover animation</b><small>Animate the search button when visitors hover or tap.</small></span><input id="homeSearchHover" type="checkbox" checked></label>
               </div>
-              <div class="builder-settings-subhead"><strong>Top navigation buttons</strong><span>Edit button labels and links, add new buttons, or remove buttons.</span></div>
-              <div id="homeNavLinkList" class="builder-nav-link-list"></div>
-              <button class="btn btn-outline btn-small" id="addHomeNavLinkBtn" type="button">＋ Add navigation button</button>
               <div class="builder-settings-subhead"><strong>Footer appearance</strong><span>Adjust the dark footer size, colour and font style.</span></div>
               <div class="form-grid form-grid-small">
                 <label>Footer background<input id="homeFooterBg" type="color" value="#071a33"></label>
@@ -366,6 +393,6 @@
   <script src="../image-performance.js?v=56"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../supabase-config.js"></script>
-  <script src="admin.js?v=56"></script>
+  <script src="admin.js?v=60"></script>
 </body>
 </html>

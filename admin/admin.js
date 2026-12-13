@@ -10,6 +10,7 @@
     user: null, prompts: [], categories: [], categoryAssignments: {}, homeSections: [], page: 1, pageSize: PAGE_SIZE,
     selectedRelatedPromptIds: [], relatedPromptDraftIds: [], selectedHomePromptIds: [], homePromptDraftIds: [], legacyHomeItems: [], homeSectionKey: null,
     view: 'overview', imageUrl: '', thumbnailUrl: '', sectionCount: 0, variantCount: 0,
+    homeButtonEditIndex: -1, trendEditIndex: -1, trendDraftPromptId: '', trendOriginalImageUrl: '',
     relatedCount: 0, homeCardCount: 0, recoveryEmail: '', resendTimer: null,
     otpVerificationInProgress: false, recoveryLinkInProgress: false, analytics: null, editingPrompt: null, contentBlockCount: 0,
     siteSettings: null, complaints: [], currentPageSlug: 'about', variantImageUrls: { portrait: '', instagram: '' }, legacyPromptVariants: []
@@ -287,7 +288,7 @@
   });
 
   // Navigation.
-  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', media: 'Media library', homepage: 'Homepage builder', trending: 'Trending Cards Management', sapua: 'Sapua Collection', complaints: 'Complaints & suggestions', analytics: 'Analytics' };
+  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', media: 'Media library', homepage: 'Homepage builder', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', complaints: 'Complaints & suggestions', analytics: 'Analytics' };
   function switchView(view) {
     const validViews = new Set(Object.keys(viewTitles));
     const activeView = validViews.has(view) ? view : 'overview';
@@ -307,6 +308,7 @@
     if (activeView === 'prompts') renderPromptList();
     if (activeView === 'media') renderMedia();
     if (activeView === 'homepage') { loadHomeSections(); loadHomepageSettings(); loadContentPage($('#contentPageSlug').value || 'about'); }
+    if (activeView === 'home-buttons') loadHomepageSettings();
     if (activeView === 'trending') loadTrendingManager();
     if (activeView === 'sapua') loadSapuaItems();
     if (activeView === 'complaints') loadComplaints();
@@ -342,6 +344,13 @@
       // Category labels remain as prompt metadata; the separate Category manager is no longer exposed.
       state.categories = []; state.categoryAssignments = {};
       updateMetrics(); renderSequencePreview(); populateCategoryFilters(); renderPromptList(); renderMedia();
+      // Prompt data loads asynchronously after the Admin shell. Refresh any open
+      // picker/manager so a fast click never shows an empty prompt-selection list.
+      if ($('#homeButtonDialog')?.open && $('#homeButtonDestination')?.value === 'prompt') {
+        populateHomeButtonPromptOptions($('#homeButtonPromptId')?.value || '');
+      }
+      if ($('#trendPromptPickerDialog')?.open) renderTrendingPromptChoices();
+      if (state.view === 'trending') loadTrendingManager();
       if (state.view === 'homepage') loadHomeSections();
     } catch (error) {
       const message = escapeHtml(error.message || 'Unable to load prompts.');
@@ -990,115 +999,279 @@
     search: { buttonText:'Search', complaintText:'Complaint', buttonStart:'#6688ea', buttonEnd:'#874bb0', hoverAnimation:true },
     navLinks: [
       {label:'New Prompts',url:'#latest',enabled:true},{label:'Photo Prompts',url:'#photo',enabled:true},
-      {label:'Video Prompts',url:'#video',enabled:true},{label:'AI Story Prompt',url:'#footer',enabled:true}
+      {label:'Video Prompts',url:'sapua.html',enabled:true},{label:'AI Story Prompt',url:'story.html',enabled:true}
     ],
     footer: {background:'#071a33',textColor:'#f5f7ff',fontFamily:'Poppins',fontSize:13},
     contactEmail:'',
     socials:[{platform:'WhatsApp',url:''},{platform:'Instagram',url:''},{platform:'Facebook',url:''},{platform:'Threads',url:''}]
   };
   const defaultTrendingCards = [
-    {key:'all',title:'All Trending Prompts',subtitle:'',image:'assets/trending-all.svg',url:'#latest',action:'all'},
-    {key:'sapua',title:'Sapua Video Prompt',subtitle:'',image:'assets/trending-sapua.svg',url:'sapua.html',action:'video'},
+    {key:'sapua',kind:'sapua',title:'Sapua Video Prompt',subtitle:'Explore the Sapua video collection and choose a prompt.',image:'assets/trending-sapua.svg',url:'sapua.html',action:'sapua',fixed:true},
+    {key:'all',title:'All Trending Prompts',subtitle:'Browse all popular photo and video prompts.',image:'assets/trending-all.svg',url:'#latest',action:'all'},
     {key:'celebration',title:'All Celebration Prompt',subtitle:'Birthday, Wedding, Festival, Engagement, Mehendi, All Prompts',image:'assets/trending-celebration.svg',url:'#latest',action:'celebration'},
-    {key:'photo',title:'Photo Editing Prompts',subtitle:'Portrait, Couple, Fashion, Saree and Creative Photo Prompts',image:'assets/trending-photo.svg',url:'#latest',action:'photo'}
+    {key:'photo',title:'Photo Editing Prompts',subtitle:'Portrait, Couple, Fashion, Saree and Creative Photo Prompts',image:'assets/trending-photo.svg',url:'#photo',action:'photo'}
   ];
-  function renderTrendingCardEditors(cards=defaultTrendingCards){
-    const host=$('#homeTrendingCardEditors'); if(!host)return;
-    host.innerHTML=defaultTrendingCards.map((base,index)=>{
-      const card={...base,...(cards[index]||{})};
-      return `<article class="home-trending-editor">
-        <div class="home-trending-editor-head"><strong>${index+1}. ${escapeHtml(base.title)}</strong><small>${index===1?'Sapua collection link can be set here.':'Homepage trending card'}</small></div>
-        <label>Card title<input class="home-trend-title" maxlength="90" value="${escapeHtml(card.title||'')}"></label>
-        <label>Short description<input class="home-trend-subtitle" maxlength="180" value="${escapeHtml(card.subtitle||'')}"></label>
-        <label>Image path or URL<input class="home-trend-image" maxlength="500" value="${escapeHtml(card.image||'')}"></label>
-        <label>Click destination / page link<input class="home-trend-url" maxlength="500" value="${escapeHtml(card.url||'')}" placeholder="#latest or sapua.html"></label>
-      </article>`;
-    }).join('');
+  function normaliseHomeButtons(items){
+    const source=Array.isArray(items)&&items.length?items:defaultHomepageSettings.navLinks;
+    const result=source.filter(item=>item&&item.label&&item.url&&!/categor(y|ies)|શ્રેણી|श्रेणि/i.test(String(item.label))&&!/#categories?(?:$|[?&])/i.test(String(item.url))).map(item=>({...item}));
+    // Move legacy defaults to the new required destinations without overwriting custom destinations.
+    const video=result.find(item=>/video prompts?/i.test(String(item.label||'')));
+    if(video&&['#video','#latest',''].includes(video.url)) video.url='sapua.html';
+    const story=result.find(item=>/story/i.test(String(item.label||'')));
+    if(story&&['#footer','#latest',''].includes(story.url)) story.url='story.html';
+    return result.length?result:defaultHomepageSettings.navLinks.map(item=>({...item}));
+  }
+  function normaliseTrendingCards(items){
+    const raw=Array.isArray(items)?items:[];
+    const sapua=raw.find(item=>item&&(item.key==='sapua'||item.kind==='sapua'||item.url==='sapua.html'||/sapua/i.test(String(item.title||''))||/sapua\.html/i.test(String(item.url||''))))||defaultTrendingCards[0];
+    const others=raw.filter(item=>item&&item!==sapua&&item.key!=='sapua').map(item=>({...item}));
+    if(!others.length) others.push(...defaultTrendingCards.slice(1).map(item=>({...item})));
+    return [{...defaultTrendingCards[0],...sapua,key:'sapua',kind:'sapua',fixed:true,url:'sapua.html',action:'sapua'},...others];
   }
   const mergeSettings = (base, incoming) => ({...base, ...(incoming || {})});
-  function addHomeNavLink(data = {}) {
-    const row=document.createElement('div');row.className='builder-nav-link-row';
-    row.innerHTML=`<label>Button label<input class="home-nav-label" maxlength="60" value="${escapeHtml(data.label||'')}" placeholder="e.g. Birthday Prompts"></label><label>Button link<input class="home-nav-url" maxlength="300" value="${escapeHtml(data.url||'')}" placeholder="#latest or page.html?slug=about"></label><label class="builder-nav-enabled"><span>Visible</span><input class="home-nav-enabled" type="checkbox" ${data.enabled===false?'':'checked'}></label><button class="remove-builder-row" type="button" aria-label="Remove navigation button">Remove</button>`;
-    row.querySelector('.remove-builder-row').addEventListener('click',()=>row.remove());
-    $('#homeNavLinkList').appendChild(row);
-  }
+
   async function loadHomepageSettings() {
-    setMessage($('#homepageSettingsMessage'),'Loading homepage settings…');
     try {
       const {data,error}=await client.from('site_settings').select('settings').eq('id',1).maybeSingle();
       if(error)throw error;
       const saved=data?.settings||{};
       state.siteSettings={
-        ...defaultHomepageSettings,
-        ...saved,
+        ...defaultHomepageSettings,...saved,
         hero:mergeSettings(defaultHomepageSettings.hero,saved.hero),
         search:mergeSettings(defaultHomepageSettings.search,saved.search),
         footer:mergeSettings(defaultHomepageSettings.footer,saved.footer),
-        navLinks:(Array.isArray(saved.navLinks)?saved.navLinks:defaultHomepageSettings.navLinks).filter(item => item && !/categor(y|ies)|શ્રેણી|श्रेणि/i.test(String(item.label||'')) && !/#categories?(?:$|[?&])/i.test(String(item.url||''))),
+        navLinks:normaliseHomeButtons(saved.navLinks),
         socials:Array.isArray(saved.socials)?saved.socials:defaultHomepageSettings.socials,
-        trendingCards:Array.isArray(saved.trendingCards)?saved.trendingCards:defaultTrendingCards
+        trendingCards:normaliseTrendingCards(saved.trendingCards)
       };
       const {hero,search,footer}=state.siteSettings;
-      $('#homeHeroTitle1').value=hero.title1||'';$('#homeHeroTitle2').value=hero.title2||'';$('#homeHeroSubtitle').value=hero.subtitle||'';
-      $('#homeHeroFont').value=hero.fontFamily||'Poppins';$('#homeHeroTitle1Size').value=hero.title1Size||32;$('#homeHeroTitle2Size').value=hero.title2Size||29;
-      $('#homeSearchButtonText').value=search.buttonText||'Search';$('#homeComplaintButtonText').value=search.complaintText||'Complaint';
-      $('#homeSearchButtonStart').value=search.buttonStart||'#6688ea';$('#homeSearchButtonEnd').value=search.buttonEnd||'#874bb0';$('#homeSearchHover').checked=search.hoverAnimation!==false;
-      $('#homeFooterBg').value=footer.background||'#071a33';$('#homeFooterText').value=footer.textColor||'#f5f7ff';$('#homeFooterFont').value=footer.fontFamily||'Poppins';$('#homeFooterFontSize').value=footer.fontSize||13;
-      $('#homeContactEmail').value=state.siteSettings.contactEmail||'';
-      const socialMap=Object.fromEntries(state.siteSettings.socials.map(x=>[String(x.platform||'').toLowerCase(),x.url||'']));
-      $('#homeSocialWhatsapp').value=socialMap.whatsapp||'';$('#homeSocialInstagram').value=socialMap.instagram||'';$('#homeSocialFacebook').value=socialMap.facebook||'';$('#homeSocialThreads').value=socialMap.threads||'';
-      $('#homeNavLinkList').innerHTML='';state.siteSettings.navLinks.forEach(addHomeNavLink);
-      renderTrendingCardEditors(state.siteSettings.trendingCards);
-      setMessage($('#homepageSettingsMessage'),'Homepage settings loaded.',false);
-    } catch(error) { setMessage($('#homepageSettingsMessage'),`${error.message||'Could not load homepage settings.'} Run homepage-control-complaints-migration.sql in Supabase first.`,true); }
+      if($('#homeHeroTitle1')){
+        $('#homeHeroTitle1').value=hero.title1||'';$('#homeHeroTitle2').value=hero.title2||'';$('#homeHeroSubtitle').value=hero.subtitle||'';
+        $('#homeHeroFont').value=hero.fontFamily||'Poppins';$('#homeHeroTitle1Size').value=hero.title1Size||32;$('#homeHeroTitle2Size').value=hero.title2Size||29;
+        $('#homeSearchButtonText').value=search.buttonText||'Search';$('#homeComplaintButtonText').value=search.complaintText||'Complaint';
+        $('#homeSearchButtonStart').value=search.buttonStart||'#6688ea';$('#homeSearchButtonEnd').value=search.buttonEnd||'#874bb0';$('#homeSearchHover').checked=search.hoverAnimation!==false;
+        $('#homeFooterBg').value=footer.background||'#071a33';$('#homeFooterText').value=footer.textColor||'#f5f7ff';$('#homeFooterFont').value=footer.fontFamily||'Poppins';$('#homeFooterFontSize').value=footer.fontSize||13;
+        $('#homeContactEmail').value=state.siteSettings.contactEmail||'';
+        const socialMap=Object.fromEntries(state.siteSettings.socials.map(x=>[String(x.platform||'').toLowerCase(),x.url||'']));
+        $('#homeSocialWhatsapp').value=socialMap.whatsapp||'';$('#homeSocialInstagram').value=socialMap.instagram||'';$('#homeSocialFacebook').value=socialMap.facebook||'';$('#homeSocialThreads').value=socialMap.threads||'';
+        setMessage($('#homepageSettingsMessage'),'Homepage settings loaded.',false);
+      }
+      renderHomeButtonsAdminList(state.siteSettings.navLinks);
+    } catch(error) {
+      if($('#homepageSettingsMessage')) setMessage($('#homepageSettingsMessage'),`${error.message||'Could not load homepage settings.'} Check the site_settings table and its Admin permissions.`,true);
+      if($('#homeButtonsAdminList')) $('#homeButtonsAdminList').innerHTML=`<div class="content-card empty-state">${escapeHtml(error.message||'Could not load homepage buttons.')}</div>`;
+    }
   }
+
+  function homeButtonDestinationName(url){
+    if(url==='#latest')return 'New Prompts section';
+    if(url==='#photo')return 'Photo Prompts section';
+    if(url==='sapua.html')return 'Sapua Video Collection';
+    if(url==='story.html')return 'AI Story Coming Soon page';
+    if(/^prompt\.html\?id=\d+$/i.test(url))return 'Selected prompt card';
+    return url||'No destination';
+  }
+  function renderHomeButtonsAdminList(items=state.siteSettings?.navLinks||defaultHomepageSettings.navLinks){
+    const host=$('#homeButtonsAdminList');if(!host)return;
+    host.innerHTML=items.length?items.map((item,index)=>`<article class="home-button-admin-card">
+      <span class="home-button-number">${String(index+1).padStart(2,'0')}</span>
+      <div class="home-button-copy"><strong>${escapeHtml(item.label||'Homepage button')}</strong><small>${escapeHtml(homeButtonDestinationName(item.url))}</small><span class="home-button-state ${item.enabled===false?'is-hidden':''}">${item.enabled===false?'Hidden':'Visible'}</span></div>
+      <div class="home-button-actions"><button type="button" class="btn btn-outline btn-small" data-edit-home-button="${index}">Edit</button><button type="button" class="btn btn-quiet btn-small" data-delete-home-button="${index}">Remove</button></div>
+    </article>`).join(''):'<div class="content-card empty-state">No homepage buttons yet. Add your first button.</div>';
+    $$('[data-edit-home-button]',host).forEach(button=>button.addEventListener('click',()=>openHomeButtonEditor(Number(button.dataset.editHomeButton))));
+    $$('[data-delete-home-button]',host).forEach(button=>button.addEventListener('click',()=>removeHomeButton(Number(button.dataset.deleteHomeButton))));
+  }
+  function populateHomeButtonPromptOptions(selected=''){
+    const select=$('#homeButtonPromptId');if(!select)return;
+    const prompts=state.prompts.filter(prompt=>prompt.status==='published');
+    select.innerHTML='<option value="">Choose a published prompt</option>'+prompts.map(prompt=>`<option value="${escapeHtml(prompt.id)}">${escapeHtml(prompt.title)} · ${escapeHtml(prompt.type)}</option>`).join('');
+    select.value=String(selected||'');
+  }
+  function updateHomeButtonDestinationFields(){
+    const value=$('#homeButtonDestination').value;
+    $('#homeButtonPromptField').hidden=value!=='prompt';
+    $('#homeButtonCustomField').hidden=value!=='custom';
+  }
+  function openHomeButtonEditor(index=-1){
+    state.homeButtonEditIndex=index;
+    const item=index>=0?(state.siteSettings?.navLinks||[])[index]:{label:'New button',url:'#latest',enabled:true};
+    $('#homeButtonDialogTitle').textContent=index>=0?'Edit homepage button':'Add homepage button';
+    $('#homeButtonLabel').value=item?.label||'';
+    let destination=item?.url||'#latest';
+    if(/^prompt\.html\?id=\d+$/i.test(destination)){
+      $('#homeButtonDestination').value='prompt';populateHomeButtonPromptOptions(destination.split('=')[1]);
+    }else if(['#latest','#photo','sapua.html','story.html'].includes(destination)){
+      $('#homeButtonDestination').value=destination;
+      populateHomeButtonPromptOptions();
+    }else{
+      $('#homeButtonDestination').value='custom';$('#homeButtonCustomUrl').value=destination;populateHomeButtonPromptOptions();
+    }
+    $('#homeButtonEnabled').checked=item?.enabled!==false;
+    updateHomeButtonDestinationFields();setMessage($('#homeButtonMessage'),'');
+    $('#homeButtonDialog').showModal();
+  }
+  async function saveHomeButton(event){
+    event.preventDefault();const button=$('#saveHomeButton');button.disabled=true;
+    try{
+      const current=normaliseHomeButtons(state.siteSettings?.navLinks);
+      const label=$('#homeButtonLabel').value.trim();let url=$('#homeButtonDestination').value;
+      if(url==='prompt'){
+        const id=$('#homeButtonPromptId').value;if(!id)throw new Error('Choose a prompt card first.');
+        url=`prompt.html?id=${encodeURIComponent(id)}`;
+      }else if(url==='custom'){
+        url=$('#homeButtonCustomUrl').value.trim();
+        if(!url)throw new Error('Enter a destination URL.');
+        if(!/^https?:\/\//i.test(url)&&! /^(page\.html\?slug=[a-z0-9-]+(?:#[a-z0-9-]+)?|prompt\.html\?id=\d+|sapua\.html|story\.html)$/i.test(url)&&!/^#[A-Za-z0-9_-]+$/.test(url))throw new Error('Enter a valid website path or an http/https URL.');
+      }
+      if(!label)throw new Error('Enter a button name.');
+      const payload={label,url,enabled:$('#homeButtonEnabled').checked};
+      if(state.homeButtonEditIndex>=0)current[state.homeButtonEditIndex]=payload;else current.push(payload);
+      const {data,error}=await client.from('site_settings').select('settings').eq('id',1).maybeSingle();if(error)throw error;
+      const settings={...(data?.settings||{}),navLinks:current};
+      const {error:saveError}=await client.from('site_settings').upsert({id:1,settings,updated_at:new Date().toISOString()},{onConflict:'id'});if(saveError)throw saveError;
+      state.siteSettings={...(state.siteSettings||{}),...settings,navLinks:current};
+      $('#homeButtonDialog').close();renderHomeButtonsAdminList(current);toast('Homepage button saved.');
+    }catch(error){setMessage($('#homeButtonMessage'),error.message||'Could not save homepage button.',true);}finally{button.disabled=false;}
+  }
+  async function removeHomeButton(index){
+    const current=normaliseHomeButtons(state.siteSettings?.navLinks);
+    const item=current[index];if(!item||!confirm(`Remove homepage button "${item.label}"?`))return;
+    current.splice(index,1);
+    try{
+      const {data,error}=await client.from('site_settings').select('settings').eq('id',1).maybeSingle();if(error)throw error;
+      const settings={...(data?.settings||{}),navLinks:current};
+      const {error:saveError}=await client.from('site_settings').upsert({id:1,settings,updated_at:new Date().toISOString()},{onConflict:'id'});if(saveError)throw saveError;
+      state.siteSettings={...(state.siteSettings||{}),...settings,navLinks:current};renderHomeButtonsAdminList(current);toast('Homepage button removed.');
+    }catch(error){toast(error.message||'Could not remove button.',true);}
+  }
+  $('#addHomeButtonBtn')?.addEventListener('click',()=>openHomeButtonEditor(-1));
+  $('#closeHomeButtonDialog')?.addEventListener('click',()=>$('#homeButtonDialog').close());
+  $('#cancelHomeButtonDialog')?.addEventListener('click',()=>$('#homeButtonDialog').close());
+  $('#homeButtonDestination')?.addEventListener('change',updateHomeButtonDestinationFields);
+  $('#homeButtonForm')?.addEventListener('submit',saveHomeButton);
 
   let activeTrendingIndex = -1;
   async function readSiteSettings() {
     const {data,error}=await client.from('site_settings').select('settings').eq('id',1).maybeSingle();
     if(error) throw error;
-    const defaults=[
-      {key:'all',title:'All Trending Prompts',subtitle:'',image:'assets/trending-all.svg',url:'#latest',action:'all'},
-      {key:'sapua',title:'Sapua Video Prompt',subtitle:'',image:'assets/trending-sapua.svg',url:'sapua.html',action:'video'},
-      {key:'celebration',title:'All Celebration Prompt',subtitle:'Birthday, Wedding, Festival, Engagement, Mehendi, All Prompts',image:'assets/trending-celebration.svg',url:'#latest',action:'celebration'},
-      {key:'photo',title:'Photo Editing Prompts',subtitle:'Portrait, Couple, Fashion, Saree and Creative Photo Prompts',image:'assets/trending-photo.svg',url:'#latest',action:'photo'}
-    ];
     const settings=data?.settings||{};
-    return {settings,cards:defaults.map((item,i)=>({...item,...((settings.trendingCards||[])[i]||{})}))};
+    return {settings,cards:normaliseTrendingCards(settings.trendingCards)};
   }
+  function resolveTrendPrompt(id){return state.prompts.find(prompt=>String(prompt.id)===String(id))||null;}
+  function trendPromptDescription(prompt){return String(prompt?.content_text||prompt?.prompt_en||prompt?.about_text||'').replace(/\s+/g,' ').trim().slice(0,190);}
+  function renderTrendingPromptChoices(){
+    const host=$('#trendPromptChoices');if(!host)return;
+    const search=($('#trendPromptSearch').value||'').trim().toLowerCase();
+    const type=$('#trendPromptType').value||'all';
+    const candidates=state.prompts.filter(prompt=>prompt.status==='published')
+      .filter(prompt=>type==='all'||prompt.type===type)
+      .filter(prompt=>!search||String(prompt.title||'').toLowerCase().includes(search));
+    host.innerHTML=candidates.length?candidates.map(prompt=>{
+      const id=String(prompt.id),image=prompt.thumbnail_url||prompt.image_url||'';
+      const selected=id===state.trendDraftPromptId;
+      return `<label class="prompt-picker-card ${selected?'is-selected':''}"><input type="radio" name="trendPromptChoice" data-trend-prompt-choice="${escapeHtml(id)}" ${selected?'checked':''}><span class="prompt-picker-card-image">${image?`<img data-fpl-src="${escapeHtml(image)}" alt="" loading="lazy" decoding="async">`:'<span>✦</span>'}</span><span class="prompt-picker-card-copy"><strong>${escapeHtml(prompt.title||'Untitled prompt')}</strong><small>${escapeHtml(prompt.type)} · #${escapeHtml(id)}</small></span></label>`;
+    }).join(''):'<div class="empty-state">No published prompts found.</div>';
+    $('#trendPromptCount').textContent=state.trendDraftPromptId?'1 card selected':'Choose one card';
+  }
+  function openTrendPromptPicker(){
+    state.trendDraftPromptId=$('#trendPromptId').value||'';
+    $('#trendPromptSearch').value='';$('#trendPromptType').value='all';renderTrendingPromptChoices();$('#trendPromptPickerDialog').showModal();
+  }
+  $('#chooseTrendPromptBtn')?.addEventListener('click',openTrendPromptPicker);
+  $('#closeTrendPromptPickerBtn')?.addEventListener('click',()=>$('#trendPromptPickerDialog').close());
+  $('#cancelTrendPromptPickerBtn')?.addEventListener('click',()=>$('#trendPromptPickerDialog').close());
+  $('#trendPromptSearch')?.addEventListener('input',renderTrendingPromptChoices);
+  $('#trendPromptType')?.addEventListener('change',renderTrendingPromptChoices);
+  $('#trendPromptChoices')?.addEventListener('change',event=>{
+    const radio=event.target.closest('[data-trend-prompt-choice]');if(!radio)return;
+    state.trendDraftPromptId=radio.dataset.trendPromptChoice;renderTrendingPromptChoices();
+  });
+  $('#applyTrendPromptPickerBtn')?.addEventListener('click',()=>{
+    const prompt=resolveTrendPrompt(state.trendDraftPromptId);if(!prompt)return;
+    $('#trendPromptId').value=String(prompt.id);$('#trendTitle').value=prompt.title||'';
+    $('#trendSubtitle').value=trendPromptDescription(prompt);
+    const image=prompt.thumbnail_url||prompt.image_url||'';$('#trendImage').value=image;
+    $('#trendImagePreview').textContent=image?'Using selected prompt thumbnail.':'Selected prompt has no image.';
+    $('#trendUrl').value=`prompt.html?id=${encodeURIComponent(prompt.id)}`;
+    $('#trendPromptPickerDialog').close();
+  });
+  $('#clearTrendPromptBtn')?.addEventListener('click',()=>{
+    $('#trendPromptId').value='';state.trendDraftPromptId='';
+    $('#trendSelectedPromptLabel').textContent='No existing prompt selected';
+    if(activeTrendingIndex>=0&&!normaliseTrendingCards(state.siteSettings?.trendingCards)[activeTrendingIndex]?.fixed){
+      $('#trendUrl').value='#latest';
+    }
+  });
+  $('#trendImageFile')?.addEventListener('change',()=>{
+    const file=$('#trendImageFile').files[0];if(file)$('#trendImagePreview').textContent=`${file.name} · ${(file.size/1024/1024).toFixed(2)} MB · Will upload when saved`;
+  });
   async function loadTrendingManager(){
-    const host=$('#trendingManagementGrid'); if(!host)return;
-    host.innerHTML='<div class="loading-row">Loading trending cards…</div>';
+    const host=$('#trendingManagementGrid');if(!host)return;host.innerHTML='<div class="loading-row">Loading trending cards…</div>';
     try{
-      const {cards}=await readSiteSettings();
-      host.innerHTML=cards.map((card,i)=>`<button type="button" class="trend-manage-card" data-trend-index="${i}">
-        <span class="trend-manage-number">0${i+1}</span>
-        <span class="trend-manage-thumb"><img data-fpl-src="${escapeHtml(card.image||'')}" alt="" loading="lazy" decoding="async" width="640" height="360" onerror="this.style.display='none'"></span>
-        <span class="trend-manage-copy"><strong>${escapeHtml(card.title)}</strong><small>${escapeHtml(card.subtitle||'No description')}</small><em>Edit this card →</em></span>
-      </button>`).join('');
-      $$('.trend-manage-card',host).forEach(btn=>btn.addEventListener('click',()=>openTrendingEditor(Number(btn.dataset.trendIndex),cards)));
-    }catch(error){host.innerHTML=`<div class="content-card empty-state">${escapeHtml(error.message)}</div>`;}
+      const {cards}=await readSiteSettings();state.siteSettings={...(state.siteSettings||{}),trendingCards:cards};
+      host.innerHTML=cards.map((card,index)=>{
+        const prompt=card.promptId?resolveTrendPrompt(card.promptId):null;
+        const image=card.image||(prompt?.thumbnail_url||prompt?.image_url||'');
+        const title=card.title||prompt?.title||'Untitled trending card';
+        const subtitle=card.subtitle||trendPromptDescription(prompt)||'No description';
+        return `<article class="trend-manage-card ${index===0?'trend-manage-card-fixed':''}">
+          <span class="trend-manage-number">${String(index+1).padStart(2,'0')}</span>
+          <span class="trend-manage-thumb">${image?`<img data-fpl-src="${escapeHtml(image)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" width="640" height="360">`:'<span class="trend-thumb-placeholder">✦</span>'}</span>
+          <span class="trend-manage-copy"><strong>${escapeHtml(title)}</strong><small>${escapeHtml(subtitle)}</small><em>${index===0?'Fixed first position · Edit card →':'Edit card →'}</em></span>
+          <button type="button" class="btn btn-outline btn-small trend-edit-action" data-trend-index="${index}">Edit</button>
+          ${index===0?'':'<button type="button" class="btn btn-quiet btn-small trend-remove-action" data-remove-trend-index="'+index+'">Remove</button>'}
+        </article>`;
+      }).join('');
+      $$('[data-trend-index]',host).forEach(btn=>btn.addEventListener('click',()=>openTrendingEditor(Number(btn.dataset.trendIndex),cards)));
+      $$('[data-remove-trend-index]',host).forEach(btn=>btn.addEventListener('click',()=>removeTrendingCard(Number(btn.dataset.removeTrendIndex))));
+    }catch(error){host.innerHTML=`<div class="content-card empty-state">${escapeHtml(error.message||'Could not load trending cards.')}</div>`;}
   }
-  function openTrendingEditor(index,cards){
-    activeTrendingIndex=index;const card=cards[index];
-    $('#trendEditHeading').textContent=`Edit Trending Card ${index+1}`;
-    $('#trendTitle').value=card.title||'';$('#trendSubtitle').value=card.subtitle||'';
-    $('#trendImage').value=card.image||'';$('#trendUrl').value=card.url||'';
-    setMessage($('#trendEditMessage'),'');
-    $('#trendingEditDialog').showModal();
+  function openTrendingEditor(index=-1,cards=null){
+    const list=cards||normaliseTrendingCards(state.siteSettings?.trendingCards);
+    const isNew=index<0;const card=isNew?{title:'',subtitle:'',image:'',url:'#latest',promptId:'',key:''}:list[index];
+    activeTrendingIndex=index;state.trendDraftPromptId=String(card.promptId||'');state.trendOriginalImageUrl=card.image||'';
+    const fixed=!isNew&&index===0;
+    $('#trendEditHeading').textContent=isNew?'Add new trending card':`Edit Trending Card ${index+1}`;
+    $('#trendEditSubheading').textContent=fixed?'Sapua is permanently fixed at position 1. You can edit its title, description and thumbnail.':'Select an existing prompt card or create a custom trending card.';
+    $('#trendCardKey').value=card.key||'';$('#trendTitle').value=card.title||'';$('#trendSubtitle').value=card.subtitle||'';
+    $('#trendImage').value=card.image||'';$('#trendImageFile').value='';$('#trendImagePreview').textContent=card.image?'Current thumbnail is set.':'No thumbnail uploaded.';
+    $('#trendUrl').value=fixed?'sapua.html':(card.url||'#latest');$('#trendPromptId').value=card.promptId||'';
+    $('#trendPromptSelectionArea').hidden=fixed;$('#trendSapuaLockNote').hidden=!fixed;$('#trendUrlField').hidden=fixed;
+    const prompt=card.promptId?resolveTrendPrompt(card.promptId):null;
+    $('#trendSelectedPromptLabel').textContent=prompt?`${prompt.title} · ${prompt.type}`:'No existing prompt selected';
+    setMessage($('#trendEditMessage'),'');$('#trendingEditDialog').showModal();
   }
-  $('#closeTrendDialog').addEventListener('click',()=>$('#trendingEditDialog').close());
-  $('#cancelTrendEdit').addEventListener('click',()=>$('#trendingEditDialog').close());
-  $('#trendEditForm').addEventListener('submit',async e=>{
-    e.preventDefault();const btn=e.submitter;btn.disabled=true;
+  async function saveTrendingCard(event){
+    event.preventDefault();const submit=$('#trendEditForm button[type="submit"]');submit.disabled=true;
     try{
       const {settings,cards}=await readSiteSettings();
-      cards[activeTrendingIndex]={...cards[activeTrendingIndex],title:$('#trendTitle').value.trim(),subtitle:$('#trendSubtitle').value.trim(),image:$('#trendImage').value.trim(),url:$('#trendUrl').value.trim()};
-      const {error}=await client.from('site_settings').upsert({id:1,settings:{...settings,trendingCards:cards},updated_at:new Date().toISOString()},{onConflict:'id'});
-      if(error)throw error;
-      $('#trendingEditDialog').close();toast('Trending card saved.');loadTrendingManager();
-    }catch(error){setMessage($('#trendEditMessage'),error.message||'Could not save card.',true);}finally{btn.disabled=false;}
-  });
+      const isNew=activeTrendingIndex<0;const isSapua=!isNew&&activeTrendingIndex===0;
+      let image=$('#trendImage').value.trim();const file=$('#trendImageFile').files[0];if(file)image=await uploadPublicImage(file);
+      const promptId=$('#trendPromptId').value||'';const prompt=promptId?resolveTrendPrompt(promptId):null;
+      const title=$('#trendTitle').value.trim();const subtitle=$('#trendSubtitle').value.trim();
+      if(!title)throw new Error('Enter a card title.');
+      if(!image&&prompt)image=prompt.thumbnail_url||prompt.image_url||'';
+      if(!image)throw new Error('Upload a thumbnail or select an existing prompt card with an image.');
+      let url=isSapua?'sapua.html':$('#trendUrl').value.trim();
+      if(!isSapua&&!url)url=prompt?`prompt.html?id=${encodeURIComponent(prompt.id)}`:'#latest';
+      if(isNew){cards.splice(1,0,{key:`trend-${Date.now()}`,title,subtitle,image,url,promptId:prompt?Number(prompt.id):null});}
+      else cards[activeTrendingIndex]={...cards[activeTrendingIndex],title,subtitle,image,url,promptId:prompt?Number(prompt.id):null,...(isSapua?{key:'sapua',kind:'sapua',fixed:true,url:'sapua.html'}:{})};
+      cards[0]={...cards[0],key:'sapua',kind:'sapua',fixed:true,url:'sapua.html'};
+      const {error}=await client.from('site_settings').upsert({id:1,settings:{...settings,trendingCards:cards},updated_at:new Date().toISOString()},{onConflict:'id'});if(error)throw error;
+      $('#trendingEditDialog').close();toast(isNew?'New trending card added.':'Trending card saved.');await loadTrendingManager();
+    }catch(error){setMessage($('#trendEditMessage'),error.message||'Could not save trending card.',true);}finally{submit.disabled=false;}
+  }
+  $('#closeTrendDialog')?.addEventListener('click',()=>$('#trendingEditDialog').close());
+  $('#cancelTrendEdit')?.addEventListener('click',()=>$('#trendingEditDialog').close());
+  $('#trendEditForm')?.addEventListener('submit',saveTrendingCard);
+  $('#addTrendingCardBtn')?.addEventListener('click',()=>openTrendingEditor(-1));
+  async function removeTrendingCard(index){
+    if(index===0){toast('The Sapua Trending card is fixed in the first position and cannot be removed.',true);return;}
+    const {settings,cards}=await readSiteSettings();const item=cards[index];if(!item||!confirm(`Remove trending card "${item.title||'Untitled'}"?`))return;
+    cards.splice(index,1);
+    const {error}=await client.from('site_settings').upsert({id:1,settings:{...settings,trendingCards:cards},updated_at:new Date().toISOString()},{onConflict:'id'});
+    if(error)toast(error.message,true);else{toast('Trending card removed.');loadTrendingManager();}
+  }
 
   async function loadSapuaItems(){
     const host=$('#sapuaAdminGrid');if(!host)return;
@@ -1294,22 +1467,19 @@ HINDI
     if(error)toast(error.message,true);else{toast('Sapua card deleted.');loadSapuaItems();}
   }
 
-  $('#addHomeNavLinkBtn').addEventListener('click',()=>addHomeNavLink({label:'',url:'',enabled:true}));
   $('#homepageSettingsForm').addEventListener('submit',async event=>{
     event.preventDefault();const button=$('#saveHomepageSettingsBtn');button.disabled=true;setMessage($('#homepageSettingsMessage'),'Saving homepage settings…');
     try{
-      const navLinks=$$('.builder-nav-link-row',$('#homeNavLinkList')).map(row=>({label:$('.home-nav-label',row).value.trim(),url:$('.home-nav-url',row).value.trim(),enabled:$('.home-nav-enabled',row).checked})).filter(item=>item.label&&item.url&&!/categor(y|ies)|શ્રેણી|श्रेणि/i.test(item.label)&&!/#categories?(?:$|[?&])/i.test(item.url));
-      for(const item of navLinks){if(!/^#[A-Za-z0-9_-]+$/.test(item.url)&&!/^https?:\/\//i.test(item.url)&&! /^(page\.html\?slug=[a-z0-9-]+(?:#[a-z0-9-]+)?|prompt\.html\?id=\d+)$/i.test(item.url))throw new Error(`Invalid navigation URL: ${item.url}`);}
       const current=state.siteSettings||defaultHomepageSettings;
       const settings={
         ...current,
         hero:{title1:$('#homeHeroTitle1').value.trim(),title2:$('#homeHeroTitle2').value.trim(),subtitle:$('#homeHeroSubtitle').value.trim(),fontFamily:$('#homeHeroFont').value,title1Size:Number($('#homeHeroTitle1Size').value)||32,title2Size:Number($('#homeHeroTitle2Size').value)||29},
         search:{buttonText:$('#homeSearchButtonText').value.trim()||'Search',complaintText:$('#homeComplaintButtonText').value.trim()||'Complaint',buttonStart:$('#homeSearchButtonStart').value,buttonEnd:$('#homeSearchButtonEnd').value,hoverAnimation:$('#homeSearchHover').checked},
-        navLinks,
+        navLinks:current.navLinks||defaultHomepageSettings.navLinks,
         footer:{background:$('#homeFooterBg').value,textColor:$('#homeFooterText').value,fontFamily:$('#homeFooterFont').value,fontSize:Number($('#homeFooterFontSize').value)||13},
         contactEmail:$('#homeContactEmail').value.trim(),
         socials:[{platform:'WhatsApp',url:$('#homeSocialWhatsapp').value.trim()},{platform:'Instagram',url:$('#homeSocialInstagram').value.trim()},{platform:'Facebook',url:$('#homeSocialFacebook').value.trim()},{platform:'Threads',url:$('#homeSocialThreads').value.trim()}],
-        trendingCards:Array.isArray(current.trendingCards)&&current.trendingCards.length===4?current.trendingCards:defaultTrendingCards
+        trendingCards:normaliseTrendingCards(current.trendingCards)
       };
       for(const social of settings.socials){if(social.url&&!/^https?:\/\//i.test(social.url))throw new Error(`${social.platform} link must start with https:// or http://.`);}
       const {error}=await client.from('site_settings').upsert({id:1,settings,updated_at:new Date().toISOString()},{onConflict:'id'});if(error)throw error;

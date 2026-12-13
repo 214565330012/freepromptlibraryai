@@ -1,0 +1,28 @@
+FreePromptLibraryAI V58 - Trending Cards and Homepage Buttons
+
+Base: V57 Scroll Jump Fix.
+
+Changes:
+- Added separate Admin sidebar view: Homepage Buttons Management.
+- Removed homepage hero-button editing from Homepage Builder; button editing is managed in the separate view.
+- Homepage buttons can be renamed, shown/hidden, assigned to New Prompts, Photo Prompts, Sapua Video Collection, AI Story Coming Soon, a selected published prompt, or a safe custom URL. Additional buttons can be added.
+- Default Video Prompts destination is sapua.html; default AI Story Prompt destination is story.html.
+- Added story.html Coming Soon page for the AI Story button.
+- Redesigned Trending Cards Management with a fixed Sapua card at position 1, editable title/description/thumbnail, prompt picker for other cards, and support for custom cards.
+- New custom Trending Cards are inserted at position 2, directly after the fixed Sapua card; existing cards move down without losing their settings.
+- Sapua stays at position 1 and links to sapua.html. It cannot be removed or reordered.
+- Homepage Trending cards show image, title, and a two-line description. Existing prompt selections can be linked to published Photo or Video prompts.
+- The existing V56 related-prompts picker and homepage section controls are preserved.
+- Prompt choices refresh when prompt records finish loading, avoiding an empty selector if the picker is opened early.
+- Legacy Sapua trending entries are recognized by key, kind, URL, or title to keep the Sapua card pinned first.
+
+Database:
+- No new SQL migration is required for these V58 changes. Home button and Trending Card settings are stored in the existing site_settings.settings JSON field.
+- The V56 related_prompt_ids migration remains required for the separate Related Prompts editor feature if it has not already been run.
+
+Validation performed:
+- JavaScript syntax checks passed.
+- CSS parser checks passed.
+- HTML duplicate-ID checks passed.
+- Original files were retained; no prompt rows, images, cards, or Sapua data were deleted.
+- Live Cloudflare deployment/browser behavior still needs user-side verification.

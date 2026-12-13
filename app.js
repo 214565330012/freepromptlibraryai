@@ -167,10 +167,9 @@ function applySiteLanguage(language) {
   setText('.how-grid article:nth-child(3) h3', text.copyTitle); setText('.how-grid article:nth-child(3) p', text.copyText);
   setText('.hero-nav a:nth-child(1)', text.navLatest); setText('.hero-nav a:nth-child(2)', text.navPhoto);
   setText('.hero-nav a:nth-child(3)', text.navVideo); setText('.hero-nav a:nth-child(4)', text.navStory); setText('#trendingTitle', text.trendingTitle);
-  setText('.trending-card:nth-child(1) .trending-card-title', text.trendingAll);
-  setText('.trending-card:nth-child(2) .trending-card-title', text.trendingSapua);
+  setText('.trending-card:nth-child(1) .trending-card-title', text.trendingSapua);
+  setText('.trending-card:nth-child(2) .trending-card-title', text.trendingAll);
   setText('.trending-card:nth-child(3) .trending-card-title', text.trendingCelebration);
-  setText('.trending-card-subtitle', text.trendingSubtitle);
   setText('.footer-info-column h3', text.footerInfo);
   setText('.footer-support-column h3', text.footerSupport);
   setText('.footer-follow-column h3', text.followUs);
@@ -312,7 +311,7 @@ function safeSiteUrl(value) {
   const url = String(value || '').trim();
   if (!url) return '#';
   if (/^#[A-Za-z0-9_-]+$/.test(url)) return url;
-  if (/^(page\.html\?slug=[a-z0-9-]+(?:#[a-z0-9-]+)?|prompt\.html\?id=\d+)$/i.test(url)) return url;
+  if (/^(page\.html\?slug=[a-z0-9-]+(?:#[a-z0-9-]+)?|prompt\.html\?id=\d+|sapua\.html(?:\?id=\d+)?|story\.html)$/i.test(url)) return url;
   if (/^https?:\/\//i.test(url)) return url;
   return '#';
 }
@@ -350,8 +349,13 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
   if (nav && Array.isArray(settings.navLinks) && settings.navLinks.length) {
     nav.innerHTML = '';
     settings.navLinks.filter(item => item && item.enabled !== false && item.label && item.url && !/categor(y|ies)|શ્રેણી|श्रेणि/i.test(String(item.label)) && !/#categories?(?:$|[?&])/i.test(String(item.url))).forEach(item => {
-      const anchor = document.createElement('a'); anchor.textContent = item.label; anchor.href = safeSiteUrl(item.url);
-      if (/^https?:\/\//i.test(item.url)) { anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; }
+      let destination=String(item.url||'');
+      // Upgrade legacy defaults: the Video Prompts hero button now opens Sapua,
+      // and the AI Story button opens its dedicated Coming Soon page.
+      if (/video prompts?/i.test(String(item.label)) && ['#video','#latest'].includes(destination)) destination='sapua.html';
+      if (/story/i.test(String(item.label)) && ['#footer','#latest'].includes(destination)) destination='story.html';
+      const anchor = document.createElement('a'); anchor.textContent = item.label; anchor.href = safeSiteUrl(destination);
+      if (/^https?:\/\//i.test(destination)) { anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; }
       nav.appendChild(anchor);
     });
   }
@@ -368,28 +372,33 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
     const host=document.querySelector('.trending-grid');
     if(host){
       const defaults=[
-        {action:'all',alt:'Trending prompts'},
-        {action:'video',alt:'Sapua video prompts'},
-        {action:'celebration',alt:'Celebration prompts'},
-        {action:'photo',alt:'Photo editing prompts'}
+        {key:'sapua',title:'Sapua Video Prompt',subtitle:'Explore the Sapua video collection and choose a prompt.',image:'assets/trending-sapua.svg',url:'sapua.html',action:'sapua'},
+        {key:'all',title:'All Trending Prompts',subtitle:'Browse all popular photo and video prompts.',image:'assets/trending-all.svg',url:'#latest',action:'all'},
+        {key:'celebration',title:'All Celebration Prompt',subtitle:'Birthday, Wedding, Festival, Engagement, Mehendi, All Prompts',image:'assets/trending-celebration.svg',url:'#latest',action:'celebration'},
+        {key:'photo',title:'Photo Editing Prompts',subtitle:'Portrait, Couple, Fashion, Saree and Creative Photo Prompts',image:'assets/trending-photo.svg',url:'#photo',action:'photo'}
       ];
-      host.innerHTML=settings.trendingCards.slice(0,4).map((card,index)=>{
-        const fallback=defaults[index]||defaults[0];
-        const safe=(value)=>String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-        let href=card.url||'#latest';
-        // The second homepage trending card is the Sapua entry point.
-        // Keep old saved '#latest' / '#video' defaults working by routing them to the collection.
-        if(index===1 && (!card.url || card.url==='#latest' || card.url==='#video')) href='sapua.html';
-        const internalAction=(href==='#latest'||href==='#photo'||href==='#video'||href==='#celebration')?(card.action||fallback.action):'';
+      const raw=settings.trendingCards;
+      const sapua=raw.find(card=>card&&(card.key==='sapua'||card.kind==='sapua'||card.url==='sapua.html'||/sapua/i.test(String(card.title||''))||/sapua\.html/i.test(String(card.url||''))))||defaults[0];
+      const remaining=raw.filter(card=>card&&card!==sapua&&card.key!=='sapua');
+      if(!remaining.length) remaining.push(...defaults.slice(1));
+      const ordered=[{...defaults[0],...sapua,key:'sapua',url:'sapua.html',action:'sapua'},...remaining];
+      const safe=(value)=>String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      host.innerHTML=ordered.map((card,index)=>{
+        const linked=card.promptId?PROMPT_DATA.find(prompt=>Number(prompt.id)===Number(card.promptId)):null;
+        const title=card.title||linked?.title||`Trending card ${index+1}`;
+        const image=card.image||linked?.thumbnail_url||linked?.image_url||'';
+        const description=card.subtitle||String(linked?.content_text||linked?.prompt_en||linked?.about_text||'').replace(/\s+/g,' ').trim().slice(0,190);
+        const href=index===0?'sapua.html':(linked?`prompt.html?id=${encodeURIComponent(linked.id)}`:(card.url||'#latest'));
+        const internalAction=(href==='#latest'||href==='#photo'||href==='#video'||href==='#celebration')?(card.action||'') : '';
         return `<a class="trending-card" href="${safe(href)}"${internalAction?` data-trend-action="${safe(internalAction)}"`:''}>
-          <img data-fpl-src="${safe(card.image||'')}" alt="${safe(card.title||fallback.alt)}" loading="lazy" decoding="async" width="640" height="360">
-          <div class="trending-card-title">${safe(card.title||'')}</div>
-          ${card.subtitle?`<div class="trending-card-subtitle">${safe(card.subtitle)}</div>`:''}
+          ${image?`<img data-fpl-src="${safe(image)}" alt="${safe(title)}" loading="lazy" decoding="async" width="640" height="360">`:'<span class="trending-card-image-placeholder">✦</span>'}
+          <div class="trending-card-title">${safe(title)}</div>
+          ${description?`<div class="trending-card-subtitle">${safe(description)}</div>`:''}
         </a>`;
       }).join('');
+      if(window.FPLLazyLoad?.scan) window.FPLLazyLoad.scan(host);
     }
   }
-
 }
 function renderConfiguredSocials(socials) {
   const visible = socials.filter(item => item && item.url && /^https?:\/\//i.test(item.url));
