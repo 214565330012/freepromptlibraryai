@@ -1482,7 +1482,13 @@ HINDI
   }
 
   $('#homepageSettingsForm').addEventListener('submit',async event=>{
-    event.preventDefault();const button=$('#saveHomepageSettingsBtn');button.disabled=true;setMessage($('#homepageSettingsMessage'),'Saving homepage settings…');
+    event.preventDefault();
+    // Homepage Builder moves each settings group into its own dialog and removes
+    // the original hidden Save button. Use the actual dialog submitter instead
+    // of querying the removed #saveHomepageSettingsBtn element.
+    const button=event.submitter || $('#homepageSettingsForm dialog[open] button[type="submit"]') || $('#saveHomepageSettingsBtn');
+    if(button)button.disabled=true;
+    setMessage($('#homepageSettingsMessage'),'Saving homepage settings…');
     try{
       const current=state.siteSettings||defaultHomepageSettings;
       const settings={
@@ -1508,7 +1514,8 @@ HINDI
       for(const social of settings.socials){if(social.url&&!/^https?:\/\//i.test(social.url))throw new Error(`${social.platform} link must start with https:// or http://.`);}
       const {error}=await client.from('site_settings').upsert({id:1,settings,updated_at:new Date().toISOString()},{onConflict:'id'});if(error)throw error;
       state.siteSettings=settings;setMessage($('#homepageSettingsMessage'),'Homepage controls saved successfully.');toast('Homepage controls saved.');
-    }catch(error){setMessage($('#homepageSettingsMessage'),error.message||'Could not save homepage controls.',true);}finally{button.disabled=false;}
+    }catch(error){setMessage($('#homepageSettingsMessage'),error.message||'Could not save homepage controls.',true);}
+    finally{if(button)button.disabled=false;}
   });
 
   function addContentPageSection(data={}){

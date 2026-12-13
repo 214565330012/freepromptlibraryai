@@ -1,0 +1,9 @@
+V60 changes (based on V59)
+
+1) Fixed Homepage Builder How to Use saving. The Homepage Builder moves the original settings controls into per-section dialogs and removes the original hidden Save button. The previous submit handler still queried that removed element and dereferenced null before entering its try/catch, so the save never reached Supabase. It now uses the actual dialog submit button (event.submitter), safely disables/restores it, and continues writing the howToUse title, intro and four steps to site_settings.settings. The public homepage already reads that same settings key and applies it to the four step cards.
+
+2) Restyled the Follow Us on Social Media section as a separate blue/lavender gradient glass panel with stronger visible colour, rounded border, deeper soft shadow and matching translucent social link cards. Mobile layout remains responsive.
+
+3) Bumped the public stylesheet and admin.js cache query versions to v60.
+
+No SQL required. No existing prompts, images, categories, Sapua records or other data removed.
