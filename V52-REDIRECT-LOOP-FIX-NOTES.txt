@@ -1,7 +1,0 @@
-V52 REDIRECT LOOP FIX
-
-Root cause identified by comparing V50 and V51: V51 added explicit 200 rewrites for /sapua -> /sapua.html, /prompt -> /prompt.html, and /page -> /page.html. Cloudflare Pages already serves these .html files through clean URLs. The extra rewrites were unnecessary and caused the deployed routes to enter a redirect/rewrite cycle on the site.
-
-Fix: restored the exact known-working V50 _redirects file (only /admin -> /admin/ 301 and the /supabase/* 404 rule). Kept the V51 JavaScript changes for Admin workspace URL persistence, homepage scroll restoration, and clean Sapua video surfaces. Bumped script cache query versions to V52.
-
-No SQL changes. Existing cards, files, images, Sapua content and database records are unchanged.
