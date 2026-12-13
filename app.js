@@ -398,8 +398,8 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
     if(host){
       const defaults=[
         {key:'sapua',title:'Sapua Video Prompt',subtitle:'Explore the Sapua video collection and choose a prompt.',image:'assets/trending-sapua.svg',url:'sapua.html',action:'sapua'},
-        {key:'all',title:'All Trending Prompts',subtitle:'Browse all popular photo and video prompts.',image:'assets/trending-all.svg',url:'#latest',action:'all'},
-        {key:'celebration',title:'All Celebration Prompt',subtitle:'Birthday, Wedding, Festival, Engagement, Mehendi, All Prompts',image:'assets/trending-celebration.svg',url:'#latest',action:'celebration'},
+        {key:'all',title:'All Photo Prompts',subtitle:'Browse all published AI photo prompts.',image:'assets/trending-all.svg',url:'all-prompts.html?view=photo',action:'all'},
+        {key:'celebration',title:'All Celebration Prompt',subtitle:'Birthday, Wedding, Festival and Engagement prompts.',image:'assets/trending-celebration.svg',url:'all-prompts.html?view=celebration',action:'celebration'},
         {key:'photo',title:'Photo Editing Prompts',subtitle:'Portrait, Couple, Fashion, Saree and Creative Photo Prompts',image:'assets/trending-photo.svg',url:'#photo',action:'photo'}
       ];
       const raw=settings.trendingCards;
@@ -413,9 +413,15 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
         const title=card.title||linked?.title||`Trending card ${index+1}`;
         const image=card.image||linked?.thumbnail_url||linked?.image_url||'';
         const description=card.subtitle||String(linked?.content_text||linked?.prompt_en||linked?.about_text||'').replace(/\s+/g,' ').trim().slice(0,190);
-        const href=index===0?'sapua.html':(linked?`prompt.html?id=${encodeURIComponent(linked.id)}`:(card.url||'#latest'));
-        const internalAction=(href==='#latest'||href==='#photo'||href==='#video'||href==='#celebration')?(card.action||'') : '';
-        return `<a class="trending-card" href="${safe(href)}"${internalAction?` data-trend-action="${safe(internalAction)}"`:''}>
+        let href=index===0?'sapua.html':(linked?`prompt.html?id=${encodeURIComponent(linked.id)}`:(card.url||'#latest'));
+        // The second and third collection cards always open their dedicated filtered pages.
+        const action=String(card.action||card.key||'').toLowerCase();
+        if(index===1 && !linked) href='all-prompts.html?view=photo';
+        if(index===2 && !linked) href='all-prompts.html?view=celebration';
+        if(index!==0 && !linked && (action==='all'||action==='photo-all')) href='all-prompts.html?view=photo';
+        if(index!==0 && !linked && action==='celebration') href='all-prompts.html?view=celebration';
+        const internalAction='';
+        return `<a class="trending-card" href="${safe(href)}">
           ${image?`<img data-fpl-src="${safe(image)}" alt="${safe(title)}" loading="lazy" decoding="async" width="640" height="360">`:'<span class="trending-card-image-placeholder">✦</span>'}
           <div class="trending-card-title">${safe(title)}</div>
           ${description?`<div class="trending-card-subtitle">${safe(description)}</div>`:''}
