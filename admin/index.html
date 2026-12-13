@@ -67,6 +67,7 @@
         <button class="nav-item" type="button" data-view="prompts"><span class="nav-icon">▤</span><span>All prompts</span><span class="nav-count" id="navPromptCount">52</span></button>
         <button class="nav-item" type="button" data-view="media"><span class="nav-icon">▧</span><span>Media library</span></button>
         <button class="nav-item" type="button" data-view="homepage"><span class="nav-icon">▦</span><span>Homepage builder</span></button>
+        <button class="nav-item" type="button" data-view="social-section"><span class="nav-icon">◎</span><span>Social Media Section</span></button>
         <button class="nav-item" type="button" data-view="trending"><span class="nav-icon">✦</span><span>Trending Cards Management</span></button>
         <button class="nav-item" type="button" data-view="home-buttons"><span class="nav-icon">☷</span><span>Homepage Buttons Management</span></button>
         <button class="nav-item" type="button" data-view="sapua"><span class="nav-icon">▶</span><span>Sapua Collection</span></button>
@@ -134,6 +135,18 @@
               <div class="builder-form-actions"><p id="categoryEditorMessage" class="form-message" role="status" aria-live="polite"></p><button class="btn btn-secondary" type="button" id="cancelCategoryEditorBtn">Cancel</button><button class="btn btn-primary" type="submit" id="saveCategoryBtn">Save category</button></div>
             </form>
           </dialog>
+        </section>
+
+        <section class="view-panel" data-panel="social-section">
+          <div class="page-heading"><div><div class="eyebrow">HOMEPAGE SOCIAL CONTENT</div><h1>Social Media Section</h1><p>Edit the heading and description displayed above How to Use on the homepage. Social profile URLs remain managed in Homepage Builder → Follow Us.</p></div></div>
+          <section class="content-card homepage-builder-card">
+            <div class="card-heading"><div><h2>Follow Us on Social Media</h2><p>These text fields update the public homepage section. Your Instagram, Facebook, Threads and WhatsApp links are preserved.</p></div></div>
+            <form id="socialSectionSettingsForm" class="builder-settings-form">
+              <label class="full-span">Section heading<input id="socialSectionHeading" maxlength="120" value="Follow Us on Social Media" required></label>
+              <label class="full-span">Section description<textarea id="socialSectionDescription" rows="3" maxlength="350">Connect with FreePromptLibraryAI on your favourite platforms.</textarea></label>
+              <div class="builder-form-actions"><p id="socialSectionSettingsMessage" class="form-message" role="status" aria-live="polite"></p><button class="btn btn-primary" type="submit" id="saveSocialSectionSettingsBtn">Save Social Media Section</button></div>
+            </form>
+          </section>
         </section>
 
         <section class="view-panel" data-panel="trending">
@@ -418,6 +431,6 @@
   <script src="../image-performance.js?v=56"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../supabase-config.js"></script>
-  <script src="admin.js?v=60"></script>
+  <script src="admin.js?v=61"></script>
 </body>
 </html>

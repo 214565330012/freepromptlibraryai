@@ -336,6 +336,11 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
   if (hero.title1) $('.hero-headings h1').textContent = hero.title1;
   if (hero.title2) $('.hero-headings h2').textContent = hero.title2;
   if (hero.subtitle) $('.hero-subtitle').textContent = hero.subtitle;
+  const socialSectionSettings=settings.socialSection||{};
+  const socialHeading=$('#socialSectionTitle');
+  const socialDescription=$('#socialSectionSubtitle');
+  if(socialHeading&&socialSectionSettings.title) socialHeading.textContent=socialSectionSettings.title;
+  if(socialDescription&&socialSectionSettings.description) socialDescription.textContent=socialSectionSettings.description;
   const howToUse=settings.howToUse||{};
   const howSection=$('#howToUseSection');
   if(howSection){

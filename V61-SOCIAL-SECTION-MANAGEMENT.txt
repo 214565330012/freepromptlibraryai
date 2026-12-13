@@ -1,0 +1,8 @@
+V61 - Social Media Section placement and Admin controls
+
+- Moved the homepage Follow Us on Social Media section to immediately before How to Use.
+- Added socialSection.title and socialSection.description settings in site_settings JSON.
+- Added an independent Admin sidebar page named Social Media Section.
+- Admin can edit/save the public heading and description without replacing existing social URLs, homepage settings, buttons, trending cards or custom sections.
+- Existing social profile URLs remain editable in Homepage Builder -> Follow Us.
+- No database migration required; settings are stored in the existing site_settings JSON.

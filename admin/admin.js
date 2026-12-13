@@ -288,7 +288,7 @@
   });
 
   // Navigation.
-  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', media: 'Media library', homepage: 'Homepage builder', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', complaints: 'Complaints & suggestions', analytics: 'Analytics' };
+  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', media: 'Media library', homepage: 'Homepage builder', 'social-section': 'Social Media Section', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', complaints: 'Complaints & suggestions', analytics: 'Analytics' };
   function switchView(view) {
     const validViews = new Set(Object.keys(viewTitles));
     const activeView = validViews.has(view) ? view : 'overview';
@@ -308,6 +308,7 @@
     if (activeView === 'prompts') renderPromptList();
     if (activeView === 'media') renderMedia();
     if (activeView === 'homepage') { loadHomeSections(); loadHomepageSettings(); loadContentPage($('#contentPageSlug').value || 'about'); }
+    if (activeView === 'social-section') loadSocialSectionSettings();
     if (activeView === 'home-buttons') loadHomepageSettings();
     if (activeView === 'trending') loadTrendingManager();
     if (activeView === 'sapua') loadSapuaItems();
@@ -1003,6 +1004,7 @@
     ],
     footer: {background:'#071a33',textColor:'#f5f7ff',fontFamily:'Poppins',fontSize:13},
     contactEmail:'',
+    socialSection:{title:'Follow Us on Social Media',description:'Connect with FreePromptLibraryAI on your favourite platforms.'},
     socials:[{platform:'WhatsApp',url:''},{platform:'Instagram',url:''},{platform:'Facebook',url:''},{platform:'Threads',url:''}]
   };
   const defaultTrendingCards = [
@@ -1040,11 +1042,16 @@
         hero:mergeSettings(defaultHomepageSettings.hero,saved.hero),
         search:mergeSettings(defaultHomepageSettings.search,saved.search),
         footer:mergeSettings(defaultHomepageSettings.footer,saved.footer),
+        socialSection:mergeSettings(defaultHomepageSettings.socialSection,saved.socialSection),
         navLinks:normaliseHomeButtons(saved.navLinks),
         socials:Array.isArray(saved.socials)?saved.socials:defaultHomepageSettings.socials,
         trendingCards:normaliseTrendingCards(saved.trendingCards)
       };
       const {hero,search,footer}=state.siteSettings;
+      if($('#socialSectionHeading')){
+        $('#socialSectionHeading').value=state.siteSettings.socialSection.title||defaultHomepageSettings.socialSection.title;
+        $('#socialSectionDescription').value=state.siteSettings.socialSection.description||defaultHomepageSettings.socialSection.description;
+      }
       if($('#homeHeroTitle1')){
         $('#homeHeroTitle1').value=hero.title1||'';$('#homeHeroTitle2').value=hero.title2||'';$('#homeHeroSubtitle').value=hero.subtitle||'';
         $('#homeHeroFont').value=hero.fontFamily||'Poppins';$('#homeHeroTitle1Size').value=hero.title1Size||32;$('#homeHeroTitle2Size').value=hero.title2Size||29;
@@ -1481,6 +1488,45 @@ HINDI
     if(error)toast(error.message,true);else{toast('Sapua card deleted.');loadSapuaItems();}
   }
 
+  async function loadSocialSectionSettings(){
+    const message=$('#socialSectionSettingsMessage');
+    try{
+      const {data,error}=await client.from('site_settings').select('settings').eq('id',1).maybeSingle();
+      if(error)throw error;
+      const saved=data?.settings||{};
+      const social=mergeSettings(defaultHomepageSettings.socialSection,saved.socialSection);
+      $('#socialSectionHeading').value=social.title||defaultHomepageSettings.socialSection.title;
+      $('#socialSectionDescription').value=social.description||defaultHomepageSettings.socialSection.description;
+      state.siteSettings={...defaultHomepageSettings,...saved,socialSection:social};
+      setMessage(message,'Social Media section settings loaded.');
+    }catch(error){setMessage(message,error.message||'Could not load Social Media section settings.',true);}
+  }
+
+  $('#socialSectionSettingsForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const button=$('#saveSocialSectionSettingsBtn');
+    button.disabled=true;
+    setMessage($('#socialSectionSettingsMessage'),'Saving Social Media section…');
+    try{
+      // Re-read the current JSON so this small editor never overwrites homepage,
+      // trending, social links, buttons or custom section settings.
+      const {data,error}=await client.from('site_settings').select('settings').eq('id',1).maybeSingle();
+      if(error)throw error;
+      const current=data?.settings||{};
+      const socialSection={
+        title:$('#socialSectionHeading').value.trim()||defaultHomepageSettings.socialSection.title,
+        description:$('#socialSectionDescription').value.trim()||defaultHomepageSettings.socialSection.description
+      };
+      const settings={...current,socialSection};
+      const {error:saveError}=await client.from('site_settings').upsert({id:1,settings,updated_at:new Date().toISOString()},{onConflict:'id'});
+      if(saveError)throw saveError;
+      state.siteSettings={...defaultHomepageSettings,...settings,socialSection};
+      setMessage($('#socialSectionSettingsMessage'),'Social Media section saved successfully.');
+      toast('Social Media section saved.');
+    }catch(error){setMessage($('#socialSectionSettingsMessage'),error.message||'Could not save Social Media section.',true);}
+    finally{button.disabled=false;}
+  });
+
   $('#homepageSettingsForm').addEventListener('submit',async event=>{
     event.preventDefault();
     // Homepage Builder moves each settings group into its own dialog and removes
@@ -1498,6 +1544,7 @@ HINDI
         navLinks:current.navLinks||defaultHomepageSettings.navLinks,
         footer:{background:$('#homeFooterBg').value,textColor:$('#homeFooterText').value,fontFamily:$('#homeFooterFont').value,fontSize:Number($('#homeFooterFontSize').value)||13},
         contactEmail:$('#homeContactEmail').value.trim(),
+        socialSection:mergeSettings(defaultHomepageSettings.socialSection,current.socialSection),
         socials:[{platform:'WhatsApp',url:$('#homeSocialWhatsapp').value.trim()},{platform:'Instagram',url:$('#homeSocialInstagram').value.trim()},{platform:'Facebook',url:$('#homeSocialFacebook').value.trim()},{platform:'Threads',url:$('#homeSocialThreads').value.trim()}],
         howToUse:{
           title:$('#homeHowTitle').value.trim()||'How to Use Our Prompts',
