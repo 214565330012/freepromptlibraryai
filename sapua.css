@@ -549,3 +549,75 @@ body.sapua-site .sapua-howto-box .how-step-card p {
   body.sapua-site .sapua-howto-box .how-grid { grid-template-columns: 1fr !important; }
   body.sapua-site .sapua-howto-box .how-step-card { padding: 16px !important; }
 }
+
+
+/* V64: Match Sapua How-to outer box and step cards to the compact Homepage How-to design.
+   Content remains unchanged; only width, spacing and responsive columns are adjusted. */
+body.sapua-site section.sapua-howto-box {
+  width: min(960px, calc(100% - 40px)) !important;
+  max-width: 960px !important;
+  margin: 32px auto 36px !important;
+  padding: clamp(20px, 2.4vw, 28px) !important;
+  box-sizing: border-box !important;
+}
+body.sapua-site section.sapua-howto-box .how-section-heading {
+  max-width: 820px !important;
+  margin: 0 auto 20px !important;
+}
+body.sapua-site section.sapua-howto-box .how-section-heading h2 {
+  font-size: clamp(21px, 2.35vw, 28px) !important;
+  line-height: 1.2 !important;
+  margin-bottom: 9px !important;
+}
+body.sapua-site section.sapua-howto-box .how-section-heading > p {
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+}
+body.sapua-site section.sapua-howto-box .how-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  align-items: stretch !important;
+}
+body.sapua-site section.sapua-howto-box .how-step-card {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 17px 15px 16px !important;
+  border-radius: 17px !important;
+  box-sizing: border-box !important;
+}
+body.sapua-site section.sapua-howto-box .how-step-card > b {
+  width: 38px !important;
+  height: 38px !important;
+  margin: 0 0 12px !important;
+  font-size: 15px !important;
+}
+body.sapua-site section.sapua-howto-box .how-step-card h3 {
+  font-size: 14px !important;
+  line-height: 1.35 !important;
+  margin: 0 0 8px !important;
+}
+body.sapua-site section.sapua-howto-box .how-step-card p {
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+  overflow-wrap: anywhere !important;
+}
+@media (max-width: 900px) {
+  body.sapua-site section.sapua-howto-box .how-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 560px) {
+  body.sapua-site section.sapua-howto-box {
+    width: calc(100% - 24px) !important;
+    padding: 20px 15px !important;
+    margin: 26px auto 30px !important;
+  }
+  body.sapua-site section.sapua-howto-box .how-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+  body.sapua-site section.sapua-howto-box .how-step-card {
+    padding: 17px !important;
+  }
+}
