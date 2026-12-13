@@ -343,9 +343,9 @@
       const { data, error } = await client.from('prompts').select('*').order('sort_order', { ascending: true }).order('id', { ascending: false });
       if (error) throw error;
       state.prompts = (data || []).sort(comparePromptDisplayOrder);
-      // Category labels remain as prompt metadata; the separate Category manager is no longer exposed.
-      state.categories = []; state.categoryAssignments = {};
       updateMetrics(); renderSequencePreview(); populateCategoryFilters(); renderPromptList(); renderMedia();
+      try { await loadManagedCategories(); renderCategories(); populateCategoryFilters(); populatePromptCategorySelect(); }
+      catch (categoryError) { console.warn('Managed categories unavailable. Run the category migration if needed.', categoryError); }
       // Prompt data loads asynchronously after the Admin shell. Refresh any open
       // picker/manager so a fast click never shows an empty prompt-selection list.
       if ($('#homeButtonDialog')?.open && $('#homeButtonDestination')?.value === 'prompt') {
@@ -407,8 +407,19 @@
     const current = $('#categoryFilter').value;
     $('#categoryFilter').innerHTML = '<option value="all">All categories</option>' + categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
     if (categories.includes(current)) $('#categoryFilter').value = current;
-    $('#categorySuggestions').innerHTML = categories.map((c) => `<option value="${escapeHtml(c)}"></option>`).join('');
+
   }
+
+  function populatePromptCategorySelect(selectedValue = '') {
+    const select = $('#category');
+    if (!select) return;
+    const current = selectedValue || select.value || '';
+    const managed = (state.categories || []).filter(item => item.is_published !== false);
+    const names = [...new Set([...managed.map(item => item.name), ...state.prompts.map(item => item.category).filter(Boolean)])];
+    select.innerHTML = '<option value="">Select a category</option>' + names.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+    if (names.includes(current)) select.value = current;
+  }
+
   async function loadManagedCategories() {
     const [{ data: categories, error: categoryError }, { data: links, error: linkError }] = await Promise.all([
       client.from('prompt_categories').select('*').order('sort_order', { ascending: true }).order('name', { ascending: true }),
@@ -505,7 +516,7 @@
       }
       await loadManagedCategories();
       renderCategories();
-      populateCategoryFilters();
+      populateCategoryFilters(); populatePromptCategorySelect($('#category').value);
       $('#categoryEditorDialog').close();
       toast('Category saved successfully.');
     } catch (error) {
@@ -754,6 +765,7 @@
   function openEditor(prompt = null) {
     resetEditorForm();
     state.editingPrompt = prompt;
+    populatePromptCategorySelect(prompt?.category || '');
     $('#editorModal').hidden = false;
     document.body.style.overflow = 'hidden';
     $('#editorTitle').textContent = prompt ? 'Edit prompt' : 'Create a prompt';
@@ -1000,8 +1012,17 @@
         is_trending: $('#isTrending').checked, status: $('#status').value, updated_at: new Date().toISOString()
       };
       const id = $('#promptId').value;
-      const result = id ? await client.from('prompts').update(payload).eq('id', Number(id)) : await client.from('prompts').insert(payload);
+      const result = id
+        ? await client.from('prompts').update(payload).eq('id', Number(id)).select('id').single()
+        : await client.from('prompts').insert(payload).select('id').single();
       if (result.error) throw result.error;
+      const savedPromptId = Number(result.data?.id || id);
+      const selectedCategory = state.categories.find(item => item.name === payload.category);
+      if (selectedCategory && savedPromptId) {
+        const { error: linkError } = await client.from('prompt_category_items')
+          .upsert({category_id:Number(selectedCategory.id), prompt_id:savedPromptId, sort_order:0}, {onConflict:'category_id,prompt_id'});
+        if (linkError) throw linkError;
+      }
       closeEditor(true); await loadPrompts(); toast(id ? 'Prompt updated successfully.' : 'New prompt added at the top of the sequence.');
     } catch (error) { setMessage($('#saveMessage'), error.message || 'Could not save this prompt. Check the Supabase Admin permissions and required database migrations.', true); }
     finally { button.disabled = false; }

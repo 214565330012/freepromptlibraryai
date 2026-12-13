@@ -65,6 +65,7 @@
       <nav class="side-nav" aria-label="Admin navigation">
         <button class="nav-item active" type="button" data-view="overview"><span class="nav-icon">▦</span><span>Dashboard</span></button>
         <button class="nav-item" type="button" data-view="prompts"><span class="nav-icon">▤</span><span>All prompts</span><span class="nav-count" id="navPromptCount">52</span></button>
+        <button class="nav-item" type="button" data-view="categories"><span class="nav-icon">▦</span><span>Categories</span></button>
         
         <button class="nav-item" type="button" data-view="homepage"><span class="nav-icon">▦</span><span>Homepage builder</span></button>
         <button class="nav-item" type="button" data-view="social-section"><span class="nav-icon">◎</span><span>Social Media Section</span></button>
@@ -366,7 +367,7 @@
           <label class="full-span">About the thumbnail<textarea id="thumbnailAboutText" rows="3" placeholder="Write a separate description for the landscape thumbnail…"></textarea><span class="field-hint">This About box appears directly below the landscape thumbnail on the website.</span></label>
         </div>
         <div class="editor-section-title"><span>01</span><div><h3>Basic information</h3><p>Title, type and category</p></div></div>
-        <div class="form-grid"><label>Prompt title<input id="title" required maxlength="180" placeholder="e.g. Birthday Portrait Collection"></label><label>Prompt type<select id="type"><option>Photo</option><option>Video</option></select></label><label class="full-span">Category<input id="category" required maxlength="80" list="categorySuggestions" placeholder="e.g. Birthday, Portrait"><datalist id="categorySuggestions"></datalist></label></div>
+        <div class="form-grid"><label>Prompt title<input id="title" required maxlength="180" placeholder="e.g. Birthday Portrait Collection"></label><label>Prompt type<select id="type"><option>Photo</option><option>Video</option></select></label><label class="full-span">Category<select id="category" required><option value="">Select a category</option></select><small class="helper-note">Manage or add categories from the Categories section.</small></label></div>
         <div class="editor-section-title"><span>02</span><div><h3>Prompt content</h3><p>Use one box. You can write in any language.</p></div></div>
         <div class="form-grid"><label class="full-span">About this prompt<textarea id="aboutText" rows="3" placeholder="Explain what this prompt is for, in any language…"></textarea></label><label class="full-span">Prompt<textarea id="promptEn" rows="6" required placeholder="Write the complete prompt in the language you prefer…"></textarea></label><div class="full-span how-to-shared-row">
             <label class="how-to-editor-label">How to use (shared across all prompt formats and added prompt sections)<textarea id="howToUse" rows="4">1. Copy the prompt.
