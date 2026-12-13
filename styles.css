@@ -435,3 +435,66 @@ main, .latest-section, .other-section, .custom-home-section, .social-section { b
     linear-gradient(132deg, #f1f6ff 0%, #f8faff 40%, #f4efff 76%, #fbfcff 100%) !important;
   background-attachment: fixed !important;
 }
+
+
+/* V59: Professional, editable four-step How to Use section. */
+.how-section{
+  width:min(1240px,calc(100% - 40px));
+  margin:clamp(42px,6vw,76px) auto!important;
+  padding:clamp(22px,3vw,38px)!important;
+  border:1px solid rgba(129,151,208,.20)!important;
+  border-radius:26px!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(244,247,255,.92) 48%,rgba(249,244,255,.94))!important;
+  box-shadow:0 18px 46px rgba(70,86,143,.09),inset 0 1px 0 rgba(255,255,255,.95);
+}
+.how-section-heading{max-width:900px;margin:0 auto 26px;text-align:center}
+.how-kicker{display:inline-block;margin-bottom:9px;color:#6a65bf;font-size:10px;font-weight:900;letter-spacing:.18em;text-transform:uppercase}
+.how-section-heading h2{margin:0 0 10px!important;color:#1f2945;font-size:clamp(22px,2.6vw,32px)!important;font-weight:850;line-height:1.2}
+.how-section-heading>p{max-width:780px;margin:0 auto!important;color:#66718b;font-size:clamp(13px,1.2vw,16px)!important;line-height:1.7}
+.how-section .how-grid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:16px!important;
+  align-items:stretch;
+}
+.how-section .how-step-card{
+  position:relative;
+  min-height:226px;
+  padding:23px 20px 22px!important;
+  overflow:hidden;
+  border:1px solid rgba(126,143,190,.2)!important;
+  border-radius:20px!important;
+  background:linear-gradient(155deg,#fff 0%,#f7f9ff 72%,#f2f0ff 100%)!important;
+  box-shadow:0 9px 25px rgba(60,76,135,.075),inset 0 1px 0 #fff;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.how-section .how-step-card::after{
+  content:"";position:absolute;inset:auto -35px -58px auto;width:145px;height:145px;border-radius:50%;
+  background:radial-gradient(circle,rgba(114,139,244,.14),rgba(160,117,225,.04) 68%,transparent 70%);
+  pointer-events:none;
+}
+.how-section .how-step-card:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(68,83,143,.14)}
+.how-section .how-step-card>b{
+  display:grid;place-items:center;width:44px;height:44px;margin:0 0 20px!important;
+  border-radius:50%;color:#fff!important;font-size:17px!important;font-weight:900;
+  background:linear-gradient(135deg,#5687e9,#7958d7)!important;
+  box-shadow:0 7px 16px rgba(87,103,211,.25);
+}
+.how-section .how-step-two>b{background:linear-gradient(135deg,#38a9b4,#527adf)!important}
+.how-section .how-step-three>b{background:linear-gradient(135deg,#e3a94b,#e06c9c)!important}
+.how-section .how-step-four>b{background:linear-gradient(135deg,#7157d8,#ad65c6)!important}
+.how-section .how-step-card h3{margin:0 0 11px!important;color:#245d73!important;font-size:clamp(15px,1.35vw,18px)!important;font-weight:850;line-height:1.35}
+.how-section .how-step-card p{margin:0!important;color:#5f687e!important;font-size:13px!important;line-height:1.75!important}
+:root[data-theme="dark"] .how-section{background:linear-gradient(135deg,#202942,#25243d 52%,#30243e)!important;border-color:#414766!important}
+:root[data-theme="dark"] .how-section-heading h2{color:#f3f5ff!important}
+:root[data-theme="dark"] .how-section-heading>p{color:#c0c8df!important}
+:root[data-theme="dark"] .how-section .how-step-card{background:linear-gradient(150deg,#29334d,#29263f)!important;border-color:#414866!important}
+:root[data-theme="dark"] .how-section .how-step-card h3{color:#a8dce9!important}
+:root[data-theme="dark"] .how-section .how-step-card p{color:#d1d6e8!important}
+@media(max-width:900px){.how-section .how-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:560px){
+  .how-section{width:calc(100% - 24px);padding:20px 15px!important;border-radius:19px!important}
+  .how-section .how-grid{grid-template-columns:1fr!important;gap:12px!important}
+  .how-section .how-step-card{min-height:0;padding:18px!important}
+  .how-section .how-step-card>b{width:38px;height:38px;margin-bottom:13px!important}
+}

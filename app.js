@@ -164,7 +164,8 @@ function applySiteLanguage(language) {
   setText('#noResults', text.noResults);
   setText('.how-grid article:nth-child(1) h3', text.chooseTitle); setText('.how-grid article:nth-child(1) p', text.chooseText);
   setText('.how-grid article:nth-child(2) h3', text.getTitle); setText('.how-grid article:nth-child(2) p', text.getText);
-  setText('.how-grid article:nth-child(3) h3', text.copyTitle); setText('.how-grid article:nth-child(3) p', text.copyText);
+  setText('.how-grid article:nth-child(3) h3', 'Upload your photo'); setText('.how-grid article:nth-child(3) p', 'When the prompt needs a reference, upload a clear, well-lit photo of your subject.');
+  setText('.how-grid article:nth-child(4) h3', text.copyTitle || 'Paste & generate'); setText('.how-grid article:nth-child(4) p', text.copyText);
   setText('.hero-nav a:nth-child(1)', text.navLatest); setText('.hero-nav a:nth-child(2)', text.navPhoto);
   setText('.hero-nav a:nth-child(3)', text.navVideo); setText('.hero-nav a:nth-child(4)', text.navStory); setText('#trendingTitle', text.trendingTitle);
   setText('.trending-card:nth-child(1) .trending-card-title', text.trendingSapua);
@@ -335,6 +336,22 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
   if (hero.title1) $('.hero-headings h1').textContent = hero.title1;
   if (hero.title2) $('.hero-headings h2').textContent = hero.title2;
   if (hero.subtitle) $('.hero-subtitle').textContent = hero.subtitle;
+  const howToUse=settings.howToUse||{};
+  const howSection=$('#howToUseSection');
+  if(howSection){
+    const howTitle=$('#howToUseTitle');
+    const howIntro=$('#howToUseIntro');
+    if(howTitle&&howToUse.title) howTitle.textContent=howToUse.title;
+    if(howIntro&&howToUse.intro) howIntro.textContent=howToUse.intro;
+    const howSteps=Array.isArray(howToUse.steps)?howToUse.steps:[];
+    howSteps.slice(0,4).forEach((step,index)=>{
+      const card=howSection.querySelectorAll('.how-step-card')[index];
+      if(!card||!step)return;
+      const title=card.querySelector('h3'),description=card.querySelector('p');
+      if(title&&step.title)title.textContent=step.title;
+      if(description&&step.description)description.textContent=step.description;
+    });
+  }
   const searchButton = $('#searchButton');
   if (searchButton) {
     if (search.buttonText) searchButton.textContent = search.buttonText;

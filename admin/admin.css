@@ -692,3 +692,72 @@ html body dialog#sapuaEditorDialog.sapua-editor-modal[open] .builder-settings-fo
   .related-prompt-admin-toolbar{align-items:flex-start;flex-direction:column}
   .selected-related-prompt-cards,.home-selected-prompts{grid-template-columns:1fr}
 }
+
+
+/* V59: Trending Card editor must be a true centered modal, not the legacy full-screen builder dialog. */
+#trendingEditDialog[open]{
+  position:fixed!important;
+  inset:50% auto auto 50%!important;
+  transform:translate(-50%,-50%)!important;
+  display:block!important;
+  width:min(760px,calc(100vw - 32px))!important;
+  max-width:760px!important;
+  height:auto!important;
+  max-height:88vh!important;
+  margin:0!important;
+  padding:0!important;
+  border:1px solid #e5e1f0!important;
+  border-radius:20px!important;
+  background:#fff!important;
+  color:#302d46!important;
+  box-shadow:0 26px 90px rgba(18,24,54,.34)!important;
+  overflow:hidden!important;
+}
+#trendingEditDialog::backdrop{
+  background:rgba(17,22,46,.62)!important;
+  backdrop-filter:blur(6px);
+}
+#trendingEditDialog .builder-dialog-head{
+  position:sticky!important;
+  top:0!important;
+  z-index:5!important;
+  min-height:74px!important;
+  padding:16px 22px!important;
+  background:#fff!important;
+  border-bottom:1px solid #eeeaf5!important;
+}
+#trendingEditDialog .builder-dialog-head h2{font-size:21px!important}
+#trendingEditDialog .builder-settings-form{
+  display:grid!important;
+  gap:14px!important;
+  max-height:calc(88vh - 74px)!important;
+  overflow-y:auto!important;
+  padding:20px 22px 22px!important;
+  background:#fff!important;
+}
+#trendingEditDialog .builder-form-actions{
+  position:sticky!important;
+  bottom:-22px!important;
+  z-index:4!important;
+  display:flex!important;
+  align-items:center!important;
+  flex-wrap:wrap!important;
+  gap:10px!important;
+  padding:14px 0 0!important;
+  margin-top:4px!important;
+  background:#fff!important;
+  border-top:1px solid #eeeaf5!important;
+}
+#trendingEditDialog .builder-form-actions .form-message{margin-right:auto;flex:1 1 100%}
+@media(max-width:640px){
+  #trendingEditDialog[open]{
+    width:calc(100vw - 20px)!important;
+    max-height:92vh!important;
+    border-radius:16px!important;
+  }
+  #trendingEditDialog .builder-settings-form{
+    max-height:calc(92vh - 66px)!important;
+    padding:14px!important;
+  }
+  #trendingEditDialog .builder-dialog-head{padding:13px 14px!important}
+}

@@ -1054,6 +1054,20 @@
         $('#homeContactEmail').value=state.siteSettings.contactEmail||'';
         const socialMap=Object.fromEntries(state.siteSettings.socials.map(x=>[String(x.platform||'').toLowerCase(),x.url||'']));
         $('#homeSocialWhatsapp').value=socialMap.whatsapp||'';$('#homeSocialInstagram').value=socialMap.instagram||'';$('#homeSocialFacebook').value=socialMap.facebook||'';$('#homeSocialThreads').value=socialMap.threads||'';
+        const how=state.siteSettings.howToUse||{};
+        const steps=Array.isArray(how.steps)?how.steps:[];
+        $('#homeHowTitle').value=how.title||'How to Use Our Prompts';
+        $('#homeHowIntro').value=how.intro||'No Photoshop or editing experience needed. Follow these simple steps to create your image or video with an AI app.';
+        [1,2,3,4].forEach((number,index)=>{
+          const step=steps[index]||{};
+          $(`#homeHowStep${number}Title`).value=step.title||[['Copy a prompt'],['Open your AI app'],['Upload your photo'],['Paste & generate']][index][0];
+          $(`#homeHowStep${number}Text`).value=step.description||[
+            'Open any prompt you like and use the Copy Prompt button to copy the complete instructions.',
+            'Open Gemini, ChatGPT, Google Flow or another AI image or video generator.',
+            'When the prompt needs a reference, upload a clear, well-lit photo of your subject.',
+            'Paste the prompt, press Generate or Send, review your result and save it.'
+          ][index];
+        });
         setMessage($('#homepageSettingsMessage'),'Homepage settings loaded.',false);
       }
       renderHomeButtonsAdminList(state.siteSettings.navLinks);
@@ -1479,6 +1493,16 @@ HINDI
         footer:{background:$('#homeFooterBg').value,textColor:$('#homeFooterText').value,fontFamily:$('#homeFooterFont').value,fontSize:Number($('#homeFooterFontSize').value)||13},
         contactEmail:$('#homeContactEmail').value.trim(),
         socials:[{platform:'WhatsApp',url:$('#homeSocialWhatsapp').value.trim()},{platform:'Instagram',url:$('#homeSocialInstagram').value.trim()},{platform:'Facebook',url:$('#homeSocialFacebook').value.trim()},{platform:'Threads',url:$('#homeSocialThreads').value.trim()}],
+        howToUse:{
+          title:$('#homeHowTitle').value.trim()||'How to Use Our Prompts',
+          intro:$('#homeHowIntro').value.trim(),
+          steps:[
+            {title:$('#homeHowStep1Title').value.trim(),description:$('#homeHowStep1Text').value.trim()},
+            {title:$('#homeHowStep2Title').value.trim(),description:$('#homeHowStep2Text').value.trim()},
+            {title:$('#homeHowStep3Title').value.trim(),description:$('#homeHowStep3Text').value.trim()},
+            {title:$('#homeHowStep4Title').value.trim(),description:$('#homeHowStep4Text').value.trim()}
+          ]
+        },
         trendingCards:normaliseTrendingCards(current.trendingCards)
       };
       for(const social of settings.socials){if(social.url&&!/^https?:\/\//i.test(social.url))throw new Error(`${social.platform} link must start with https:// or http://.`);}

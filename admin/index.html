@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="admin.css?v=59">
 </head>
 <body>
   <section class="auth-screen" id="loginView">
@@ -246,6 +246,31 @@
                 <label>Facebook URL<input id="homeSocialFacebook" type="url" placeholder="https://facebook.com/…"></label>
                 <label>Threads URL<input id="homeSocialThreads" type="url" placeholder="https://www.threads.net/@…"></label>
               </div>
+              <div class="builder-settings-subhead"><strong>How to Use section</strong><span>Edit the professional four-step guide shown near the bottom of the homepage.</span></div>
+              <div class="form-grid">
+                <label class="full-span">Section heading<input id="homeHowTitle" maxlength="120" value="How to Use Our Prompts"></label>
+                <label class="full-span">Introduction<textarea id="homeHowIntro" rows="2" maxlength="350">No Photoshop or editing experience needed. Follow these simple steps to create your image or video with an AI app.</textarea></label>
+              </div>
+              <div class="builder-subhead"><div><h3>Step 1</h3><p>Copy a prompt.</p></div></div>
+              <div class="form-grid">
+                <label>Step 1 title<input id="homeHowStep1Title" maxlength="80" value="Copy a prompt"></label>
+                <label class="full-span">Step 1 description<textarea id="homeHowStep1Text" rows="2" maxlength="260">Open any prompt you like and use the Copy Prompt button to copy the complete instructions.</textarea></label>
+              </div>
+              <div class="builder-subhead"><div><h3>Step 2</h3><p>Open your AI app.</p></div></div>
+              <div class="form-grid">
+                <label>Step 2 title<input id="homeHowStep2Title" maxlength="80" value="Open your AI app"></label>
+                <label class="full-span">Step 2 description<textarea id="homeHowStep2Text" rows="2" maxlength="260">Open Gemini, ChatGPT, Google Flow or another AI image or video generator.</textarea></label>
+              </div>
+              <div class="builder-subhead"><div><h3>Step 3</h3><p>Upload your photo.</p></div></div>
+              <div class="form-grid">
+                <label>Step 3 title<input id="homeHowStep3Title" maxlength="80" value="Upload your photo"></label>
+                <label class="full-span">Step 3 description<textarea id="homeHowStep3Text" rows="2" maxlength="260">When the prompt needs a reference, upload a clear, well-lit photo of your subject.</textarea></label>
+              </div>
+              <div class="builder-subhead"><div><h3>Step 4</h3><p>Paste and generate.</p></div></div>
+              <div class="form-grid">
+                <label>Step 4 title<input id="homeHowStep4Title" maxlength="80" value="Paste &amp; generate"></label>
+                <label class="full-span">Step 4 description<textarea id="homeHowStep4Text" rows="2" maxlength="260">Paste the prompt, press Generate or Send, review your result and save it.</textarea></label>
+              </div>
               <div class="builder-form-actions"><p id="homepageSettingsMessage" class="form-message" role="status" aria-live="polite"></p><button class="btn btn-primary" type="submit" id="saveHomepageSettingsBtn" hidden>Save</button></div>
             
 </form>
@@ -393,6 +418,6 @@
   <script src="../image-performance.js?v=56"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../supabase-config.js"></script>
-  <script src="admin.js?v=60"></script>
+  <script src="admin.js?v=59"></script>
 </body>
 </html>
