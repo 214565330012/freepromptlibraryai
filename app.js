@@ -90,7 +90,7 @@ function render() {
   const filtered = getFilteredPrompts();
 
   // Keep the complete matching collection on one page: no numbered pagination or Next button.
-  $('#latestGrid').innerHTML = filtered.map((prompt) => renderCard(prompt, true)).join('');
+  $('#latestGrid').innerHTML = filtered.slice(0, 24).map((prompt) => renderCard(prompt, true)).join('');
   $('#noResults').hidden = filtered.length !== 0;
 
   // Show every Photo and Video card in their respective homepage sections as well.
@@ -278,7 +278,7 @@ async function loadCustomHomepageSections(){
 
     const anchors={
       after_trending:document.querySelector('#trending'),
-      after_latest:document.querySelector('#latest'),
+      after_latest:document.querySelector('#homeSapuaCollection') || document.querySelector('#latest'),
       after_photo:document.querySelector('#photo'),
       after_video:document.querySelector('#video'),
       after_categories:document.querySelector('#video'),
@@ -443,6 +443,29 @@ async function loadPublicSiteSettings() {
   } catch (error) { console.debug('Homepage controls are not enabled yet.', error.message); }
 }
 
+
+async function loadHomepageSapuaPreview(){
+  const host=document.querySelector('#homeSapuaGrid');
+  if(!host || !supabaseClient) return;
+  try{
+    const {data,error}=await supabaseClient.from('sapua_items').select('id,title,description,image_url,thumbnail_url,is_published,sort_order')
+      .eq('is_published',true).order('sort_order',{ascending:true}).order('id',{ascending:true}).limit(10);
+    if(error) throw error;
+    const items=data||[];
+    host.innerHTML=items.length?items.map(item=>{
+      const image=item.thumbnail_url||item.image_url||'';
+      return `<a class="home-sapua-card" href="sapua.html?id=${encodeURIComponent(item.id)}" aria-label="Get prompt: ${escapeText(item.title||'Sapua Video Prompt')}">
+        <div class="home-sapua-card-image">${image?`<img data-fpl-src="${escapeText(image)}" alt="${escapeText(item.title||'Sapua video prompt')}" loading="lazy" decoding="async" width="640" height="1138">`:'<span class="home-sapua-image-placeholder">✦</span>'}</div>
+        <div class="home-sapua-card-content"><h3>${escapeText(item.title||'Sapua Video Prompt')}</h3><span class="home-sapua-get-prompt">Get Prompt</span></div>
+      </a>`;
+    }).join(''):'<p class="home-sapua-loading">No Sapua prompts are available yet.</p>';
+    if(window.FPLLazyLoad?.scan) window.FPLLazyLoad.scan(host);
+  }catch(error){
+    console.debug('Sapua homepage preview could not be loaded.',error.message);
+    host.innerHTML='<p class="home-sapua-loading">Sapua prompts are temporarily unavailable.</p>';
+  }
+}
+
 // Search is intentionally applied only on form submission (Search button or Enter).
 $('#searchForm').addEventListener('submit', (event) => {
   event.preventDefault();
@@ -478,6 +501,7 @@ $('#year').textContent = new Date().getFullYear();
 render();
 loadCustomHomepageSections();
 loadPublicSiteSettings();
+loadHomepageSapuaPreview();
 
 // Load the CMS-managed collection after the local fallback has rendered.
 loadPromptsFromSupabase();

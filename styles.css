@@ -599,3 +599,45 @@ main, .latest-section, .other-section, .custom-home-section, .social-section { b
 :root[data-theme="dark"] .faq-section-heading p,:root[data-theme="dark"] .faq-item p{color:#c2cbe0}
 :root[data-theme="dark"] .faq-item{background:#242a40;border-color:#414a69}
 @media(max-width:760px){.faq-section{width:calc(100% - 24px);padding:20px 14px;border-radius:18px;margin:22px auto}.faq-item summary{font-size:13px;padding:13px 43px 13px 13px}.faq-item p{padding:0 13px 14px;font-size:12px}}
+
+
+/* V65: homepage collection headings with prominent orange See All actions. */
+.collection-heading-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 7px}
+.collection-heading-row>h2{margin:0!important;text-align:left!important;flex:1;min-width:0;color:#1b1b36;font-size:19px;font-weight:800;line-height:1.3}
+.collection-see-all{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:38px;padding:8px 17px;border:1px solid #c94b08;border-radius:9px;background:linear-gradient(115deg,#f59e0b 0%,#ed6908 52%,#d94805 100%);background-size:200% 200%;color:#fff;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.15px;box-shadow:0 5px 13px rgba(196,76,7,.25),inset 0 1px 0 rgba(255,255,255,.28);transition:background-position .3s ease,transform .2s ease,box-shadow .2s ease}
+.collection-see-all span{font-size:17px;line-height:1}
+.collection-see-all:hover,.collection-see-all:focus-visible{background-position:100% 50%;transform:translateY(-2px);box-shadow:0 8px 18px rgba(196,76,7,.32);outline:none}
+#latest .section-subtitle{margin:0 auto 20px;text-align:left}
+.home-sapua-section{margin-top:34px!important}
+.home-sapua-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;align-items:stretch}
+.home-sapua-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #e4e5ef;border-radius:14px;background:#fff;color:#1b1b31;text-decoration:none;box-shadow:0 5px 18px rgba(32,35,67,.08);transition:transform .2s ease,box-shadow .2s ease}
+.home-sapua-card:hover,.home-sapua-card:focus-visible{transform:translateY(-3px);box-shadow:0 10px 24px rgba(32,35,67,.14);outline:none}
+.home-sapua-card-image{width:100%;aspect-ratio:9/16;overflow:hidden;background:linear-gradient(135deg,#ddf2e3,#f5fff7)}
+.home-sapua-card-image img{display:block;width:100%;height:100%;object-fit:cover}
+.home-sapua-image-placeholder{display:grid;width:100%;height:100%;place-items:center;color:#6fbd8b;font-size:28px}
+.home-sapua-card-content{display:grid;gap:10px;padding:11px}
+.home-sapua-card-content h3{margin:0;color:#1b1b31;font-size:13px;font-weight:800;line-height:1.4;min-height:36px}
+.home-sapua-get-prompt{display:block;padding:9px 12px;border-radius:8px;background:linear-gradient(110deg,#7757d0,#6545b8);color:#fff;text-align:center;font-size:12px;font-weight:800}
+.home-sapua-loading{grid-column:1/-1;text-align:center;color:#71748a;padding:22px 12px}
+@media(max-width:900px){.home-sapua-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}}
+@media(max-width:600px){.collection-heading-row>h2{font-size:16px}.collection-see-all{min-height:34px;padding:7px 11px;font-size:10px}.home-sapua-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-sapua-card-content{padding:9px}.home-sapua-card-content h3{font-size:11px;min-height:32px}}
+@media(max-width:390px){.collection-heading-row{gap:8px}.collection-heading-row>h2{font-size:14px}.collection-see-all{padding:6px 8px;font-size:9px;gap:5px}.collection-see-all span{font-size:14px}}
+
+
+/* V65: dedicated See All prompt collection page. */
+.all-prompts-main{width:min(1160px,calc(100% - 30px));margin:34px auto 70px;min-height:55vh}
+.all-prompts-heading{text-align:center;padding:26px 20px 24px;margin-bottom:26px;border:1px solid rgba(157,173,220,.25);border-radius:22px;background:linear-gradient(130deg,rgba(255,255,255,.93),rgba(242,246,255,.91) 55%,rgba(248,242,255,.92));box-shadow:0 12px 34px rgba(79,91,148,.08)}
+.all-prompts-heading>p{margin:0 0 7px;color:#705bc2;font-size:10px;font-weight:800;letter-spacing:2px}
+.all-prompts-heading h1{margin:0;color:#20213d;font-size:clamp(24px,3vw,34px);font-weight:800}
+.all-prompts-heading>span{display:block;margin-top:8px;color:#6f7288;font-size:13px}
+.all-prompts-search{display:flex;gap:8px;width:min(560px,100%);margin:18px auto 0;padding:5px;border:1px solid #e2e4ef;border-radius:10px;background:#fff}
+.all-prompts-search input{min-width:0;flex:1;border:0;outline:0;padding:0 10px;color:#2b2942;font:12px Poppins,Arial,sans-serif}
+.all-prompts-search button{border:0;border-radius:7px;padding:9px 18px;background:linear-gradient(115deg,#f59e0b,#ed6908 55%,#d94805);color:#fff;font:800 11px Poppins,Arial,sans-serif;cursor:pointer}
+.all-prompts-list-section .cards-grid{row-gap:18px}
+.all-prompts-loading{grid-column:1/-1;text-align:center;color:#72758a;padding:30px}
+:root[data-theme="dark"] .all-prompts-heading{background:linear-gradient(130deg,#1d2035,#24213a);border-color:#3b3a58}
+:root[data-theme="dark"] .all-prompts-heading h1{color:#f3f0ff}
+:root[data-theme="dark"] .all-prompts-heading>span{color:#c0bed3}
+:root[data-theme="dark"] .all-prompts-search{background:#1c1b2e;border-color:#3e3b5a}
+:root[data-theme="dark"] .all-prompts-search input{background:transparent;color:#f3f0ff}
+@media(max-width:760px){.all-prompts-main{margin:22px auto 48px}.all-prompts-heading{padding:22px 13px 18px}.all-prompts-heading>span{font-size:11px}.all-prompts-list-section .cards-grid{gap:10px}}
