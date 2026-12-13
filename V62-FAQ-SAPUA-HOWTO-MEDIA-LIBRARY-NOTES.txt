@@ -1,7 +1,0 @@
-V62 updates
-
-Homepage order: How to Use -> FAQ (12 supplied FAQs) -> Social Media -> Footer.
-Sapua detail page: About/Prompt/extra sections -> Flow-specific editable How to Use -> shared Social Media -> Footer.
-Admin: dedicated Sapua How to Use panel with a centered popup editor stored in site_settings.sapuaHowToUse.
-Media Library: moved to the final sidebar position; previews use 16:9 landscape frames with object-fit: contain and image download controls.
-No SQL migration required. Existing prompt and Sapua rows, media URLs, and settings keys are preserved.
