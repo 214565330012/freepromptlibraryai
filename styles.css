@@ -688,3 +688,15 @@ img.fpl-image-ready{animation:none;background:none;transition:opacity .22s ease}
 .category-page-state:has(:only-child){font-size:16px}
 #categoryPageState:not(:has(.fpl-pagination)):not(:empty){font-size:18px;font-weight:800}
 #categoryPageState:not(:has(.fpl-pagination)):not(:empty)::before{content:'P';display:grid;place-items:center;width:42px;height:42px;margin:0 auto 10px;border-radius:13px;background:linear-gradient(135deg,#6b83e8,#8752bd);color:#fff;font-size:23px;font-weight:800;box-shadow:0 5px 16px #6b62c844}
+
+
+/* V75 mobile navigation, dropdown placement and viewport overflow fixes. */
+@media (max-width: 600px) {
+  html, body { max-width:100%; overflow-x:clip !important; }
+  .hero-nav { display:flex !important; flex-wrap:nowrap !important; width:100% !important; gap:6px !important; justify-content:center !important; align-items:stretch !important; }
+  .hero-nav > a:nth-child(1), .hero-nav > a:nth-child(2) { display:none !important; }
+  .hero-nav > a:nth-child(3), .hero-nav > a:nth-child(4), .hero-nav .category-nav-wrap { flex:1 1 0 !important; min-width:0 !important; width:0 !important; }
+  .hero-nav > a:nth-child(3), .hero-nav > a:nth-child(4), .hero-nav .category-nav-button { width:100% !important; min-width:0 !important; height:40px !important; min-height:40px !important; padding:5px 4px !important; font-size:clamp(9px,2.8vw,11px) !important; white-space:nowrap !important; }
+  .hero-nav .category-nav-wrap { position:static !important; }
+  .hero-nav .category-nav-menu { position:fixed !important; left:50% !important; right:auto !important; top:50% !important; bottom:auto !important; transform:translateX(-50%) !important; width:min(360px,calc(100vw - 24px)) !important; max-width:calc(100vw - 24px) !important; max-height:min(52vh,420px) !important; overflow-y:auto !important; z-index:99999 !important; }
+}

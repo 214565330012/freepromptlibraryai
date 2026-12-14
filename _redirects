@@ -1,5 +1,2 @@
 /admin /admin/ 301
 /supabase/* /404.html 404
-/category /category.html 200
-/category/ /category.html 200
-/category/* /category.html?slug=:splat 200

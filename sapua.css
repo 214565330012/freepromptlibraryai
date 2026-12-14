@@ -621,3 +621,19 @@ body.sapua-site section.sapua-howto-box .how-step-card p {
     padding: 17px !important;
   }
 }
+
+
+/* V75: show complete Sapua artwork in the original two-column mobile cards. */
+.sapua-story-card { min-width:0 !important; }
+.sapua-story-card > img { width:100% !important; height:auto !important; aspect-ratio:9 / 16 !important; object-fit:contain !important; object-position:center center !important; background:#f0f2f8 !important; }
+.sapua-card-content { min-width:0 !important; overflow-wrap:anywhere !important; }
+@media (max-width:650px) {
+  html, body.sapua-site { width:100% !important; max-width:100% !important; overflow-x:clip !important; }
+  body.sapua-site .sapua-detail-topbar { width:100% !important; max-width:100% !important; min-width:0 !important; box-sizing:border-box !important; overflow:hidden !important; }
+  body.sapua-site .sapua-centered-header-title { display:none !important; }
+  body.sapua-site .sapua-detail-topbar .detail-brand { min-width:0 !important; flex:1 1 auto !important; }
+  body.sapua-site .sapua-detail-topbar .back-link { flex:0 0 auto !important; white-space:nowrap !important; }
+  body.sapua-site .sapua-main { width:100% !important; max-width:100% !important; box-sizing:border-box !important; overflow-x:clip !important; }
+  body.sapua-site .sapua-collection-grid { width:calc(100% - 24px) !important; max-width:calc(100% - 24px) !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; }
+  body.sapua-site .sapua-story-card > img { aspect-ratio:9 / 16 !important; object-fit:contain !important; }
+}

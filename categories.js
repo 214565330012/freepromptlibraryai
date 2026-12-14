@@ -25,7 +25,7 @@
         linkedIds = new Set((links || []).map(link => String(link.category_id)));
       }
       const usable = rows.filter(category => linkedIds.has(String(category.id)) || publishedPrompts.some(prompt => utils.sameCategory(prompt, category.name)));
-      menu.innerHTML = usable.length ? usable.map(item => `<a href="/category/${encodeURIComponent(utils.slugify(item.name))}/">${esc(item.name)}</a>`).join('') : '<span class="category-nav-loading">No categories with assigned prompt cards yet.</span>';
+      menu.innerHTML = usable.length ? usable.map(item => `<a href="/category.html?slug=${encodeURIComponent(utils.slugify(item.name))}">${esc(item.name)}</a>`).join('') : '<span class="category-nav-loading">No categories with assigned prompt cards yet.</span>';
     } catch (error) {
       menu.innerHTML = '<span class="category-nav-loading">Categories are temporarily unavailable.</span>';
       console.warn('Could not load categories', error);
