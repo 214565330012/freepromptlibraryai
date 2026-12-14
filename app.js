@@ -371,17 +371,43 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
   if (nav && Array.isArray(settings.navLinks)) {
     const categoryMenu = nav.querySelector('.category-nav-wrap');
     nav.innerHTML = '';
-    settings.navLinks.filter(item => item && item.enabled !== false && item.label && item.url && !/categor(y|ies)|શ્રેણી|श्रेणि/i.test(String(item.label)) && !/#categories?(?:$|[?&])/i.test(String(item.url))).forEach(item => {
-      let destination=String(item.url||'');
-      // Upgrade legacy defaults: the Video Prompts hero button now opens Sapua,
-      // and the AI Story button opens its dedicated Coming Soon page.
-      if (/video prompts?/i.test(String(item.label)) && ['#video','#latest'].includes(destination)) destination='sapua.html';
-      if (/story/i.test(String(item.label)) && ['#footer','#latest'].includes(destination)) destination='story.html';
-      const anchor = document.createElement('a'); anchor.textContent = item.label; anchor.href = safeSiteUrl(destination);
+    const configuredLinks = settings.navLinks.filter(item => item && item.enabled !== false && item.label && item.url && !/categor(y|ies)|શ્રેણી|श्रेणि/i.test(String(item.label)) && !/#categories?(?:$|[?&])/i.test(String(item.url)));
+    const normalizeDestination = item => {
+      let destination = String(item?.url || '');
+      if (/video prompts?/i.test(String(item?.label || '')) && ['#video','#latest'].includes(destination)) destination = 'sapua.html';
+      if (/story/i.test(String(item?.label || '')) && ['#footer','#latest'].includes(destination)) destination = 'story.html';
+      return destination.replace(/^\.\//, '');
+    };
+    const core = [
+      { label:'New Prompts', url:'#latest', match:item => /new prompts?/i.test(String(item.label)) || normalizeDestination(item)==='#latest' },
+      { label:'Photo Prompts', url:'#photo', match:item => /photo prompts?/i.test(String(item.label)) || normalizeDestination(item)==='#photo' },
+      { label:'Sapua Video Prompt', url:'sapua.html', match:item => /sapua|video prompts?/i.test(String(item.label)) || normalizeDestination(item)==='sapua.html' },
+      { label:'AI Story Prompt', url:'story.html', match:item => /story/i.test(String(item.label)) || normalizeDestination(item)==='story.html' }
+    ];
+    const used = new Set();
+    const appendNavLink = (label, destination) => {
+      const anchor = document.createElement('a');
+      anchor.textContent = label;
+      anchor.href = safeSiteUrl(destination);
       if (/^https?:\/\//i.test(destination)) { anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; }
       nav.appendChild(anchor);
+    };
+    // Keep a stable four-link order so mobile can hide only the first two and
+    // always show Sapua, AI Story, and Category together on one line.
+    core.forEach(item => {
+      const index = configuredLinks.findIndex((candidate, i) => !used.has(i) && item.match(candidate));
+      if (index >= 0) {
+        used.add(index);
+        const candidate = configuredLinks[index];
+        appendNavLink(candidate.label, normalizeDestination(candidate));
+      } else {
+        appendNavLink(item.label, item.url);
+      }
     });
-    // Category is a dedicated menu, not a removable custom nav link.
+    configuredLinks.forEach((item, index) => {
+      if (used.has(index)) return;
+      appendNavLink(item.label, normalizeDestination(item));
+    });
     if (categoryMenu) nav.appendChild(categoryMenu);
   }
   const footerFont = SITE_SAFE_FONTS.has(footer.fontFamily) ? footer.fontFamily : 'Poppins';

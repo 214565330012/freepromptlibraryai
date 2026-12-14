@@ -637,3 +637,14 @@ body.sapua-site section.sapua-howto-box .how-step-card p {
   body.sapua-site .sapua-collection-grid { width:calc(100% - 24px) !important; max-width:calc(100% - 24px) !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; }
   body.sapua-site .sapua-story-card > img { aspect-ratio:9 / 16 !important; object-fit:contain !important; }
 }
+
+
+/* V76: preserve two-column Sapua collection cards while showing the complete source image. */
+@media (max-width: 600px) {
+  body.sapua-site .sapua-collection-grid { width:calc(100% - 24px) !important; max-width:calc(100% - 24px) !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:12px !important; }
+  body.sapua-site .sapua-story-card { display:flex !important; flex-direction:column !important; min-width:0 !important; width:100% !important; }
+  body.sapua-site .sapua-story-card > img { display:block !important; width:100% !important; height:auto !important; aspect-ratio:9 / 16 !important; object-fit:contain !important; object-position:center !important; background:#eef0f6 !important; }
+  body.sapua-site .sapua-card-content { display:grid !important; grid-template-rows:auto auto !important; min-width:0 !important; padding:10px !important; gap:9px !important; }
+  body.sapua-site .sapua-story-card h3 { font-size:12px !important; line-height:1.4 !important; overflow-wrap:anywhere !important; }
+  body.sapua-site .sapua-get-prompt { width:100% !important; box-sizing:border-box !important; font-size:12px !important; padding:9px 7px !important; }
+}

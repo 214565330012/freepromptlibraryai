@@ -660,7 +660,7 @@ main, .latest-section, .other-section, .custom-home-section, .social-section { b
 @media(max-width:760px){.trending-grid,.cards-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.hero-nav .category-nav-button{min-width:120px}}
 @media(max-width:480px){.trending-grid,.cards-grid{grid-template-columns:1fr!important}.collection-heading-row{padding:9px 10px}.collection-heading-row h2{font-size:13px!important}.category-nav-menu{left:auto;right:0;transform:none}}
 
-.category-page .card-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.category-page .card-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#f0f1f6}
 .category-page .card-body h3{font-size:13px;font-weight:800}
 .category-page .card-body p{font-size:10px}
 .trending-card img{width:100%;height:145px;object-fit:cover;display:block}
@@ -699,4 +699,25 @@ img.fpl-image-ready{animation:none;background:none;transition:opacity .22s ease}
   .hero-nav > a:nth-child(3), .hero-nav > a:nth-child(4), .hero-nav .category-nav-button { width:100% !important; min-width:0 !important; height:40px !important; min-height:40px !important; padding:5px 4px !important; font-size:clamp(9px,2.8vw,11px) !important; white-space:nowrap !important; }
   .hero-nav .category-nav-wrap { position:static !important; }
   .hero-nav .category-nav-menu { position:fixed !important; left:50% !important; right:auto !important; top:50% !important; bottom:auto !important; transform:translateX(-50%) !important; width:min(360px,calc(100vw - 24px)) !important; max-width:calc(100vw - 24px) !important; max-height:min(52vh,420px) !important; overflow-y:auto !important; z-index:99999 !important; }
+}
+
+
+/* V76: restore the complete three-button mobile navigation and original full-width prompt cards. */
+@media (max-width: 600px) {
+  .hero-nav { display:flex !important; flex-wrap:nowrap !important; width:100% !important; max-width:100% !important; gap:6px !important; padding:0 2px !important; }
+  .hero-nav > a:nth-child(1), .hero-nav > a:nth-child(2) { display:none !important; }
+  .hero-nav > a:nth-child(3), .hero-nav > a:nth-child(4), .hero-nav > .category-nav-wrap { display:flex !important; flex:1 1 0 !important; width:auto !important; min-width:0 !important; }
+  .hero-nav > a:nth-child(3), .hero-nav > a:nth-child(4), .hero-nav .category-nav-button { min-width:0 !important; width:100% !important; height:42px !important; min-height:42px !important; padding:4px 3px !important; font-size:clamp(9px,2.55vw,11px) !important; white-space:nowrap !important; }
+  .hero-nav .category-nav-wrap { position:relative !important; align-items:stretch !important; }
+  .hero-nav .category-nav-menu { position:absolute !important; left:50% !important; right:auto !important; top:auto !important; bottom:calc(100% + 9px) !important; transform:translateX(-50%) !important; width:min(340px,calc(100vw - 24px)) !important; max-width:calc(100vw - 24px) !important; max-height:min(55vh,430px) !important; overflow-y:auto !important; z-index:99999 !important; }
+  /* Prompt cards use the familiar single-column mobile size with the complete image. */
+  .latest-section .cards-grid, .other-section .cards-grid, .category-page .cards-grid, .all-prompts-list-section .cards-grid { grid-template-columns:minmax(0,1fr) !important; gap:14px !important; }
+  .prompt-card { width:100% !important; min-width:0 !important; }
+  .latest-section .card-image, .other-section .card-image, .category-page .card-image, .all-prompts-list-section .card-image { height:auto !important; aspect-ratio:16 / 9 !important; background:#f0f1f6 !important; }
+  .latest-section .card-image:before, .latest-section .card-image:after, .other-section .card-image:before, .other-section .card-image:after, .category-page .card-image:before, .category-page .card-image:after { display:none !important; }
+  .latest-section .card-sample-image, .other-section .card-sample-image, .category-page .card-image img, .all-prompts-list-section .card-image img { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; object-fit:contain !important; object-position:center !important; background:#f0f1f6 !important; }
+  .latest-section .card-body, .other-section .card-body, .category-page .card-body, .all-prompts-list-section .card-body { padding:14px 15px 15px !important; }
+  .latest-section .card-body h3, .other-section .card-body h3, .category-page .card-body h3, .all-prompts-list-section .card-body h3 { min-height:0 !important; font-size:15px !important; line-height:1.45 !important; margin:0 0 10px !important; }
+  .latest-section .card-body p, .other-section .card-body p, .category-page .card-body p, .all-prompts-list-section .card-body p { font-size:12px !important; line-height:1.65 !important; margin:0 0 14px !important; }
+  .latest-section .get-prompt, .other-section .get-prompt, .category-page .get-prompt, .all-prompts-list-section .get-prompt { font-size:12px !important; padding:9px 15px !important; }
 }
