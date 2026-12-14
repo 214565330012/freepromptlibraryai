@@ -721,3 +721,33 @@ img.fpl-image-ready{animation:none;background:none;transition:opacity .22s ease}
   .latest-section .card-body p, .other-section .card-body p, .category-page .card-body p, .all-prompts-list-section .card-body p { font-size:12px !important; line-height:1.65 !important; margin:0 0 14px !important; }
   .latest-section .get-prompt, .other-section .get-prompt, .category-page .get-prompt, .all-prompts-list-section .get-prompt { font-size:12px !important; padding:9px 15px !important; }
 }
+
+/* V77: authoritative navigation, dropdown placement and complete Trending artwork. */
+@media(max-width:600px){
+  .hero{overflow:visible!important;z-index:30!important}
+  .hero-inner{overflow:visible!important}
+  .hero-nav{position:relative!important;left:auto!important;bottom:auto!important;transform:none!important;
+    display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;align-items:stretch!important;
+    width:100%!important;max-width:100%!important;min-width:0!important;gap:6px!important;margin:8px auto 0!important;padding:0 2px!important}
+  .hero-nav>a:nth-child(1),.hero-nav>a:nth-child(2){display:inline-flex!important;flex:1 1 0!important;width:0!important;min-width:0!important;
+    height:42px!important;min-height:42px!important;padding:4px 2px!important;font-size:clamp(9px,2.55vw,11px)!important;white-space:nowrap!important}
+  .hero-nav>.category-nav-wrap{display:flex!important;position:relative!important;flex:1 1 0!important;width:0!important;min-width:0!important;align-items:stretch!important}
+  .hero-nav .category-nav-button{width:100%!important;min-width:0!important;height:42px!important;min-height:42px!important;
+    padding:4px 2px!important;font-size:clamp(9px,2.55vw,11px)!important;white-space:nowrap!important}
+  .hero-nav .category-nav-menu{position:absolute!important;top:calc(100% + 8px)!important;bottom:auto!important;
+    left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(340px,calc(100vw - 24px))!important;
+    max-width:calc(100vw - 24px)!important;max-height:min(55vh,430px)!important;overflow-y:auto!important;z-index:99999!important}
+  .trending-card img{width:100%!important;height:100%!important;min-height:140px!important;grid-row:span 2!important;
+    object-fit:contain!important;object-position:center!important;background:#eef0f6!important}
+}
+@media(min-width:601px){.hero-nav .category-nav-menu{top:calc(100% + 8px)!important;bottom:auto!important}}
+
+/* V77 desktop + mobile: preserve complete Trending card artwork without cropping. */
+.trending-card img{object-fit:contain!important;object-position:center!important;background:#eef0f6!important}
+@media(max-width:600px){
+ .hero-nav>a:nth-child(1),.hero-nav>a:nth-child(2){display:inline-flex!important}
+ .hero-nav>.category-nav-wrap{display:flex!important}
+ .hero-nav .category-nav-menu{top:calc(100% + 8px)!important;bottom:auto!important}
+ .trending-card{min-height:140px}
+ .trending-card img{min-height:140px!important;height:100%!important;object-fit:contain!important}
+}

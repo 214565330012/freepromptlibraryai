@@ -2,7 +2,10 @@
   'use strict';
   const norm = value => String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const slugify = value => norm(value).replace(/\s+/g, '-');
-  const sameCategory = (prompt, categoryName) => norm(prompt?.category) === norm(categoryName);
+  const sameCategory = (prompt, categoryName) => {
+    const p = norm(prompt?.category), c = norm(categoryName);
+    return !!p && !!c && (p === c || p === c.replace(/ prompt$/, '') || c === p.replace(/ prompt$/, ''));
+  };
   const isPhoto = prompt => {
     const type = norm(prompt.type || prompt.prompt_type || 'photo');
     return type === 'photo' || type === 'image' || type === 'photo prompt' || type.startsWith('photo ');

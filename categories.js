@@ -10,7 +10,7 @@
   (async () => {
     try {
       if (!client) throw new Error('Supabase unavailable');
-      const [{data: categories,error},{data: prompts,promptError}] = await Promise.all([
+      const [{data: categories,error},{data: prompts,error: promptError}] = await Promise.all([
         client.from('prompt_categories').select('id,name,is_published,sort_order').eq('is_published',true).order('sort_order').order('name'),
         client.from('prompts').select('id,category').eq('status','published')
       ]);
@@ -21,7 +21,7 @@
       let linkedIds = new Set();
       if (ids.length) {
         const {data: links,error: linkError} = await client.from('prompt_category_items').select('category_id').in('category_id', ids);
-        if (linkError) throw linkError;
+        if (linkError) console.warn('Category links unavailable; using prompt category text fallback.', linkError);
         linkedIds = new Set((links || []).map(link => String(link.category_id)));
       }
       const usable = rows.filter(category => linkedIds.has(String(category.id)) || publishedPrompts.some(prompt => utils.sameCategory(prompt, category.name)));

@@ -371,16 +371,17 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
   if (nav && Array.isArray(settings.navLinks)) {
     const categoryMenu = nav.querySelector('.category-nav-wrap');
     nav.innerHTML = '';
-    const configuredLinks = settings.navLinks.filter(item => item && item.enabled !== false && item.label && item.url && !/categor(y|ies)|શ્રેણી|श्रेणि/i.test(String(item.label)) && !/#categories?(?:$|[?&])/i.test(String(item.url)));
+    const configuredLinks = settings.navLinks.filter(item => item && item.enabled !== false && item.label && item.url);
     const normalizeDestination = item => {
       let destination = String(item?.url || '');
       if (/video prompts?/i.test(String(item?.label || '')) && ['#video','#latest'].includes(destination)) destination = 'sapua.html';
       if (/story/i.test(String(item?.label || '')) && ['#footer','#latest'].includes(destination)) destination = 'story.html';
       return destination.replace(/^\.\//, '');
     };
+    // The public navigation is intentionally fixed to these two links plus Category.
+    // New Prompts and Photo Prompts were permanently retired and must not be restored
+    // from stale Admin settings or legacy defaults.
     const core = [
-      { label:'New Prompts', url:'#latest', match:item => /new prompts?/i.test(String(item.label)) || normalizeDestination(item)==='#latest' },
-      { label:'Photo Prompts', url:'#photo', match:item => /photo prompts?/i.test(String(item.label)) || normalizeDestination(item)==='#photo' },
       { label:'Sapua Video Prompt', url:'sapua.html', match:item => /sapua|video prompts?/i.test(String(item.label)) || normalizeDestination(item)==='sapua.html' },
       { label:'AI Story Prompt', url:'story.html', match:item => /story/i.test(String(item.label)) || normalizeDestination(item)==='story.html' }
     ];
@@ -392,21 +393,15 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
       if (/^https?:\/\//i.test(destination)) { anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; }
       nav.appendChild(anchor);
     };
-    // Keep a stable four-link order so mobile can hide only the first two and
-    // always show Sapua, AI Story, and Category together on one line.
     core.forEach(item => {
       const index = configuredLinks.findIndex((candidate, i) => !used.has(i) && item.match(candidate));
       if (index >= 0) {
         used.add(index);
         const candidate = configuredLinks[index];
-        appendNavLink(candidate.label, normalizeDestination(candidate));
+        appendNavLink(item.label, item.url);
       } else {
         appendNavLink(item.label, item.url);
       }
-    });
-    configuredLinks.forEach((item, index) => {
-      if (used.has(index)) return;
-      appendNavLink(item.label, normalizeDestination(item));
     });
     if (categoryMenu) nav.appendChild(categoryMenu);
   }
