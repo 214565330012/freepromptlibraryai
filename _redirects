@@ -1,5 +1,2 @@
 /admin /admin/ 301
 /supabase/* /404.html 404
-/category /category.html 200
-/category/ /category.html 200
-/category/:slug /category.html?slug=:slug 200
