@@ -52,32 +52,3 @@ create policy "Admins manage category prompt links"
 grant select on public.prompt_categories, public.prompt_category_items to anon, authenticated;
 grant insert, update, delete on public.prompt_categories, public.prompt_category_items to authenticated;
 grant usage, select on sequence public.prompt_categories_id_seq to authenticated;
-
-
--- Seed the public Category menu requested for the homepage. Existing categories are preserved.
-insert into public.prompt_categories (name, sort_order, is_published)
-values
-  ('Couple Prompt', 1, true),
-  ('Birthday Prompt', 2, true),
-  ('Fashion Prompt', 3, true),
-  ('Baby Photo Prompt', 4, true),
-  ('Wedding Prompt', 5, true),
-  ('Baby Birthday Prompt', 6, true),
-  ('Portrait Photo Prompt', 7, true),
-  ('Children Photo Prompt', 8, true),
-  ('Festival Photo Prompt', 9, true)
-on conflict (name) do nothing;
-
--- Seed current categories from existing prompt.category values without overwriting future edits.
-insert into public.prompt_categories (name, sort_order)
-select category, row_number() over (order by category)
-from (select distinct trim(category) as category from public.prompts
-      where coalesce(trim(category), '') <> '') existing_categories
-on conflict (name) do nothing;
-
--- Preserve existing behavior by assigning each prompt to its current legacy category.
-insert into public.prompt_category_items (category_id, prompt_id, sort_order)
-select c.id, p.id, p.id
-from public.prompts p
-join public.prompt_categories c on c.name = p.category
-on conflict (category_id, prompt_id) do nothing;

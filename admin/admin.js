@@ -423,7 +423,7 @@
     renderPagination(totalPages);
   }
   function populateCategoryFilters() {
-    const categories = [...new Set([...state.prompts.map((p) => p.category).filter(Boolean), ...(state.categories || []).map((c) => c.name).filter(Boolean)])].sort((a, b) => a.localeCompare(b));
+    const categories = [...new Set((state.categories || []).filter((c) => c.is_published !== false).map((c) => c.name).filter(Boolean))].sort((a, b) => a.localeCompare(b));
     const current = $('#categoryFilter').value;
     $('#categoryFilter').innerHTML = '<option value="all">All categories</option>' + categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
     if (categories.includes(current)) $('#categoryFilter').value = current;
@@ -435,7 +435,7 @@
     if (!select) return;
     const current = selectedValue || select.value || '';
     const managed = (state.categories || []).filter(item => item.is_published !== false);
-    const names = [...new Set([...managed.map(item => item.name), ...state.prompts.map(item => item.category).filter(Boolean)])];
+    const names = [...new Set(managed.map(item => item.name).filter(Boolean))];
     select.innerHTML = '<option value="">Select a category</option>' + names.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
     if (names.includes(current)) select.value = current;
   }
