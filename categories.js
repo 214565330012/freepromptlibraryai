@@ -78,7 +78,7 @@
         return;
       }
       menu.innerHTML = usable.map(category => {
-        const href = `category.html?id=${encodeURIComponent(category.id)}&slug=${encodeURIComponent(utils.slugify(category.name))}`;
+        const href = utils.categoryPath(category);
         return `<a data-category-id="${esc(category.id)}" href="${href}">${esc(category.name)}</a>`;
       }).join('');
     } catch (error) {

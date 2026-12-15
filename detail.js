@@ -1,6 +1,7 @@
 const byId = (id) => document.getElementById(id);
 const params = new URLSearchParams(window.location.search);
-const requestedId = Number(params.get('id'));
+const prettyPromptMatch = window.location.pathname.match(/^\/(?:photo|video)-prompts\/[^/]+?-(\d+)\/?$/);
+const requestedId = Number(params.get('id') || prettyPromptMatch?.[1] || 0);
 let promptItem = (window.PROMPTS || []).find((item) => Number(item.id) === requestedId) || null;
 let activePromptText = '';
 const supabaseClient = window.supabaseClient || null;
@@ -15,6 +16,9 @@ const paletteByCategory = {
   Automotive:['#667eab','#5b4a8b']
 };
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function localSlug(value){return String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'prompt';}
+function buildPromptPath(item){const section=String(item?.type||'Photo').toLowerCase().includes('video')?'video-prompts':'photo-prompts';return `/${section}/${localSlug(item?.title)}-${encodeURIComponent(item?.id)}`;}
+function setPromptMeta(selector,attribute,key,value){let node=document.querySelector(selector);if(!node){node=document.createElement('meta');node.setAttribute(attribute,key);document.head.appendChild(node);}node.setAttribute('content',value);}
 function showNotFound(){byId('notFound').hidden=false;byId('detailContent').hidden=true;document.title=`${detailText('notFound')} | FreePromptLibraryAI`;}
 function getDisplayTitle(item){return currentDetailLanguage === 'hi' && item.title_hi ? item.title_hi : (item.title || '');}
 function getMainPromptText(item){return currentDetailLanguage === 'hi' && item.prompt_hi ? item.prompt_hi : (item.content_text || item.prompt_en || '');}
@@ -178,7 +182,7 @@ function renderRelated(item){
     const colors=paletteByCategory[candidate.category]||['#8d82d5','#c58bb5'];
     const imageUrl=candidate.thumbnail_url||candidate.image_url||'';
     const image=imageUrl?`<img data-fpl-src="${escapeHtml(imageUrl)}" alt="${escapeHtml(candidate.title)}" loading="lazy" decoding="async" width="640" height="360">`:'';
-    return `<a class="related-card" href="prompt.html?id=${encodeURIComponent(candidate.id)}"><span class="related-art" style="--related-a:${colors[0]};--related-b:${colors[1]}">${image}</span><span class="related-type">${escapeHtml(candidate.type)} · ${escapeHtml(candidate.category)}</span><strong>${escapeHtml(candidate.title)}</strong><span class="related-open">${detailText('viewPrompt')}</span></a>`;
+    return `<a class="related-card" href="${buildPromptPath(candidate)}"><span class="related-art" style="--related-a:${colors[0]};--related-b:${colors[1]}">${image}</span><span class="related-type">${escapeHtml(candidate.type)} · ${escapeHtml(candidate.category)}</span><strong>${escapeHtml(candidate.title)}</strong><span class="related-open">${detailText('viewPrompt')}</span></a>`;
   }).join('');
   byId('relatedSection').hidden=!related.length;
 }
@@ -193,9 +197,9 @@ function renderDetail(item){
   byId('previewArt').style.setProperty('--preview-a',colors[0]);byId('previewArt').style.setProperty('--preview-b',colors[1]);
   const thumbnailUrl=item.thumbnail_url||item.image_url||'';
   const thumbnailPanel=byId('detailThumbnailPanel'), thumbnailImage=byId('detailThumbnailImage');
-  if(thumbnailUrl){thumbnailImage.src=thumbnailUrl;thumbnailPanel.hidden=false;}else{thumbnailImage.removeAttribute('src');thumbnailPanel.hidden=true;}
+  if(thumbnailUrl){thumbnailImage.src=thumbnailUrl;thumbnailImage.alt=`${item.title} AI ${isVideo?'video':'photo'} prompt preview`;thumbnailPanel.hidden=false;}else{thumbnailImage.removeAttribute('src');thumbnailPanel.hidden=true;}
   const sample=byId('sampleImage');
-  if(item.image_url){sample.loading='lazy';sample.decoding='async';sample.src=item.image_url;sample.hidden=false;byId('previewArt').classList.add('has-sample-image');byId('previewNote').hidden=true;byId('previewNote').textContent='';byId('previewIcon').hidden=true;byId('previewCategory').hidden=true;byId('previewName').hidden=true;byId('previewLabel').hidden=true;}
+  if(item.image_url){sample.loading='lazy';sample.decoding='async';sample.alt=`${item.title} ${isVideo?'video':'photo'} prompt example`;sample.src=item.image_url;sample.hidden=false;byId('previewArt').classList.add('has-sample-image');byId('previewNote').hidden=true;byId('previewNote').textContent='';byId('previewIcon').hidden=true;byId('previewCategory').hidden=true;byId('previewName').hidden=true;byId('previewLabel').hidden=true;}
   else{sample.hidden=true;sample.removeAttribute('src');byId('previewArt').classList.remove('has-sample-image');byId('previewNote').hidden=false;byId('previewNote').textContent=detailText('previewNote');byId('previewIcon').hidden=false;byId('previewCategory').hidden=false;byId('previewName').hidden=false;byId('previewLabel').hidden=false;byId('previewIcon').textContent='✦';byId('previewCategory').textContent=`${String(item.category||'').toUpperCase()} ${isVideo?'VIDEO':'PHOTO'} PROMPT`;byId('previewName').textContent=getDisplayTitle(item);}
   const thumbnailAbout=(item.thumbnail_about_text||'').trim();
   byId('thumbnailAboutContent').textContent=thumbnailAbout;
@@ -208,10 +212,19 @@ function renderDetail(item){
   setActivePrompt(getMainPromptText(item),item.aspect_ratio||'');renderVariants(item);
   byId('howToUseContent').textContent=getHowToUse(item);byId('howToUseContent').closest('.how-to-panel').hidden=item.show_how_to_use===false;
   renderExtraSections(item.extra_sections);renderRelatedCollection(item);renderContentBlocks(item.content_blocks,item);byId('detailContent').hidden=false;byId('notFound').hidden=true;
-  document.title=`${item.title} ${item.type} Prompt | FreePromptLibraryAI`;
-  const desc=`${item.title}: free ${String(item.type).toLowerCase()} prompt. Read details and copy the prompt.`;
-  const meta=document.querySelector('meta[name="description"]');if(meta)meta.setAttribute('content',desc);
-  const schema=byId('promptSchema');if(schema)schema.textContent=JSON.stringify({'@context':'https://schema.org','@type':'CreativeWork',name:item.title,inLanguage:'en',description:byId('aboutContent').textContent,text:getMainPromptText(item)});
+  const canonical=`${location.origin}${buildPromptPath(item)}`;
+  const promptType=String(item.type||'Photo').toLowerCase();
+  const seoTitle=`${item.title} | Free AI ${promptType==='video'?'Video':'Photo'} Prompt | AI Artist Craft`;
+  const desc=String(item.about_text||item.thumbnail_about_text||item.content_text||item.prompt_en||`${item.title}: free AI ${promptType} prompt in ${item.category||'this collection'}. View details and copy the prompt.`).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,155);
+  document.title=seoTitle;
+  setPromptMeta('meta[name="description"]','name','description',desc);
+  setPromptMeta('meta[property="og:title"]','property','og:title',seoTitle);
+  setPromptMeta('meta[property="og:description"]','property','og:description',desc);
+  setPromptMeta('meta[property="og:url"]','property','og:url',canonical);
+  const image=item.thumbnail_url||item.image_url||'';
+  if(image){setPromptMeta('meta[property="og:image"]','property','og:image',image);setPromptMeta('meta[name="twitter:image"]','name','twitter:image',image);}
+  let canonicalNode=document.querySelector('link[rel="canonical"]');if(!canonicalNode){canonicalNode=document.createElement('link');canonicalNode.rel='canonical';document.head.appendChild(canonicalNode);}canonicalNode.href=canonical;
+  const schema=byId('promptSchema');if(schema)schema.textContent=JSON.stringify({'@context':'https://schema.org','@type':'CreativeWork',name:item.title,headline:item.title,url:canonical,inLanguage:'en',description:desc,genre:item.category||item.type,isAccessibleForFree:true,...(image?{image}:{}),...(item.updated_at?{dateModified:item.updated_at}:{})});
   renderRelated(item);
 }
 byId('copyPrompt').addEventListener('click',copyCurrentPrompt);

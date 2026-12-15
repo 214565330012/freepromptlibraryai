@@ -3,8 +3,9 @@
   const client = window.supabaseClient;
   const utils = window.FPLCategoryUtils;
   const params = new URLSearchParams(location.search);
-  const pathSlug = location.pathname.match(/^\/category\/([^/]+)\/?$/)?.[1] || '';
-  const requestedId = params.get('id') || '';
+  const prettyMatch = location.pathname.match(/^\/categories\/(.+?)-(\d+)\/?$/);
+  const pathSlug = prettyMatch?.[1] || '';
+  const requestedId = params.get('id') || prettyMatch?.[2] || '';
   const rawSlug = pathSlug || params.get('slug') || '';
   let slug = '';
   try { slug = decodeURIComponent(rawSlug).replace(/\/+$/, ''); }
@@ -18,7 +19,7 @@
   const card = prompt => {
     const image = prompt.thumbnail_url || prompt.image_url || '';
     const about = prompt.about_text || prompt.content_text || prompt.prompt_en || '';
-    return `<a class="prompt-card" href="prompt.html?id=${encodeURIComponent(prompt.id)}"><div class="card-image">${image ? `<img src="${esc(image)}" alt="${esc(prompt.title || 'Prompt image')}" loading="lazy" decoding="async">` : '<span class="card-image-placeholder">✦</span>'}</div><div class="card-body"><h3>${esc(prompt.title || 'Untitled Prompt')}</h3><p>${esc(String(about).slice(0,175))}${String(about).length>175?'…':''}</p><span class="get-prompt">Get Prompt →</span></div></a>`;
+    return `<a class="prompt-card" href="${utils.promptPath(prompt)}"><div class="card-image">${image ? `<img src="${esc(image)}" alt="${esc(prompt.title || 'Prompt image')}" loading="lazy" decoding="async">` : '<span class="card-image-placeholder">✦</span>'}</div><div class="card-body"><h3>${esc(prompt.title || 'Untitled Prompt')}</h3><p>${esc(String(about).slice(0,175))}${String(about).length>175?'…':''}</p><span class="get-prompt">Get Prompt →</span></div></a>`;
   };
   function draw() {
     const pages = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
@@ -40,7 +41,7 @@
     grid.innerHTML = visible.map(category => {
       const linked = linkMap.get(String(category.id)) || new Set();
       const count = new Set([...linked].filter(id => publishedIds.has(id))).size || prompts.filter(p => utils.sameCategory(p, category.name)).length;
-      return `<a class="prompt-card category-directory-card" href="category.html?id=${encodeURIComponent(category.id)}&slug=${encodeURIComponent(utils.slugify(category.name))}"><div class="card-body"><h3>${esc(category.name)}</h3><p>${count} published prompts</p><span class="get-prompt">Browse Category →</span></div></a>`;
+      return `<a class="prompt-card category-directory-card" href="${utils.categoryPath(category)}"><div class="card-body"><h3>${esc(category.name)}</h3><p>${count} published prompts</p><span class="get-prompt">Browse Category →</span></div></a>`;
     }).join('');
     state.textContent = visible.length ? '' : 'No published categories are available.';
   }
@@ -88,11 +89,36 @@
       }
       title.textContent = category.name;
       desc.textContent = `Explore all published prompts in ${category.name.toLowerCase()}.`;
-      document.title = `${category.name} | FreePromptLibraryAI`;
-      const meta = document.querySelector('meta[name="description"]');
-      if (meta) meta.content = `Browse free AI photo and video prompts in ${category.name.toLowerCase()} on FreePromptLibraryAI.`;
+      const canonical = `${location.origin}${utils.categoryPath(category)}`;
+      const categoryTitle = `${category.name} AI Photo & Video Prompts | AI Artist Craft`;
+      const categoryDescription = `Explore free ${category.name} AI photo and video prompts. Browse examples, open individual prompt pages, and copy prompts to create your own AI images and videos.`;
+      document.title = categoryTitle;
+      const setMeta = (selector, attr, key, value) => {
+        let node = document.querySelector(selector);
+        if (!node) { node = document.createElement('meta'); node.setAttribute(attr, key); document.head.appendChild(node); }
+        node.setAttribute('content', value);
+      };
+      setMeta('meta[name="description"]', 'name', 'description', categoryDescription);
+      setMeta('meta[property="og:title"]', 'property', 'og:title', categoryTitle);
+      setMeta('meta[property="og:description"]', 'property', 'og:description', categoryDescription);
+      setMeta('meta[property="og:url"]', 'property', 'og:url', canonical);
+      let canonicalNode = document.querySelector('link[rel="canonical"]');
+      if (!canonicalNode) { canonicalNode = document.createElement('link'); canonicalNode.rel = 'canonical'; document.head.appendChild(canonicalNode); }
+      canonicalNode.href = canonical;
       const linked = linkMap.get(String(category.id)) || new Set();
       matching = prompts.filter(prompt => linked.has(String(prompt.id)) || utils.sameCategory(prompt, category.name));
+      if (matching[0]?.thumbnail_url || matching[0]?.image_url) {
+        const image = matching[0].thumbnail_url || matching[0].image_url;
+        setMeta('meta[property="og:image"]', 'property', 'og:image', image);
+        setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', image);
+      }
+      const schema = {
+        '@context':'https://schema.org', '@type':'CollectionPage', name:categoryTitle, description:categoryDescription, url:canonical,
+        mainEntity:{'@type':'ItemList',numberOfItems:matching.length,itemListElement:matching.slice(0,100).map((prompt,index)=>({'@type':'ListItem',position:index+1,name:prompt.title,url:`${location.origin}${utils.promptPath(prompt)}`}))}
+      };
+      let schemaNode = document.getElementById('categorySchema');
+      if (!schemaNode) { schemaNode = document.createElement('script'); schemaNode.type='application/ld+json'; schemaNode.id='categorySchema'; document.head.appendChild(schemaNode); }
+      schemaNode.textContent = JSON.stringify(schema);
       draw();
     } catch (error) {
       console.error('Category page load failed', error);

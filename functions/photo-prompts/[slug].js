@@ -1,0 +1,40 @@
+import { fetchRows, makeDescription, notFound, parseIdFromSlug, promptPath, redirectToCanonical, serveSeoPage, temporaryError } from "../_shared/seo.js";
+
+export async function onRequestGet(context) {
+  try {
+    const parsed = parseIdFromSlug(context.params.slug);
+    if (!parsed) return notFound();
+    const rows = await fetchRows("prompts", `select=id,title,title_hi,type,category,about_text,thumbnail_about_text,content_text,prompt_en,image_url,thumbnail_url,updated_at,status&id=eq.${encodeURIComponent(parsed.id)}&status=eq.published&limit=1`);
+    const item = rows[0];
+    if (!item) return notFound();
+    if (String(item.type || "").toLowerCase().includes("video")) return redirectToCanonical(context, promptPath(item));
+    const canonical = promptPath(item);
+    if (canonical !== new URL(context.request.url).pathname) return redirectToCanonical(context, canonical);
+    const summary = item.about_text || item.thumbnail_about_text || item.content_text || item.prompt_en;
+    const description = makeDescription(summary, `Explore the ${item.title} AI photo prompt in ${item.category || "this collection"}. View the example and copy the prompt on AI Artist Craft.`);
+    const title = `${item.title} | Free AI Photo Prompt | AI Artist Craft`;
+    const image = item.thumbnail_url || item.image_url || "";
+    const schema = {
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      name: item.title,
+      headline: item.title,
+      description,
+      url: `https://aiartistcraft.com${canonical}`,
+      inLanguage: "en",
+      genre: item.category || "AI photo prompt",
+      isAccessibleForFree: true,
+      ...(image ? { image } : {}),
+      ...(item.updated_at ? { dateModified: item.updated_at } : {})
+    };
+    const fallbackHtml = `<main><h1>${escapeHtml(item.title)}</h1><p>${escapeHtml(description)}</p><p>Category: ${escapeHtml(item.category || "AI Photo Prompt")}</p></main>`;
+    return await serveSeoPage(context, "/prompt.html", { title, description, canonical: `https://aiartistcraft.com${canonical}`, image, type: "article", schema, schemaId: "promptSchema" }, { fallbackHtml });
+  } catch (error) {
+    console.error("Photo prompt SEO route failed", error);
+    return temporaryError();
+  }
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+}

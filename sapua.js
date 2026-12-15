@@ -2,7 +2,10 @@
  'use strict';
  const $=s=>document.querySelector(s), client=window.supabaseClient||null;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const id=new URLSearchParams(location.search).get('id');
+ const sapuaPathMatch=location.pathname.match(/^\/sapua-prompts\/[^/]+?-(\d+)\/?$/);
+ const id=new URLSearchParams(location.search).get('id')||sapuaPathMatch?.[1]||'';
+ const slugify=value=>String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'sapua';
+ const sapuaPath=item=>`/sapua-prompts/${slugify(item?.title)}-${encodeURIComponent(item?.id)}`;
  const DEFAULT_SAPUA_ABOUT = `ENGLISH
 1. Watch the video first.
 2. Download the Sapua character photo shown above.
@@ -72,6 +75,19 @@ HINDI
      if(!item){$('#sapuaCollectionView').hidden=false;$('#sapuaCollectionGrid').innerHTML='<p class="sapua-empty">This Sapua prompt is not available.</p>';return;}
      $('#sapuaCollectionView').hidden=true;$('#sapuaDetailView').hidden=false;
      $('#sapuaDetailTitle').textContent=item.title;$('#sapuaDetailDescription').textContent=item.description||'';
+     const canonical=`${location.origin}${sapuaPath(item)}`;
+     const seoTitle=`${item.title} | Sapua Video Prompt | AI Artist Craft`;
+     const seoDescription=String(item.description||item.about_text||`Explore the ${item.title} Sapua video prompt. Watch the example, download the character reference photo, and copy the prompt for AI video creation.`).replace(/\s+/g,' ').trim().slice(0,155);
+     document.title=seoTitle;
+     const setMeta=(selector,attr,key,value)=>{let node=document.querySelector(selector);if(!node){node=document.createElement('meta');node.setAttribute(attr,key);document.head.appendChild(node);}node.setAttribute('content',value);};
+     setMeta('meta[name="description"]','name','description',seoDescription);
+     setMeta('meta[property="og:title"]','property','og:title',seoTitle);
+     setMeta('meta[property="og:description"]','property','og:description',seoDescription);
+     setMeta('meta[property="og:url"]','property','og:url',canonical);
+     if(item.thumbnail_url||item.image_url){setMeta('meta[property="og:image"]','property','og:image',item.thumbnail_url||item.image_url);setMeta('meta[name="twitter:image"]','name','twitter:image',item.thumbnail_url||item.image_url);}
+     const canonicalNode=document.querySelector('link[rel="canonical"]')||document.head.appendChild(Object.assign(document.createElement('link'),{rel:'canonical'}));canonicalNode.href=canonical;
+     const seoSchema={ '@context':'https://schema.org','@type':'CreativeWork',name:item.title,headline:item.title,description:seoDescription,url:canonical,genre:'Sapua AI video prompt',isAccessibleForFree:true,...((item.thumbnail_url||item.image_url)?{image:item.thumbnail_url||item.image_url}:{}),...(item.updated_at?{dateModified:item.updated_at}:{})};
+     let schemaNode=document.getElementById('sapuaSchema');if(!schemaNode){schemaNode=document.createElement('script');schemaNode.type='application/ld+json';schemaNode.id='sapuaSchema';document.head.appendChild(schemaNode);}schemaNode.textContent=JSON.stringify(seoSchema);
      const photo=$('#sapuaDetailPhoto');photo.loading='eager';photo.decoding='async';photo.src=item.image_url;photo.alt=item.title+' character photo';
      const download=$('#sapuaDownloadPhoto');download.href=item.image_url;download.setAttribute('download',(String(item.title||'sapua-character').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'sapua-character')+'.webp');
      $('#sapuaVideoHost').innerHTML=videoMarkup(item.video_url,item.thumbnail_url||item.image_url);
@@ -97,7 +113,19 @@ HINDI
      }).join('');
      $('#sapuaCopyPrompt').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(prompt);$('#sapuaCopyPrompt').textContent='Copied!';}catch(_){$('#sapuaCopyPrompt').textContent='Copy unavailable';}});
    }else{
-     $('#sapuaCollectionGrid').innerHTML=items.length?items.map(item=>`<a class="sapua-story-card" href="sapua.html?id=${encodeURIComponent(item.id)}" aria-label="Get prompt: ${esc(item.title)}"><img data-fpl-src="${esc(item.thumbnail_url || item.image_url)}" alt="${esc(item.title)}" loading="lazy" decoding="async"><div class="sapua-card-content"><h3>${esc(item.title)}</h3><span class="sapua-get-prompt">Get Prompt</span></div></a>`).join(''):'<p class="sapua-empty">No Sapua prompts have been published yet.</p>';
+     const collectionTitle='Sapua Video Prompts | AI Artist Craft';
+     const collectionDescription='Explore the Sapua video prompt collection on AI Artist Craft. Open individual Sapua cards to watch examples, download character references, and copy video prompts.';
+     document.title=collectionTitle;
+     const setMeta=(selector,attr,key,value)=>{let node=document.querySelector(selector);if(!node){node=document.createElement('meta');node.setAttribute(attr,key);document.head.appendChild(node);}node.setAttribute('content',value);};
+     setMeta('meta[name="description"]','name','description',collectionDescription);
+     setMeta('meta[property="og:title"]','property','og:title',collectionTitle);
+     setMeta('meta[property="og:description"]','property','og:description',collectionDescription);
+     setMeta('meta[property="og:url"]','property','og:url',`${location.origin}/sapua.html`);
+     if(items[0]?.thumbnail_url||items[0]?.image_url){setMeta('meta[property="og:image"]','property','og:image',items[0].thumbnail_url||items[0].image_url);setMeta('meta[name="twitter:image"]','name','twitter:image',items[0].thumbnail_url||items[0].image_url);}
+     const canonicalNode=document.querySelector('link[rel="canonical"]')||document.head.appendChild(Object.assign(document.createElement('link'),{rel:'canonical'}));canonicalNode.href=`${location.origin}/sapua.html`;
+     let schemaNode=document.getElementById('sapuaCollectionSchema');if(!schemaNode){schemaNode=document.createElement('script');schemaNode.type='application/ld+json';schemaNode.id='sapuaCollectionSchema';document.head.appendChild(schemaNode);}
+     schemaNode.textContent=JSON.stringify({'@context':'https://schema.org','@type':'CollectionPage',name:collectionTitle,description:collectionDescription,url:`${location.origin}/sapua.html`,mainEntity:{'@type':'ItemList',numberOfItems:items.length,itemListElement:items.slice(0,100).map((entry,index)=>({'@type':'ListItem',position:index+1,name:entry.title,url:`${location.origin}${sapuaPath(entry)}`}))}});
+     $('#sapuaCollectionGrid').innerHTML=items.length?items.map(item=>`<a class="sapua-story-card" href="${sapuaPath(item)}" aria-label="Get prompt: ${esc(item.title)}"><img data-fpl-src="${esc(item.thumbnail_url || item.image_url)}" alt="${esc(item.title)}" loading="lazy" decoding="async"><div class="sapua-card-content"><h3>${esc(item.title)}</h3><span class="sapua-get-prompt">Get Prompt</span></div></a>`).join(''):'<p class="sapua-empty">No Sapua prompts have been published yet.</p>';
      renderHowTo('#sapuaCollectionHowToTitle','#sapuaCollectionHowToIntro','#sapuaCollectionHowToUse');
    }
  }

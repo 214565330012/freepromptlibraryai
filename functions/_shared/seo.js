@@ -1,0 +1,161 @@
+const SUPABASE_URL = "https://poktxcaedrrhwfgbiosz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_4fKPJL2HrWg0-TI90Y2uLw_VyM5xtHn";
+export const SITE_ORIGIN = "https://aiartistcraft.com";
+
+export function slugify(value) {
+  return String(value ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "prompt";
+}
+
+export function promptPath(item) {
+  const type = String(item?.type || "photo").toLowerCase();
+  const section = type.includes("video") ? "video-prompts" : "photo-prompts";
+  return `/${section}/${slugify(item?.title)}-${encodeURIComponent(item?.id)}`;
+}
+
+export function categoryPath(category) {
+  return `/categories/${slugify(category?.name)}-${encodeURIComponent(category?.id)}`;
+}
+
+export function sapuaPath(item) {
+  return `/sapua-prompts/${slugify(item?.title)}-${encodeURIComponent(item?.id)}`;
+}
+
+export function plainText(value) {
+  return String(value ?? "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&quot;/gi, '"')
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function makeDescription(value, fallback, max = 155) {
+  const source = plainText(value) || fallback;
+  if (source.length <= max) return source;
+  const shortened = source.slice(0, max - 1);
+  const lastSpace = shortened.lastIndexOf(" ");
+  return `${(lastSpace > max * 0.65 ? shortened.slice(0, lastSpace) : shortened).trim()}…`;
+}
+
+export async function fetchRows(table, query) {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
+    headers: { apikey: SUPABASE_KEY, Accept: "application/json" }
+  });
+  if (!response.ok) throw new Error(`Supabase ${table} request failed (${response.status})`);
+  return response.json();
+}
+
+export async function getAsset(context, path) {
+  if (!context.env?.ASSETS?.fetch) throw new Error("Cloudflare Pages ASSETS binding is unavailable.");
+  const assetUrl = new URL(path, context.request.url);
+  return context.env.ASSETS.fetch(assetUrl);
+}
+
+function htmlEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function regexEscape(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function setMeta(html, attribute, key, content) {
+  const safeKey = regexEscape(key);
+  const pattern = new RegExp(`<meta\\b(?=[^>]*\\b${attribute}\\s*=\\s*["']${safeKey}["'])[^>]*>`, "i");
+  const tag = `<meta ${attribute}="${htmlEscape(key)}" content="${htmlEscape(content)}">`;
+  return pattern.test(html) ? html.replace(pattern, tag) : html.replace(/<\/head>/i, `${tag}\n</head>`);
+}
+
+function setCanonical(html, canonical) {
+  const tag = `<link rel="canonical" href="${htmlEscape(canonical)}">`;
+  const pattern = /<link\b(?=[^>]*\brel\s*=\s*["']canonical["'])[^>]*>/i;
+  return pattern.test(html) ? html.replace(pattern, tag) : html.replace(/<\/head>/i, `${tag}\n</head>`);
+}
+
+function setTitle(html, title) {
+  const tag = `<title>${htmlEscape(title)}</title>`;
+  return /<title\b[^>]*>[\s\S]*?<\/title>/i.test(html)
+    ? html.replace(/<title\b[^>]*>[\s\S]*?<\/title>/i, tag)
+    : html.replace(/<\/head>/i, `${tag}\n</head>`);
+}
+
+function setSchema(html, schema, id = "seoSchema") {
+  const json = JSON.stringify(schema).replace(/</g, "\\u003c");
+  const tag = `<script type="application/ld+json" id="${id}">${json}</script>`;
+  const pattern = new RegExp(`<script\\b(?=[^>]*\\bid=["']${regexEscape(id)}["'])[^>]*>[\\s\\S]*?<\\/script>`, "i");
+  return pattern.test(html) ? html.replace(pattern, tag) : html.replace(/<\/head>/i, `${tag}\n</head>`);
+}
+
+export function applySeo(html, seo) {
+  let output = setTitle(html, seo.title);
+  output = setMeta(output, "name", "description", seo.description);
+  output = setMeta(output, "name", "robots", "index,follow,max-image-preview:large");
+  output = setMeta(output, "property", "og:type", seo.type || "website");
+  output = setMeta(output, "property", "og:site_name", "AI Artist Craft");
+  output = setMeta(output, "property", "og:title", seo.title);
+  output = setMeta(output, "property", "og:description", seo.description);
+  output = setMeta(output, "property", "og:url", seo.canonical);
+  output = setMeta(output, "property", "og:image", seo.image || `${SITE_ORIGIN}/assets/trending-photo.svg`);
+  output = setMeta(output, "name", "twitter:card", "summary_large_image");
+  output = setMeta(output, "name", "twitter:title", seo.title);
+  output = setMeta(output, "name", "twitter:description", seo.description);
+  output = setMeta(output, "name", "twitter:image", seo.image || `${SITE_ORIGIN}/assets/trending-photo.svg`);
+  output = setCanonical(output, seo.canonical);
+  output = setSchema(output, seo.schema, seo.schemaId || "seoSchema");
+  return output;
+}
+
+export async function serveSeoPage(context, assetPath, seo, options = {}) {
+  const asset = await getAsset(context, assetPath);
+  if (!asset.ok) return new Response("Page template not found.", { status: 500 });
+  let html = applySeo(await asset.text(), seo);
+  if (!/<base\b/i.test(html)) html = html.replace(/<head\b[^>]*>/i, match => `${match}\n<base href="/">`);
+  if (options.sapuaDetail) {
+    html = html
+      .replace('<section id="sapuaCollectionView">', '<section id="sapuaCollectionView" hidden>')
+      .replace('<section id="sapuaDetailView" hidden>', '<section id="sapuaDetailView">')
+      .replace(/<h1 id="sapuaDetailTitle" class="sapua-detail-title">[\s\S]*?<\/h1>/i, `<h1 id="sapuaDetailTitle" class="sapua-detail-title">${htmlEscape(options.sapuaDetail.title)}</h1>`)
+      .replace(/<p id="sapuaDetailDescription" class="sapua-detail-description">[\s\S]*?<\/p>/i, `<p id="sapuaDetailDescription" class="sapua-detail-description">${htmlEscape(options.sapuaDetail.description || "")}</p>`)
+      .replace(/<img id="sapuaDetailPhoto"[^>]*>/i, `<img id="sapuaDetailPhoto" class="sapua-detail-photo" src="${htmlEscape(options.sapuaDetail.image || "")}" alt="${htmlEscape(options.sapuaDetail.title)}" loading="eager" fetchpriority="high" decoding="async">`);
+  }
+  if (options.fallbackHtml) html = html.replace(/<body\b[^>]*>/i, match => `${match}\n<noscript>${options.fallbackHtml}</noscript>`);
+  const headers = new Headers(asset.headers);
+  headers.set("Content-Type", "text/html; charset=utf-8");
+  headers.set("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=300");
+  return new Response(html, { status: 200, headers });
+}
+
+export function notFound() {
+  return new Response("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Page not found | AI Artist Craft</title></head><body><h1>Page not found</h1><p>This prompt may have been unpublished or the URL is incorrect.</p><a href=\"/\">Return to AI Artist Craft</a></body></html>", {
+    status: 404,
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }
+  });
+}
+
+export function temporaryError() {
+  return new Response("Temporarily unable to load this page. Please try again shortly.", {
+    status: 503,
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "Retry-After": "60" }
+  });
+}
+
+export function parseIdFromSlug(value) {
+  const match = String(value || "").match(/-(\d+)$/);
+  return match ? { id: match[1], slug: String(value).slice(0, -(match[1].length + 1)) } : null;
+}
+
+export function redirectToCanonical(context, canonical) {
+  const url = new URL(canonical, context.request.url);
+  return Response.redirect(url.toString(), 301);
+}

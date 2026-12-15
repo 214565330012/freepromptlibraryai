@@ -1,0 +1,64 @@
+import { categoryPath, fetchRows, makeDescription, notFound, parseIdFromSlug, promptPath, redirectToCanonical, serveSeoPage, temporaryError } from "../_shared/seo.js";
+
+export async function onRequestGet(context) {
+  try {
+    const parsed = parseIdFromSlug(context.params.slug);
+    if (!parsed) return notFound();
+    const categoryRows = await fetchRows("prompt_categories", `select=id,name,name_hi,updated_at,is_published&id=eq.${encodeURIComponent(parsed.id)}&is_published=eq.true&limit=1`);
+    const category = categoryRows[0];
+    if (!category) return notFound();
+    const canonical = categoryPath(category);
+    if (canonical !== new URL(context.request.url).pathname) return redirectToCanonical(context, canonical);
+
+    let linkRows = [];
+    try {
+      linkRows = await fetchRows("prompt_category_items", `select=prompt_id&category_id=eq.${encodeURIComponent(category.id)}&limit=1000`);
+    } catch (linkError) {
+      console.warn("Category prompt-link lookup unavailable; using category-name fallback.", linkError);
+    }
+    const linkedIds = [...new Set((linkRows || []).map(row => String(row.prompt_id)).filter(value => /^\d+$/.test(value)))];
+    let prompts = [];
+    if (linkedIds.length) {
+      const inList = linkedIds.join(",");
+      prompts = await fetchRows("prompts", `select=id,title,type,category,about_text,prompt_en,image_url,thumbnail_url,updated_at&status=eq.published&id=in.(${inList})&limit=1000`);
+    }
+    // Keep the category-name fallback in sync with the browser renderer, which includes
+    // both explicitly linked prompts and prompts whose category field matches the name.
+    const namedPrompts = await fetchRows("prompts", `select=id,title,type,category,about_text,prompt_en,image_url,thumbnail_url,updated_at&status=eq.published&category=eq.${encodeURIComponent(category.name)}&limit=1000`);
+    const byId = new Map();
+    [...prompts, ...namedPrompts].forEach(prompt => byId.set(String(prompt.id), prompt));
+    prompts = [...byId.values()].sort((a, b) => Number(a.id) - Number(b.id));
+    const title = `${category.name} AI Photo & Video Prompts | AI Artist Craft`;
+    const description = makeDescription(`Explore free ${category.name} AI photo and video prompts. Browse examples, open individual prompt pages, and copy prompts to create your own AI images and videos.`, `Browse ${category.name} prompts on AI Artist Craft.`);
+    const itemList = prompts.map((prompt, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: prompt.title,
+      url: `https://aiartistcraft.com${promptPath(prompt)}`
+    }));
+    const schema = {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: title,
+      description,
+      url: `https://aiartistcraft.com${canonical}`,
+      isPartOf: { "@type": "WebSite", name: "AI Artist Craft", url: "https://aiartistcraft.com/" },
+      mainEntity: { "@type": "ItemList", numberOfItems: itemList.length, itemListElement: itemList }
+    };
+    const cards = prompts.map(prompt => {
+      const url = `https://aiartistcraft.com${promptPath(prompt)}`;
+      const summary = makeDescription(prompt.about_text || prompt.prompt_en, `${prompt.title} AI prompt`, 170);
+      const image = prompt.thumbnail_url || prompt.image_url;
+      return `<article><a href="${escapeHtml(url)}">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(prompt.title)}" loading="lazy">` : ""}<h2>${escapeHtml(prompt.title)}</h2><p>${escapeHtml(summary)}</p></a></article>`;
+    }).join("");
+    const fallbackHtml = `<main><h1>${escapeHtml(category.name)} AI Prompts</h1><p>${escapeHtml(description)}</p><section>${cards}</section></main>`;
+    return await serveSeoPage(context, "/category.html", { title, description, canonical: `https://aiartistcraft.com${canonical}`, type: "website", schema, schemaId: "categorySchema" }, { fallbackHtml });
+  } catch (error) {
+    console.error("Category SEO route failed", error);
+    return temporaryError();
+  }
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+}

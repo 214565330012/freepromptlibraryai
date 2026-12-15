@@ -1,32 +1,16 @@
-const SUPABASE_URL = "https://poktxcaedrrhwfgbiosz.supabase.co";
-const SUPABASE_KEY = "sb_publishable_4fKPJL2HrWg0-TI90Y2uLw_VyM5xtHn";
-const SITE_ORIGIN = "https://aiartistcraft.com";
+import { categoryPath, fetchRows, promptPath, sapuaPath, SITE_ORIGIN } from "./_shared/seo.js";
 
 function xmlEscape(value) {
-  return String(value ?? "").replace(/[<>&'"]/g, ch => ({
+  return String(value ?? "").replace(/[<>&'"]/g, char => ({
     "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;"
-  })[ch]);
-}
-
-function slugify(value) {
-  return String(value ?? "")
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  })[char]);
 }
 
 async function fetchAll(table, query) {
   const rows = [];
   const pageSize = 1000;
   for (let offset = 0; ; offset += pageSize) {
-    const url = `${SUPABASE_URL}/rest/v1/${table}?${query}&limit=${pageSize}&offset=${offset}`;
-    const response = await fetch(url, {
-      headers: { apikey: SUPABASE_KEY, Accept: "application/json" }
-    });
-    if (!response.ok) throw new Error(`Supabase ${table} request failed: ${response.status}`);
-    const batch = await response.json();
+    const batch = await fetchRows(table, `${query}&limit=${pageSize}&offset=${offset}`);
     rows.push(...batch);
     if (batch.length < pageSize) break;
   }
@@ -44,16 +28,16 @@ function urlEntry(loc, lastmod) {
 export async function onRequestGet() {
   try {
     const [prompts, categories, sapuaItems] = await Promise.all([
-      fetchAll("prompts", "select=id,updated_at&status=eq.published"),
+      fetchAll("prompts", "select=id,title,type,updated_at&status=eq.published"),
       fetchAll("prompt_categories", "select=id,name,updated_at&is_published=eq.true"),
-      fetchAll("sapua_items", "select=id,updated_at&is_published=eq.true")
+      fetchAll("sapua_items", "select=id,title,updated_at&is_published=eq.true")
     ]);
 
     const entries = new Map();
     const add = (path, updatedAt) => {
       const loc = `${SITE_ORIGIN}${path}`;
-      const old = entries.get(loc);
-      if (!old || (updatedAt && (!old.updatedAt || Date.parse(updatedAt) > Date.parse(old.updatedAt)))) {
+      const existing = entries.get(loc);
+      if (!existing || (updatedAt && (!existing.updatedAt || Date.parse(updatedAt) > Date.parse(existing.updatedAt)))) {
         entries.set(loc, { loc, updatedAt });
       }
     };
@@ -62,6 +46,7 @@ export async function onRequestGet() {
     add("/all-prompts.html");
     add("/all-prompts.html?view=photo");
     add("/all-prompts.html?view=celebration");
+    add("/category.html");
     add("/sapua.html");
     add("/story.html");
     for (const slug of ["about", "contact", "privacy", "terms", "disclaimer", "dmca"]) {
@@ -69,18 +54,18 @@ export async function onRequestGet() {
     }
 
     for (const prompt of prompts) {
-      if (prompt.id !== null && prompt.id !== undefined) {
-        add(`/prompt.html?id=${encodeURIComponent(prompt.id)}`, prompt.updated_at);
+      if (prompt.id !== null && prompt.id !== undefined && prompt.title) {
+        add(promptPath(prompt), prompt.updated_at);
       }
     }
     for (const category of categories) {
       if (category.id !== null && category.id !== undefined && category.name) {
-        add(`/category.html?id=${encodeURIComponent(category.id)}&slug=${encodeURIComponent(slugify(category.name))}`, category.updated_at);
+        add(categoryPath(category), category.updated_at);
       }
     }
     for (const item of sapuaItems) {
-      if (item.id !== null && item.id !== undefined) {
-        add(`/sapua.html?id=${encodeURIComponent(item.id)}`, item.updated_at);
+      if (item.id !== null && item.id !== undefined && item.title) {
+        add(sapuaPath(item), item.updated_at);
       }
     }
 
@@ -92,13 +77,14 @@ export async function onRequestGet() {
     return new Response(body, {
       headers: {
         "Content-Type": "application/xml; charset=utf-8",
-        "Cache-Control": "public, max-age=300, s-maxage=300"
+        "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600"
       }
     });
   } catch (error) {
+    console.error("Sitemap generation failed", error);
     return new Response("Sitemap generation failed. Please try again later.", {
       status: 503,
-      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "Retry-After": "60" }
     });
   }
 }

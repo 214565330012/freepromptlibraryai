@@ -49,7 +49,7 @@ function palette(prompt) {
 
 function renderCard(prompt, newTag = false) {
   const colors = palette(prompt);
-  const detailUrl = `prompt.html?id=${encodeURIComponent(prompt.id)}`;
+  const detailUrl = window.FPLCategoryUtils?.promptPath(prompt) || `/photo-prompts/${String(prompt.title||'prompt').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}-${encodeURIComponent(prompt.id)}`;
   const displayTitle = currentSiteLanguage === 'hi' && prompt.title_hi ? prompt.title_hi : prompt.title;
   const displayPrompt = currentSiteLanguage === 'hi' && prompt.prompt_hi ? prompt.prompt_hi : (prompt.content_text || prompt.prompt_en || '');
   return `<a class="prompt-card" href="${detailUrl}" aria-label="Open ${escapeText(displayTitle)} prompt">
@@ -251,7 +251,7 @@ async function loadCustomHomepageSections(){
       }
       return (Array.isArray(items)?items:[]).map(item=>{
         const imageUrl=item.image_url||'';
-        return `<a class="prompt-card custom-home-card" href="${item.prompt_id?`prompt.html?id=${encodeURIComponent(item.prompt_id)}`:'#latest'}">
+        return `<a class="prompt-card custom-home-card" href="${item.prompt_id?(PROMPT_DATA.find(p=>Number(p.id)===Number(item.prompt_id))?(window.FPLCategoryUtils?.promptPath(PROMPT_DATA.find(p=>Number(p.id)===Number(item.prompt_id)))||`prompt.html?id=${encodeURIComponent(item.prompt_id)}`):`prompt.html?id=${encodeURIComponent(item.prompt_id)}`):'#latest'}">
           <div class="card-image custom-home-card-image">${imageUrl?`<img data-fpl-src="${escapeText(imageUrl)}" alt="${escapeText(item.title||'Collection image')}" loading="lazy" decoding="async" width="640" height="360">`:'<span class="card-image-placeholder">✦</span>'}</div>
           <div class="card-body"><h3>${escapeText(item.title||'')}</h3><p>${escapeText(item.description||'')}</p><span class="get-prompt">Get Prompt →</span></div>
         </a>`;
@@ -434,7 +434,7 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
         const title=card.title||linked?.title||`Trending card ${index+1}`;
         const image=card.image||linked?.thumbnail_url||linked?.image_url||'';
         const description=card.subtitle||String(linked?.content_text||linked?.prompt_en||linked?.about_text||'').replace(/\s+/g,' ').trim().slice(0,190);
-        let href=index===0?'sapua.html':(linked?`prompt.html?id=${encodeURIComponent(linked.id)}`:(card.url||'#latest'));
+        let href=index===0?'sapua.html':(linked?(window.FPLCategoryUtils?.promptPath(linked)||`prompt.html?id=${encodeURIComponent(linked.id)}`):(card.url||'#latest'));
         // The second and third collection cards always open their dedicated filtered pages.
         const action=String(card.action||card.key||'').toLowerCase();
         if(index===1 && !linked) href='all-prompts.html?view=photo';
@@ -484,7 +484,7 @@ async function loadHomepageSapuaPreview(){
     const items=data||[];
     host.innerHTML=items.length?items.map(item=>{
       const image=item.thumbnail_url||item.image_url||'';
-      return `<a class="home-sapua-card" href="sapua.html?id=${encodeURIComponent(item.id)}" aria-label="Get prompt: ${escapeText(item.title||'Sapua Video Prompt')}">
+      return `<a class="home-sapua-card" href="${window.FPLCategoryUtils?.sapuaPath(item)||`sapua.html?id=${encodeURIComponent(item.id)}`}" aria-label="Get prompt: ${escapeText(item.title||'Sapua Video Prompt')}">
         <div class="home-sapua-card-image">${image?`<img data-fpl-src="${escapeText(image)}" alt="${escapeText(item.title||'Sapua video prompt')}" loading="lazy" decoding="async" width="640" height="1138">`:'<span class="home-sapua-image-placeholder">✦</span>'}</div>
         <div class="home-sapua-card-content"><h3>${escapeText(item.title||'Sapua Video Prompt')}</h3><span class="home-sapua-get-prompt">Get Prompt</span></div>
       </a>`;

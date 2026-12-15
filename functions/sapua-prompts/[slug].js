@@ -1,0 +1,42 @@
+import { fetchRows, makeDescription, notFound, parseIdFromSlug, redirectToCanonical, sapuaPath, serveSeoPage, temporaryError } from "../_shared/seo.js";
+
+export async function onRequestGet(context) {
+  try {
+    const parsed = parseIdFromSlug(context.params.slug);
+    if (!parsed) return notFound();
+    const rows = await fetchRows("sapua_items", `select=id,title,description,image_url,video_url,thumbnail_url,about_text,prompt_text,updated_at,is_published&id=eq.${encodeURIComponent(parsed.id)}&is_published=eq.true&limit=1`);
+    const item = rows[0];
+    if (!item) return notFound();
+    const canonical = sapuaPath(item);
+    if (canonical !== new URL(context.request.url).pathname) return redirectToCanonical(context, canonical);
+    const summary = item.description || item.about_text || `Watch the ${item.title} Sapua video example, download the character reference photo, and copy the video-generation prompt.`;
+    const description = makeDescription(summary, `Explore the ${item.title} Sapua video prompt. Watch the example, download the reference photo, and copy the prompt for AI video creation.`);
+    const title = `${item.title} | Sapua Video Prompt | AI Artist Craft`;
+    const image = item.thumbnail_url || item.image_url || "";
+    const schema = {
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      name: item.title,
+      headline: item.title,
+      description,
+      url: `https://aiartistcraft.com${canonical}`,
+      inLanguage: "en",
+      genre: "Sapua AI video prompt",
+      isAccessibleForFree: true,
+      ...(image ? { image } : {}),
+      ...(item.updated_at ? { dateModified: item.updated_at } : {})
+    };
+    const fallbackHtml = `<main><h1>${escapeHtml(item.title)}</h1><p>${escapeHtml(description)}</p>${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(item.title)} Sapua character reference" loading="lazy">` : ""}<p>Sapua video prompt and character reference.</p></main>`;
+    return await serveSeoPage(context, "/sapua.html", { title, description, canonical: `https://aiartistcraft.com${canonical}`, image, type: "article", schema, schemaId: "sapuaSchema" }, {
+      sapuaDetail: { title: item.title, description: item.description, image },
+      fallbackHtml
+    });
+  } catch (error) {
+    console.error("Sapua prompt SEO route failed", error);
+    return temporaryError();
+  }
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+}
