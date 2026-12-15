@@ -1043,7 +1043,33 @@
           .upsert({category_id:Number(selectedCategory.id), prompt_id:savedPromptId, sort_order:0}, {onConflict:'category_id,prompt_id'});
         if (linkError) throw linkError;
       }
-      closeEditor(true); await loadPrompts(); toast(id ? 'Prompt updated successfully.' : 'New prompt added at the top of the sequence.');
+      // Notify visitors only when a genuinely new prompt is published, or a draft is published.
+      const shouldNotifyVisitors = payload.status === 'published' && (!id || oldPrompt.status !== 'published');
+      let notificationMessage = '';
+      let notificationFailed = false;
+      if (shouldNotifyVisitors && savedPromptId) {
+        try {
+          const { data: sessionData } = await client.auth.getSession();
+          const accessToken = sessionData?.session?.access_token;
+          if (!accessToken) throw new Error('Admin session expired.');
+          const notifyResponse = await fetch('/api/push/send', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', authorization: `Bearer ${accessToken}` },
+            body: JSON.stringify({ promptId: savedPromptId, title: payload.title, body: 'A new prompt has just been published on AI Artist Craft.' })
+          });
+          const notifyResult = await notifyResponse.json().catch(() => ({}));
+          if (!notifyResponse.ok) throw new Error(notifyResult.error || `Notification service returned ${notifyResponse.status}.`);
+          console.info('New prompt notification result:', notifyResult);
+          notificationMessage = notifyResult.duplicate ? 'This prompt notification was already created.' : `Published. Push alerts sent to ${Number(notifyResult.sent || 0)} subscribed devices; in-site update saved.`;
+        } catch (notifyError) {
+          console.warn('Prompt was saved, but visitor notifications could not be sent:', notifyError);
+          notificationFailed = true;
+          notificationMessage = 'Prompt saved, but notification setup is incomplete. Check Cloudflare secrets and the SQL migration.';
+        }
+      }
+      closeEditor(true); await loadPrompts();
+      if (!shouldNotifyVisitors) toast(id ? 'Prompt updated successfully.' : 'New prompt saved as draft.');
+      else toast(notificationMessage || 'Prompt published. Visitor notifications have been processed.', notificationFailed);
     } catch (error) { setMessage($('#saveMessage'), error.message || 'Could not save this prompt. Check the Supabase Admin permissions and required database migrations.', true); }
     finally { button.disabled = false; }
   });
