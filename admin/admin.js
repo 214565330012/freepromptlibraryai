@@ -13,7 +13,18 @@
     homeButtonEditIndex: -1, trendEditIndex: -1, trendDraftPromptId: '', trendOriginalImageUrl: '',
     relatedCount: 0, homeCardCount: 0, recoveryEmail: '', resendTimer: null,
     otpVerificationInProgress: false, recoveryLinkInProgress: false, analytics: null, editingPrompt: null, contentBlockCount: 0,
-    siteSettings: null, complaints: [], currentPageSlug: 'about', variantImageUrls: { portrait: '', instagram: '' }, legacyPromptVariants: []
+    siteSettings: null, complaints: [], currentPageSlug: 'about', variantImageUrls: { portrait: '', instagram: '' }, legacyPromptVariants: [], sitePageSeoRows: []
+  };
+
+  const SEO_PAGE_DEFINITIONS = {
+    home: { label: 'Homepage', path: '/' },
+    all_prompts: { label: 'All Prompts Page', path: '/all-prompts.html' },
+    photo_prompts: { label: 'All Photo Prompts Page', path: '/all-prompts.html?view=photo' },
+    video_prompts: { label: 'All Video Prompts Page', path: '/all-prompts.html?view=video' },
+    celebration_prompts: { label: 'Celebration Prompts Page', path: '/all-prompts.html?view=celebration' },
+    sapua_collection: { label: 'Sapua Collection Page', path: '/sapua.html' },
+    story: { label: 'AI Story Page', path: '/story.html' },
+    category_directory: { label: 'Category Directory Page', path: '/category.html' }
   };
 
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -288,7 +299,7 @@
   });
 
   // Navigation.
-  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', media: 'Media library', homepage: 'Homepage builder', 'social-section': 'Social Media Section', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', 'sapua-howto': 'Sapua How to Use', complaints: 'Complaints & suggestions', analytics: 'Analytics' };
+  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', seo: 'SEO Manager', media: 'Media library', homepage: 'Homepage builder', 'social-section': 'Social Media Section', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', 'sapua-howto': 'Sapua How to Use', complaints: 'Complaints & suggestions', analytics: 'Analytics' };
   function switchView(view) {
     const validViews = new Set(Object.keys(viewTitles));
     const activeView = validViews.has(view) ? view : 'overview';
@@ -326,6 +337,7 @@
         if (host) host.innerHTML = `<div class="content-card empty-state"><strong>Could not load categories.</strong><br>${escapeHtml(error.message || 'Unknown error')}<br><small>Check that the V66 category SQL migration has been run and that this signed-in account is an authorised admin.</small></div>`;
       });
     }
+    if (activeView === 'seo') loadSitePageSeo();
     if (activeView === 'media') renderMedia();
     if (activeView === 'homepage') { loadHomeSections(); loadHomepageSettings(); loadContentPage($('#contentPageSlug').value || 'about'); }
     if (activeView === 'social-section') loadSocialSectionSettings();
@@ -430,6 +442,61 @@
 
   }
 
+  function renderSitePageSeoForm() {
+    const key = $('#seoPageKey')?.value || 'home';
+    const definition = SEO_PAGE_DEFINITIONS[key] || SEO_PAGE_DEFINITIONS.home;
+    const row = state.sitePageSeoRows.find(item => item.page_key === key) || {};
+    $('#seoPagePathNote').textContent = `Page URL: ${row.page_path || definition.path}`;
+    $('#pageSeoTitleEn').value = row.seo_title_en || '';
+    $('#pageSeoTitleHi').value = row.seo_title_hi || '';
+    $('#pageSeoDescriptionEn').value = row.seo_description_en || '';
+    $('#pageSeoDescriptionHi').value = row.seo_description_hi || '';
+    $('#pageSeoSearchPhrases').value = row.seo_search_phrases || '';
+    setMessage($('#sitePageSeoMessage'), row.updated_at ? `Last saved: ${new Date(row.updated_at).toLocaleString()}` : 'No custom SEO settings saved for this page yet.');
+  }
+  async function loadSitePageSeo() {
+    const message = $('#sitePageSeoMessage');
+    setMessage(message, 'Loading page SEO settings…');
+    try {
+      const { data, error } = await client.from('site_page_seo').select('*').order('page_key');
+      if (error) throw error;
+      state.sitePageSeoRows = data || [];
+      renderSitePageSeoForm();
+    } catch (error) {
+      setMessage(message, `SEO Manager database setup is incomplete: ${error.message || 'Could not load settings.'} Run supabase/seo-admin-manager-migration.sql in Supabase SQL Editor, then refresh Admin.`, true);
+    }
+  }
+  $('#seoPageKey')?.addEventListener('change', renderSitePageSeoForm);
+  $('#sitePageSeoForm')?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = $('#saveSitePageSeoBtn');
+    button.disabled = true;
+    setMessage($('#sitePageSeoMessage'), 'Saving page SEO…');
+    try {
+      const key = $('#seoPageKey').value;
+      const definition = SEO_PAGE_DEFINITIONS[key];
+      if (!definition) throw new Error('Choose a valid website page.');
+      const payload = {
+        page_key: key,
+        page_label: definition.label,
+        page_path: definition.path,
+        seo_title_en: $('#pageSeoTitleEn').value.trim(),
+        seo_title_hi: $('#pageSeoTitleHi').value.trim(),
+        seo_description_en: $('#pageSeoDescriptionEn').value.trim(),
+        seo_description_hi: $('#pageSeoDescriptionHi').value.trim(),
+        seo_search_phrases: $('#pageSeoSearchPhrases').value.trim(),
+        updated_at: new Date().toISOString()
+      };
+      const { data, error } = await client.from('site_page_seo').upsert(payload, { onConflict: 'page_key' }).select('*').single();
+      if (error) throw error;
+      state.sitePageSeoRows = [...state.sitePageSeoRows.filter(item => item.page_key !== key), data];
+      renderSitePageSeoForm();
+      toast('Page SEO settings saved.');
+    } catch (error) {
+      setMessage($('#sitePageSeoMessage'), error.message || 'Could not save page SEO settings.', true);
+    } finally { button.disabled = false; }
+  });
+
   function populatePromptCategorySelect(selectedValue = '') {
     const select = $('#category');
     if (!select) return;
@@ -494,6 +561,11 @@
     $('#categoryRecordId').value = category?.id || '';
     $('#categoryEditorTitle').textContent = category ? `Edit category: ${category.name}` : 'Add category';
     $('#categoryName').value = category?.name || '';
+    $('#categorySeoTitleEn').value = category?.seo_title_en || '';
+    $('#categorySeoTitleHi').value = category?.seo_title_hi || '';
+    $('#categorySeoDescriptionEn').value = category?.seo_description_en || '';
+    $('#categorySeoDescriptionHi').value = category?.seo_description_hi || '';
+    $('#categorySeoSearchPhrases').value = category?.seo_search_phrases || '';
     $('#categoryPublished').checked = category ? !!category.is_published : true;
     $('#categoryPromptSearch').value = '';
     const selected = state.categoryAssignments[String(category?.id || '')] || [];
@@ -514,6 +586,11 @@
       const payload = {
         name: $('#categoryName').value.trim(),
         name_hi: '',
+        seo_title_en: $('#categorySeoTitleEn').value.trim(),
+        seo_title_hi: $('#categorySeoTitleHi').value.trim(),
+        seo_description_en: $('#categorySeoDescriptionEn').value.trim(),
+        seo_description_hi: $('#categorySeoDescriptionHi').value.trim(),
+        seo_search_phrases: $('#categorySeoSearchPhrases').value.trim(),
         is_published: $('#categoryPublished').checked
       };
       if (!payload.name) throw new Error('Enter a category name.');
@@ -793,6 +870,11 @@
     if (prompt) {
       $('#promptId').value = prompt.id;
       $('#title').value = prompt.title || '';
+      $('#promptSeoTitleEn').value = prompt.seo_title_en || '';
+      $('#promptSeoTitleHi').value = prompt.seo_title_hi || '';
+      $('#promptSeoDescriptionEn').value = prompt.seo_description_en || '';
+      $('#promptSeoDescriptionHi').value = prompt.seo_description_hi || '';
+      $('#promptSeoSearchPhrases').value = prompt.seo_search_phrases || '';
       $('#type').value = prompt.type || 'Photo';
       $('#category').value = prompt.category || '';
       $('#aboutText').value = prompt.about_text || '';
@@ -1020,6 +1102,9 @@
       const oldPrompt = state.editingPrompt || {};
       const payload = {
         title: $('#title').value.trim(), title_hi: '', type: $('#type').value, category: $('#category').value.trim() || 'General',
+        seo_title_en: $('#promptSeoTitleEn').value.trim(), seo_title_hi: $('#promptSeoTitleHi').value.trim(),
+        seo_description_en: $('#promptSeoDescriptionEn').value.trim(), seo_description_hi: $('#promptSeoDescriptionHi').value.trim(),
+        seo_search_phrases: $('#promptSeoSearchPhrases').value.trim(),
         prompt_en: promptText, prompt_hi: '', content_text: promptText, about_text: $('#aboutText').value.trim(), thumbnail_about_text: $('#thumbnailAboutText').value.trim(), how_to_use: $('#howToUse').value.trim() || DEFAULT_HOW_TO_USE, show_how_to_use: $('#showHowToUse').checked,
         // Preserve legacy arrays for prompts created before the ordered section builder existed.
         prompt_variants: promptVariants,
@@ -1505,6 +1590,11 @@ HINDI
     $('#sapuaEditorForm').reset();$('#sapuaRecordId').value=item?.id||'';
     $('#sapuaEditorHeading').textContent=item?'Edit Sapua card':'Add Sapua card';
     $('#sapuaTitle').value=item?.title||DEFAULT_SAPUA_TITLE;
+    $('#sapuaSeoTitleEn').value=item?.seo_title_en||'';
+    $('#sapuaSeoTitleHi').value=item?.seo_title_hi||'';
+    $('#sapuaSeoDescriptionEn').value=item?.seo_description_en||'';
+    $('#sapuaSeoDescriptionHi').value=item?.seo_description_hi||'';
+    $('#sapuaSeoSearchPhrases').value=item?.seo_search_phrases||'';
     $('#sapuaDescription').value=item?.description||'Create a funny Sapua video with Google Flow AI.';
     $('#sapuaImage').value=item?.image_url||DEFAULT_SAPUA_IMAGE_URL;
     $('#sapuaImageFile').value='';$('#sapuaThumbnailFile').value='';
@@ -1567,7 +1657,7 @@ HINDI
           contentSections.push({heading,description,link_title:linkTitle,link_url:linkUrl,video_url:sectionVideoUrl,image_url:sectionImage});
         }
       }
-      const record={title:$('#sapuaTitle').value.trim(),description:$('#sapuaDescription').value.trim(),image_url:imageUrl,video_url:$('#sapuaVideo').value.trim(),thumbnail_url:thumbnailUrl,about_text:$('#sapuaAbout').value.trim()||DEFAULT_SAPUA_ABOUT,prompt_text:$('#sapuaPrompt').value.trim()||DEFAULT_SAPUA_PROMPT,content_sections:contentSections,is_published:$('#sapuaPublished').checked};
+      const record={title:$('#sapuaTitle').value.trim(),description:$('#sapuaDescription').value.trim(),seo_title_en:$('#sapuaSeoTitleEn').value.trim(),seo_title_hi:$('#sapuaSeoTitleHi').value.trim(),seo_description_en:$('#sapuaSeoDescriptionEn').value.trim(),seo_description_hi:$('#sapuaSeoDescriptionHi').value.trim(),seo_search_phrases:$('#sapuaSeoSearchPhrases').value.trim(),image_url:imageUrl,video_url:$('#sapuaVideo').value.trim(),thumbnail_url:thumbnailUrl,about_text:$('#sapuaAbout').value.trim()||DEFAULT_SAPUA_ABOUT,prompt_text:$('#sapuaPrompt').value.trim()||DEFAULT_SAPUA_PROMPT,content_sections:contentSections,is_published:$('#sapuaPublished').checked};
       const id=$('#sapuaRecordId').value;
       let query;
       if(id){

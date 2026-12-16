@@ -58,7 +58,7 @@
     try {
       const [promptResult, categoryResult] = await Promise.all([
         client.from('prompts').select('*').eq('status', 'published').order('sort_order', {ascending:true}).order('id', {ascending:false}),
-        client.from('prompt_categories').select('id,name,is_published,sort_order').eq('is_published', true).order('sort_order').order('name')
+        client.from('prompt_categories').select('*').eq('is_published', true).order('sort_order').order('name')
       ]);
       if (promptResult.error) throw promptResult.error;
       if (categoryResult.error) throw categoryResult.error;
@@ -90,8 +90,8 @@
       title.textContent = category.name;
       desc.textContent = `Explore all published prompts in ${category.name.toLowerCase()}.`;
       const canonical = `${location.origin}${utils.categoryPath(category)}`;
-      const categoryTitle = `${category.name} AI Photo & Video Prompts | AI Artist Craft`;
-      const categoryDescription = `Explore free ${category.name} AI photo and video prompts. Browse examples, open individual prompt pages, and copy prompts to create your own AI images and videos.`;
+      const categoryTitle = category.seo_title_en || category.seo_title_hi || `${category.name} AI Photo Prompts Copy-Paste | AI Artist Craft`;
+      const categoryDescription = category.seo_description_en || category.seo_description_hi || `Explore free ${category.name} AI photo and video prompts. Browse examples, open individual prompt pages, and copy prompts to create your own AI images and videos.`;
       document.title = categoryTitle;
       const setMeta = (selector, attr, key, value) => {
         let node = document.querySelector(selector);

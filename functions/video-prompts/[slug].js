@@ -4,15 +4,15 @@ export async function onRequestGet(context) {
   try {
     const parsed = parseIdFromSlug(context.params.slug);
     if (!parsed) return notFound();
-    const rows = await fetchRows("prompts", `select=id,title,title_hi,type,category,about_text,thumbnail_about_text,content_text,prompt_en,image_url,thumbnail_url,updated_at,status&id=eq.${encodeURIComponent(parsed.id)}&status=eq.published&limit=1`);
+    const rows = await fetchRows("prompts", `select=id,title,title_hi,type,category,about_text,thumbnail_about_text,content_text,prompt_en,image_url,thumbnail_url,updated_at,status,seo_title_en,seo_title_hi,seo_description_en,seo_description_hi,seo_search_phrases&id=eq.${encodeURIComponent(parsed.id)}&status=eq.published&limit=1`);
     const item = rows[0];
     if (!item) return notFound();
     if (!String(item.type || "").toLowerCase().includes("video")) return redirectToCanonical(context, promptPath(item));
     const canonical = promptPath(item);
     if (canonical !== new URL(context.request.url).pathname) return redirectToCanonical(context, canonical);
     const summary = item.about_text || item.thumbnail_about_text || item.content_text || item.prompt_en;
-    const description = makeDescription(summary, `Explore the ${item.title} AI video prompt in ${item.category || "this collection"}. Read the details and copy the prompt on AI Artist Craft.`);
-    const title = `${item.title} | Free AI Video Prompt | AI Artist Craft`;
+    const description = makeDescription(item.seo_description_en || item.seo_description_hi || summary, `Explore the ${item.title} AI video generation prompt. Read the example and copy this free prompt for your AI video workflow on AI Artist Craft.`);
+    const title = item.seo_title_en || item.seo_title_hi || `${item.title} | Free AI Video Prompt Copy-Paste | AI Artist Craft`;
     const image = item.thumbnail_url || item.image_url || "";
     const schema = {
       "@context": "https://schema.org",

@@ -4,7 +4,7 @@ export async function onRequestGet(context) {
   try {
     const parsed = parseIdFromSlug(context.params.slug);
     if (!parsed) return notFound();
-    const categoryRows = await fetchRows("prompt_categories", `select=id,name,name_hi,updated_at,is_published&id=eq.${encodeURIComponent(parsed.id)}&is_published=eq.true&limit=1`);
+    const categoryRows = await fetchRows("prompt_categories", `select=id,name,name_hi,updated_at,is_published,seo_title_en,seo_title_hi,seo_description_en,seo_description_hi,seo_search_phrases&id=eq.${encodeURIComponent(parsed.id)}&is_published=eq.true&limit=1`);
     const category = categoryRows[0];
     if (!category) return notFound();
     const canonical = categoryPath(category);
@@ -28,8 +28,8 @@ export async function onRequestGet(context) {
     const byId = new Map();
     [...prompts, ...namedPrompts].forEach(prompt => byId.set(String(prompt.id), prompt));
     prompts = [...byId.values()].sort((a, b) => Number(a.id) - Number(b.id));
-    const title = `${category.name} AI Photo & Video Prompts | AI Artist Craft`;
-    const description = makeDescription(`Explore free ${category.name} AI photo and video prompts. Browse examples, open individual prompt pages, and copy prompts to create your own AI images and videos.`, `Browse ${category.name} prompts on AI Artist Craft.`);
+    const title = category.seo_title_en || category.seo_title_hi || `${category.name} AI Photo Prompts Copy-Paste | AI Artist Craft`;
+    const description = makeDescription(category.seo_description_en || category.seo_description_hi || `Explore free ${category.name} AI photo and video prompts. Browse examples, open individual prompt pages, and copy prompts to create your own AI images and videos.`, `Browse ${category.name} prompts on AI Artist Craft.`);
     const itemList = prompts.map((prompt, index) => ({
       "@type": "ListItem",
       position: index + 1,

@@ -76,8 +76,8 @@ HINDI
      $('#sapuaCollectionView').hidden=true;$('#sapuaDetailView').hidden=false;
      $('#sapuaDetailTitle').textContent=item.title;$('#sapuaDetailDescription').textContent=item.description||'';
      const canonical=`${location.origin}${sapuaPath(item)}`;
-     const seoTitle=`${item.title} | Sapua Video Prompt | AI Artist Craft`;
-     const seoDescription=String(item.description||item.about_text||`Explore the ${item.title} Sapua video prompt. Watch the example, download the character reference photo, and copy the prompt for AI video creation.`).replace(/\s+/g,' ').trim().slice(0,155);
+     const seoTitle=item.seo_title_en||item.seo_title_hi||`${item.title} | Free Sapua Video Prompt Copy-Paste | AI Artist Craft`;
+     const seoDescription=String(item.seo_description_en||item.seo_description_hi||item.description||item.about_text||`Explore the ${item.title} Sapua video prompt. Watch the example, download the character reference photo, and copy the prompt for AI video creation.`).replace(/\s+/g,' ').trim().slice(0,155);
      document.title=seoTitle;
      const setMeta=(selector,attr,key,value)=>{let node=document.querySelector(selector);if(!node){node=document.createElement('meta');node.setAttribute(attr,key);document.head.appendChild(node);}node.setAttribute('content',value);};
      setMeta('meta[name="description"]','name','description',seoDescription);
@@ -113,8 +113,9 @@ HINDI
      }).join('');
      $('#sapuaCopyPrompt').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(prompt);$('#sapuaCopyPrompt').textContent='Copied!';}catch(_){$('#sapuaCopyPrompt').textContent='Copy unavailable';}});
    }else{
-     const collectionTitle='Sapua Video Prompts | AI Artist Craft';
-     const collectionDescription='Explore the Sapua video prompt collection on AI Artist Craft. Open individual Sapua cards to watch examples, download character references, and copy video prompts.';
+     const seoPage = window.FPL_ACTIVE_PAGE_SEO || {};
+     const collectionTitle=seoPage.seo_title_en||seoPage.seo_title_hi||'Sapua Video Prompts | AI Artist Craft';
+     const collectionDescription=seoPage.seo_description_en||seoPage.seo_description_hi||'Explore the Sapua video prompt collection on AI Artist Craft. Open individual Sapua cards to watch examples, download character references, and copy video prompts.';
      document.title=collectionTitle;
      const setMeta=(selector,attr,key,value)=>{let node=document.querySelector(selector);if(!node){node=document.createElement('meta');node.setAttribute(attr,key);document.head.appendChild(node);}node.setAttribute('content',value);};
      setMeta('meta[name="description"]','name','description',collectionDescription);

@@ -45,6 +45,7 @@ export async function onRequestGet() {
     add("/");
     add("/all-prompts.html");
     add("/all-prompts.html?view=photo");
+    add("/all-prompts.html?view=video");
     add("/all-prompts.html?view=celebration");
     add("/category.html");
     add("/sapua.html");

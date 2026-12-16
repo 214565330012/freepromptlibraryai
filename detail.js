@@ -214,8 +214,8 @@ function renderDetail(item){
   renderExtraSections(item.extra_sections);renderRelatedCollection(item);renderContentBlocks(item.content_blocks,item);byId('detailContent').hidden=false;byId('notFound').hidden=true;
   const canonical=`${location.origin}${buildPromptPath(item)}`;
   const promptType=String(item.type||'Photo').toLowerCase();
-  const seoTitle=`${item.title} | Free AI ${promptType==='video'?'Video':'Photo'} Prompt | AI Artist Craft`;
-  const desc=String(item.about_text||item.thumbnail_about_text||item.content_text||item.prompt_en||`${item.title}: free AI ${promptType} prompt in ${item.category||'this collection'}. View details and copy the prompt.`).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,155);
+  const seoTitle=item.seo_title_en||item.seo_title_hi||`${item.title} | Free AI ${promptType==='video'?'Video':'Photo Editing'} Prompt Copy-Paste | AI Artist Craft`;
+  const desc=String(item.seo_description_en||item.seo_description_hi||item.about_text||item.thumbnail_about_text||item.content_text||item.prompt_en||`${item.title}: free AI ${promptType} prompt in ${item.category||'this collection'}. View details and copy the prompt.`).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,155);
   document.title=seoTitle;
   setPromptMeta('meta[name="description"]','name','description',desc);
   setPromptMeta('meta[property="og:title"]','property','og:title',seoTitle);

@@ -788,3 +788,41 @@ html body dialog#sapuaEditorDialog.sapua-editor-modal[open] .builder-settings-fo
 .sapua-howto-preview-card strong{font-size:11px;color:#31516d}
 .sapua-howto-preview-card p{margin:0;color:#747f94;font-size:10px;line-height:1.6}
 @media(max-width:650px){#sapuaHowToDialog[open]{width:calc(100vw - 16px);max-height:92vh}#sapuaHowToDialog .sapua-howto-dialog-form{max-height:calc(92vh - 68px);padding:13px} .sapua-howto-step-fields{grid-template-columns:1fr}.sapua-howto-dialog-form>.builder-dialog-actions{margin:0 -13px -13px;padding:12px 13px;flex-wrap:wrap}.sapua-howto-preview-grid{grid-template-columns:1fr 1fr}}
+
+/* Admin-only SEO management fields. Public website styles are untouched. */
+.admin-seo-fields {
+  width: 100%;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin: 12px 0;
+  background: var(--surface-soft, rgba(120,120,140,.035));
+  box-sizing: border-box;
+}
+.admin-seo-fields > summary {
+  cursor: pointer;
+  font-weight: 750;
+  color: var(--text, #25243a);
+  list-style: none;
+}
+.admin-seo-fields > summary::-webkit-details-marker { display: none; }
+.admin-seo-fields > summary::after { content: '＋'; float: right; color: var(--muted, #777); }
+.admin-seo-fields[open] > summary::after { content: '−'; }
+.admin-seo-fields > label {
+  display: block;
+  margin-top: 13px;
+}
+.admin-seo-fields input,
+.admin-seo-fields textarea,
+#sitePageSeoForm input,
+#sitePageSeoForm textarea,
+#sitePageSeoForm select {
+  width: 100%;
+  box-sizing: border-box;
+}
+.admin-seo-fields .helper-note { margin: 10px 0 4px; line-height: 1.55; }
+.admin-seo-fields small { display: block; margin-top: 5px; line-height: 1.45; color: var(--muted, #777); }
+.seo-manager-card { max-width: 980px; }
+#sitePageSeoForm { display: grid; gap: 14px; }
+#sitePageSeoForm .builder-help { margin: -4px 0 4px; }
+#sitePageSeoForm .builder-form-actions { margin-top: 6px; }

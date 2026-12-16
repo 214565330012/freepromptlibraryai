@@ -4,14 +4,14 @@ export async function onRequestGet(context) {
   try {
     const parsed = parseIdFromSlug(context.params.slug);
     if (!parsed) return notFound();
-    const rows = await fetchRows("sapua_items", `select=id,title,description,image_url,video_url,thumbnail_url,about_text,prompt_text,updated_at,is_published&id=eq.${encodeURIComponent(parsed.id)}&is_published=eq.true&limit=1`);
+    const rows = await fetchRows("sapua_items", `select=id,title,description,image_url,video_url,thumbnail_url,about_text,prompt_text,updated_at,is_published,seo_title_en,seo_title_hi,seo_description_en,seo_description_hi,seo_search_phrases&id=eq.${encodeURIComponent(parsed.id)}&is_published=eq.true&limit=1`);
     const item = rows[0];
     if (!item) return notFound();
     const canonical = sapuaPath(item);
     if (canonical !== new URL(context.request.url).pathname) return redirectToCanonical(context, canonical);
     const summary = item.description || item.about_text || `Watch the ${item.title} Sapua video example, download the character reference photo, and copy the video-generation prompt.`;
-    const description = makeDescription(summary, `Explore the ${item.title} Sapua video prompt. Watch the example, download the reference photo, and copy the prompt for AI video creation.`);
-    const title = `${item.title} | Sapua Video Prompt | AI Artist Craft`;
+    const description = makeDescription(item.seo_description_en || item.seo_description_hi || summary, `Explore the ${item.title} Sapua video prompt. Watch the example, download the character reference photo, and copy the prompt for AI video creation.`);
+    const title = item.seo_title_en || item.seo_title_hi || `${item.title} | Free Sapua Video Prompt Copy-Paste | AI Artist Craft`;
     const image = item.thumbnail_url || item.image_url || "";
     const schema = {
       "@context": "https://schema.org",
