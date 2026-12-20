@@ -299,7 +299,7 @@
   });
 
   // Navigation.
-  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', seo: 'SEO Manager', media: 'Media library', homepage: 'Homepage builder', 'social-section': 'Social Media Section', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', 'sapua-howto': 'Sapua How to Use', complaints: 'Complaints & suggestions', analytics: 'Website Analytics' };
+  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', seo: 'SEO Manager', media: 'Media library', homepage: 'Homepage builder', 'social-section': 'Social Media Section', trending: 'Trending Cards Management', 'home-buttons': 'Header Navigation Management', sapua: 'Sapua Collection', 'sapua-howto': 'Sapua How to Use', complaints: 'Complaints & suggestions', analytics: 'Website Analytics' };
   function switchView(view) {
     const validViews = new Set(Object.keys(viewTitles));
     const activeView = validViews.has(view) ? view : 'overview';
@@ -1338,7 +1338,7 @@
       const settings={...(data?.settings||{}),navLinks:current};
       const {error:saveError}=await client.from('site_settings').upsert({id:1,settings,updated_at:new Date().toISOString()},{onConflict:'id'});if(saveError)throw saveError;
       state.siteSettings={...(state.siteSettings||{}),...settings,navLinks:current};
-      $('#homeButtonDialog').close();renderHomeButtonsAdminList(current);toast('Homepage button saved.');
+      $('#homeButtonDialog').close();renderHomeButtonsAdminList(current);toast('Header navigation link saved.');
     }catch(error){setMessage($('#homeButtonMessage'),error.message||'Could not save homepage button.',true);}finally{button.disabled=false;}
   }
   async function removeHomeButton(index){
@@ -1349,7 +1349,7 @@
       const {data,error}=await client.from('site_settings').select('settings').eq('id',1).maybeSingle();if(error)throw error;
       const settings={...(data?.settings||{}),navLinks:current};
       const {error:saveError}=await client.from('site_settings').upsert({id:1,settings,updated_at:new Date().toISOString()},{onConflict:'id'});if(saveError)throw saveError;
-      state.siteSettings={...(state.siteSettings||{}),...settings,navLinks:current};renderHomeButtonsAdminList(current);toast('Homepage button removed.');
+      state.siteSettings={...(state.siteSettings||{}),...settings,navLinks:current};renderHomeButtonsAdminList(current);toast('Header navigation link removed.');
     }catch(error){toast(error.message||'Could not remove button.',true);}
   }
   $('#addHomeButtonBtn')?.addEventListener('click',()=>openHomeButtonEditor(-1));
