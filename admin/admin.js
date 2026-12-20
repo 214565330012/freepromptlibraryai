@@ -299,7 +299,7 @@
   });
 
   // Navigation.
-  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', seo: 'SEO Manager', media: 'Media library', homepage: 'Homepage builder', 'social-section': 'Social Media Section', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', 'sapua-howto': 'Sapua How to Use', complaints: 'Complaints & suggestions', analytics: 'Analytics' };
+  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', seo: 'SEO Manager', media: 'Media library', homepage: 'Homepage builder', 'social-section': 'Social Media Section', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', 'sapua-howto': 'Sapua How to Use', complaints: 'Complaints & suggestions', analytics: 'Website Analytics' };
   function switchView(view) {
     const validViews = new Set(Object.keys(viewTitles));
     const activeView = validViews.has(view) ? view : 'overview';
@@ -2099,12 +2099,13 @@ HINDI
   async function loadAnalytics() {
     $('#analyticsTotal').textContent = '…';
     try {
-      const [summaryResult, yearlyResult, promptResult] = await Promise.all([
-        client.rpc('get_analytics_overview'), client.rpc('get_analytics_yearly'), client.rpc('get_prompt_view_stats')
+      const [summaryResult, yearlyResult, promptResult, pageResult] = await Promise.all([
+        client.rpc('get_analytics_overview'), client.rpc('get_analytics_yearly'), client.rpc('get_prompt_view_stats'), client.rpc('get_analytics_page_stats')
       ]);
-      for (const result of [summaryResult, yearlyResult, promptResult]) if (result.error) throw result.error;
+      for (const result of [summaryResult, yearlyResult, promptResult, pageResult]) if (result.error) throw result.error;
       const summary = Array.isArray(summaryResult.data) ? summaryResult.data[0] : summaryResult.data;
-      state.analytics = { summary, yearly: yearlyResult.data || [], prompts: promptResult.data || [] };
+      state.analytics = { summary, yearly: yearlyResult.data || [], prompts: promptResult.data || [], pages: pageResult.data || [] };
+      $('#analyticsViews').textContent = number(summary.total_visits);
       $('#analyticsTotal').textContent = number(summary.total_visitors);
       $('#analyticsToday').textContent = number(summary.today_visitors);
       $('#analyticsYesterday').textContent = number(summary.yesterday_visitors);
@@ -2112,13 +2113,18 @@ HINDI
       $('#analyticsYear').textContent = number(summary.year_visitors);
       const years = [...new Set(state.analytics.yearly.map((r) => String(r.year)))].sort((a, b) => Number(b) - Number(a));
       $('#analyticsYearFilter').innerHTML = '<option value="all">All years</option>' + years.map((y) => `<option value="${y}">${y}</option>`).join('');
-      renderYearlyAnalytics(); renderPromptAnalytics();
+      renderPageAnalytics(); renderYearlyAnalytics(); renderPromptAnalytics();
     } catch (error) {
       const msg = `Analytics setup is not complete yet: ${escapeHtml(error.message || 'Could not load analytics.')}. Run supabase/admin-upgrade-migration.sql in Supabase SQL Editor, then deploy the updated website.`;
+      $('#pageAnalytics').innerHTML = `<div class="empty-state">${msg}</div>`;
       $('#yearlyAnalytics').innerHTML = `<div class="empty-state">${msg}</div>`;
       $('#promptAnalytics').innerHTML = `<div class="empty-state">${msg}</div>`;
-      ['#analyticsTotal', '#analyticsToday', '#analyticsYesterday', '#analyticsMonth', '#analyticsYear'].forEach((s) => $(s).textContent = '—');
+      ['#analyticsViews', '#analyticsTotal', '#analyticsToday', '#analyticsYesterday', '#analyticsMonth', '#analyticsYear'].forEach((s) => $(s).textContent = '—');
     }
+  }
+  function renderPageAnalytics() {
+    const rows = state.analytics?.pages || [];
+    $('#pageAnalytics').innerHTML = rows.length ? `<table class="analytics-table"><thead><tr><th>Page URL</th><th>Page views</th><th>Visitors</th></tr></thead><tbody>${rows.map((r) => `<tr><td><a href="${escapeHtml(r.page_path)}" target="_blank" rel="noopener">${escapeHtml(r.page_path)}</a></td><td>${number(r.views)}</td><td>${number(r.visitors)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">No page views have been recorded yet.</div>';
   }
   function renderYearlyAnalytics() {
     const rows = state.analytics?.yearly || [];
