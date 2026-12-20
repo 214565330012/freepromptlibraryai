@@ -46,14 +46,16 @@
   }
   $('#complaintForm').addEventListener('submit',async event=>{
     event.preventDefault();
-    const button=$('.complaint-submit');button.disabled=true;setStatus('Sending your message…');
+    const button=$('.complaint-submit');button.disabled=true;setStatus('Submitting your complaint…');
     try{
-      if(!client)throw new Error('Connection unavailable. Please try again later.');
       if($('#complaintWebsite').value.trim()) { setStatus('Thank you. Your message has been received.'); $('#complaintForm').reset(); return; }
-      const payload={name:$('#complaintName').value.trim(),email:$('#complaintEmail').value.trim(),subject:$('#complaintSubject').value.trim(),message:$('#complaintMessage').value.trim(),status:'new'};
-      const {error}=await client.from('complaints').insert(payload);if(error)throw error;
-      $('#complaintForm').reset();setStatus('Thank you. Your message has been sent successfully.');
-    }catch(error){setStatus(error.message||'Could not send your message. Please try again.',true);}finally{button.disabled=false;}
+      const payload={name:$('#complaintName').value.trim(),email:$('#complaintEmail').value.trim(),subject:$('#complaintSubject').value.trim(),message:$('#complaintMessage').value.trim(),website:$('#complaintWebsite').value.trim()};
+      const response=await fetch('/api/complaints/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Could not submit your complaint.');
+      $('#complaintForm').reset();
+      setStatus(`Complaint submitted successfully. Your Complaint Number is ${result.complaint_number}. Please save this number. ${result.email_sent?'A confirmation email has been sent.':'Email confirmation could not be sent; please save your number.'}`);
+      const note=document.createElement('p');note.className='complaint-ticket-success';note.textContent=`Your Complaint Number: ${result.complaint_number}`;$('#complaintStatus').after(note);
+    }catch(error){setStatus(error.message||'Could not send your complaint. Please try again.',true);}finally{button.disabled=false;}
   });
   setupTheme();loadPage().catch(error=>{console.error('Information page load failed:',error);$('#contentPageTitle').textContent=pageTitles[slug]||'Information';$('#contentPageSections').innerHTML=`<p class="page-load-error">${esc(error.message||'Could not load this page. Please try again later.')}</p>`;});
 })();

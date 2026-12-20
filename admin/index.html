@@ -70,7 +70,7 @@
         <button class="nav-item" type="button" data-view="homepage"><span class="nav-icon">▦</span><span>Homepage builder</span></button>
         <button class="nav-item" type="button" data-view="social-section"><span class="nav-icon">◎</span><span>Social Media Section</span></button>
         <button class="nav-item" type="button" data-view="trending"><span class="nav-icon">✦</span><span>Trending Cards Management</span></button>
-        <button class="nav-item" type="button" data-view="home-buttons"><span class="nav-icon">☷</span><span>Header Navigation Management</span></button>
+        <button class="nav-item" type="button" data-view="home-buttons"><span class="nav-icon">☷</span><span>Homepage Buttons Management</span></button>
         <button class="nav-item" type="button" data-view="sapua"><span class="nav-icon">▶</span><span>Sapua Collection</span></button>
         <button class="nav-item" type="button" data-view="sapua-howto"><span class="nav-icon">☷</span><span>Sapua How to Use</span></button>
         <button class="nav-item" type="button" data-view="complaints"><span class="nav-icon">✉</span><span>Complaints</span><span class="nav-count" id="navComplaintCount">0</span></button>
@@ -216,7 +216,7 @@
         </section>
 
         <section class="view-panel" data-panel="home-buttons">
-          <div class="page-heading"><div><div class="eyebrow">SITEWIDE HEADER NAVIGATION</div><h1>Header Navigation Management</h1><p>Manage additional site-wide header links. Home, Sapua Video Prompt, Photo Prompt and Category are fixed core links shown on every public page; use Add new button for extra links.</p></div><button class="btn btn-primary" id="addHomeButtonBtn" type="button">＋ Add new button</button></div>
+          <div class="page-heading"><div><div class="eyebrow">HOMEPAGE HERO NAVIGATION</div><h1>Homepage Buttons Management</h1><p>Edit the four main homepage buttons, choose which page or prompt they open, and add more buttons when needed. Video Prompts opens the Sapua video collection; AI Story Prompt opens the Coming Soon page by default.</p></div><button class="btn btn-primary" id="addHomeButtonBtn" type="button">＋ Add new button</button></div>
           <div id="homeButtonsAdminList" class="home-buttons-admin-list"></div>
           <dialog id="homeButtonDialog" class="builder-edit-dialog">
             <div class="builder-dialog-head"><div><span class="eyebrow">HOMEPAGE BUTTON</span><h2 id="homeButtonDialogTitle">Edit homepage button</h2></div><button class="builder-dialog-close" type="button" id="closeHomeButtonDialog" aria-label="Close">×</button></div>
@@ -283,7 +283,7 @@
         </section>
 
         <section class="view-panel" data-panel="homepage">
-          <div class="page-heading"><div><div class="eyebrow">PUBLIC WEBSITE CONTENT</div><h1>Homepage builder</h1><p>Control the hero, search, information pages, footer, social links and custom homepage sections. Edit the main buttons separately in Header Navigation Management.</p></div></div>
+          <div class="page-heading"><div><div class="eyebrow">PUBLIC WEBSITE CONTENT</div><h1>Homepage builder</h1><p>Control the hero, search, information pages, footer, social links and custom homepage sections. Edit the main buttons separately in Homepage Buttons Management.</p></div></div>
 
           <section class="content-card homepage-builder-card">
             <div class="card-heading"><div><h2>Header and search controls</h2><p>Edit the two large homepage headings, subtitle, fonts and search button appearance.</p></div></div>
@@ -373,7 +373,7 @@
         </section>
 
         <section class="view-panel" data-panel="complaints">
-          <div class="page-heading"><div><div class="eyebrow">VISITOR MESSAGES</div><h1>Complaints &amp; suggestions</h1><p>Messages submitted from the homepage and Contact Us page.</p></div><button class="btn btn-secondary" type="button" id="refreshComplaintsBtn">↻ Refresh</button></div>
+          <div class="page-heading"><div><div class="eyebrow">VISITOR MESSAGES</div><h1>Complaints &amp; suggestions</h1><p>View the full visitor message, update its status and reply. Customers can track replies using their complaint number.</p></div><button class="btn btn-secondary" type="button" id="refreshComplaintsBtn">↻ Refresh</button></div>
           <div class="metric-grid complaints-metrics"><article class="metric-card"><div class="metric-label">TOTAL MESSAGES</div><strong id="complaintsTotal">—</strong></article><article class="metric-card"><div class="metric-label">NEW</div><strong id="complaintsNew">—</strong></article><article class="metric-card"><div class="metric-label">IN PROGRESS</div><strong id="complaintsProgress">—</strong></article><article class="metric-card"><div class="metric-label">RESOLVED</div><strong id="complaintsResolved">—</strong></article></div>
           <section class="content-card complaints-list-card"><div id="complaintsList" class="complaints-list"><div class="loading-row">Loading complaints…</div></div></section>
         </section>

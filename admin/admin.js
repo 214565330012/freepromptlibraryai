@@ -299,7 +299,7 @@
   });
 
   // Navigation.
-  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', seo: 'SEO Manager', media: 'Media library', homepage: 'Homepage builder', 'social-section': 'Social Media Section', trending: 'Trending Cards Management', 'home-buttons': 'Header Navigation Management', sapua: 'Sapua Collection', 'sapua-howto': 'Sapua How to Use', complaints: 'Complaints & suggestions', analytics: 'Website Analytics' };
+  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', seo: 'SEO Manager', media: 'Media library', homepage: 'Homepage builder', 'social-section': 'Social Media Section', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', 'sapua-howto': 'Sapua How to Use', complaints: 'Complaints & suggestions', analytics: 'Website Analytics' };
   function switchView(view) {
     const validViews = new Set(Object.keys(viewTitles));
     const activeView = validViews.has(view) ? view : 'overview';
@@ -1338,7 +1338,7 @@
       const settings={...(data?.settings||{}),navLinks:current};
       const {error:saveError}=await client.from('site_settings').upsert({id:1,settings,updated_at:new Date().toISOString()},{onConflict:'id'});if(saveError)throw saveError;
       state.siteSettings={...(state.siteSettings||{}),...settings,navLinks:current};
-      $('#homeButtonDialog').close();renderHomeButtonsAdminList(current);toast('Header navigation link saved.');
+      $('#homeButtonDialog').close();renderHomeButtonsAdminList(current);toast('Homepage button saved.');
     }catch(error){setMessage($('#homeButtonMessage'),error.message||'Could not save homepage button.',true);}finally{button.disabled=false;}
   }
   async function removeHomeButton(index){
@@ -1349,7 +1349,7 @@
       const {data,error}=await client.from('site_settings').select('settings').eq('id',1).maybeSingle();if(error)throw error;
       const settings={...(data?.settings||{}),navLinks:current};
       const {error:saveError}=await client.from('site_settings').upsert({id:1,settings,updated_at:new Date().toISOString()},{onConflict:'id'});if(saveError)throw saveError;
-      state.siteSettings={...(state.siteSettings||{}),...settings,navLinks:current};renderHomeButtonsAdminList(current);toast('Header navigation link removed.');
+      state.siteSettings={...(state.siteSettings||{}),...settings,navLinks:current};renderHomeButtonsAdminList(current);toast('Homepage button removed.');
     }catch(error){toast(error.message||'Could not remove button.',true);}
   }
   $('#addHomeButtonBtn')?.addEventListener('click',()=>openHomeButtonEditor(-1));
@@ -1850,22 +1850,25 @@ HINDI
   });
 
   function renderComplaints(){
-    const rows=state.complaints;$('#complaintsTotal').textContent=rows.length;$('#complaintsNew').textContent=rows.filter(x=>x.status==='new').length;$('#complaintsProgress').textContent=rows.filter(x=>x.status==='in_progress').length;$('#complaintsResolved').textContent=rows.filter(x=>x.status==='resolved').length;$('#navComplaintCount').textContent=rows.filter(x=>x.status==='new').length;
+    const rows=state.complaints;$('#complaintsTotal').textContent=rows.length;$('#complaintsNew').textContent=rows.filter(x=>x.status==='new').length;$('#complaintsProgress').textContent=rows.filter(x=>['in_progress','waiting_customer'].includes(x.status)).length;$('#complaintsResolved').textContent=rows.filter(x=>['resolved','closed'].includes(x.status)).length;$('#navComplaintCount').textContent=rows.filter(x=>x.status==='new').length;
     const host=$('#complaintsList');
-    host.innerHTML=rows.length?rows.map(item=>`<article class="complaint-admin-card"><div class="complaint-admin-main"><div class="complaint-admin-top"><strong>${escapeHtml(item.subject)}</strong><span class="complaint-date">${new Date(item.created_at).toLocaleString()}</span></div><div class="complaint-admin-contact"><b>${escapeHtml(item.name)}</b><a href="mailto:${escapeHtml(item.email)}">${escapeHtml(item.email)}</a></div><p>${escapeHtml(item.message)}</p></div><div class="complaint-admin-actions"><select data-complaint-status="${item.id}" aria-label="Complaint status"><option value="new" ${item.status==='new'?'selected':''}>New</option><option value="in_progress" ${item.status==='in_progress'?'selected':''}>In progress</option><option value="resolved" ${item.status==='resolved'?'selected':''}>Resolved</option></select><button type="button" class="delete-btn" data-delete-complaint="${item.id}">Delete</button></div></article>`).join(''):'<div class="empty-state">No complaints or suggestions have been received yet.</div>';
+    const statusLabel={new:'New',in_progress:'In Progress',waiting_customer:'Waiting for Customer',resolved:'Resolved',closed:'Closed'};
+    host.innerHTML=rows.length?rows.map(item=>`<article class="complaint-admin-card"><div class="complaint-admin-main"><div class="complaint-admin-top"><strong>${escapeHtml(item.complaint_number||'Ticket pending')} · ${escapeHtml(item.subject)}</strong><span class="complaint-date">${new Date(item.created_at).toLocaleString()}</span></div><div class="complaint-admin-contact"><b>${escapeHtml(item.name)}</b><a href="mailto:${escapeHtml(item.email)}">${escapeHtml(item.email)}</a></div><p class="complaint-admin-message">${escapeHtml(item.message)}</p><label class="complaint-reply-label">Admin reply<textarea data-reply-text="${item.id}" rows="4" maxlength="5000" placeholder="Write a clear reply to the customer…">${escapeHtml(item.admin_reply||'')}</textarea></label><div class="complaint-reply-meta">${item.replied_at?'Last replied: '+new Date(item.replied_at).toLocaleString():'No reply sent yet'}</div></div><div class="complaint-admin-actions"><label>Status<select data-complaint-status="${item.id}" aria-label="Complaint status"><option value="new" ${item.status==='new'?'selected':''}>New</option><option value="in_progress" ${item.status==='in_progress'?'selected':''}>In Progress</option><option value="waiting_customer" ${item.status==='waiting_customer'?'selected':''}>Waiting for Customer</option><option value="resolved" ${item.status==='resolved'?'selected':''}>Resolved</option><option value="closed" ${item.status==='closed'?'selected':''}>Closed</option></select></label><button type="button" class="btn btn-primary" data-send-complaint-reply="${item.id}">Save &amp; Email Reply</button><button type="button" class="delete-btn" data-delete-complaint="${item.id}">Delete</button></div></article>`).join(''):'<div class="empty-state">No complaints or suggestions have been received yet.</div>';
   }
   async function loadComplaints(){
     $('#complaintsList').innerHTML='<div class="loading-row">Loading complaints…</div>';
     try{const {data,error}=await client.from('complaints').select('*').order('created_at',{ascending:false}).limit(300);if(error)throw error;state.complaints=data||[];renderComplaints();}
-    catch(error){$('#complaintsList').innerHTML=`<div class="empty-state">${escapeHtml(error.message||'Could not load complaints.')}<br><small>Run homepage-control-complaints-migration.sql in Supabase.</small></div>`;}
+    catch(error){$('#complaintsList').innerHTML=`<div class="empty-state">${escapeHtml(error.message||'Could not load complaints.')}<br><small>Run supabase/complaint-tracking-email-migration.sql in Supabase, then refresh.</small></div>`;}
   }
   $('#refreshComplaintsBtn').addEventListener('click',loadComplaints);
   $('#complaintsList').addEventListener('change',async event=>{
     const select=event.target.closest('[data-complaint-status]');if(!select)return;select.disabled=true;
-    try{const {error}=await client.from('complaints').update({status:select.value}).eq('id',Number(select.dataset.complaintStatus));if(error)throw error;await loadComplaints();toast('Complaint status updated.');}
+    try{const {error}=await client.from('complaints').update({status:select.value,updated_at:new Date().toISOString()}).eq('id',Number(select.dataset.complaintStatus));if(error)throw error;await loadComplaints();toast('Complaint status updated.');}
     catch(error){toast(error.message||'Could not update complaint.',true);select.disabled=false;}
   });
   $('#complaintsList').addEventListener('click',async event=>{
+    const replyButton=event.target.closest('[data-send-complaint-reply]');
+    if(replyButton){const id=Number(replyButton.dataset.sendComplaintReply),field=$(`[data-reply-text="${id}"]`),card=replyButton.closest('.complaint-admin-card'),status=card.querySelector(`[data-complaint-status="${id}"]`).value,reply=field.value.trim();if(!reply){toast('Write a reply before sending.',true);return;}replyButton.disabled=true;replyButton.textContent='Sending…';try{const {data:{session}}=await client.auth.getSession();const r=await fetch('/api/complaints/reply',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${session?.access_token||''}`},body:JSON.stringify({id,reply,status})});const result=await r.json();if(!r.ok||!result.ok)throw new Error(result.error||'Could not send reply.');await loadComplaints();toast(result.email_sent?'Reply saved and emailed to customer.':'Reply saved, but email could not be sent. Check Resend settings.');}catch(error){toast(error.message||'Could not send reply.',true);replyButton.disabled=false;replyButton.textContent='Save & Email Reply';}return;}
     const button=event.target.closest('[data-delete-complaint]');if(!button)return;if(!window.confirm('Delete this complaint?'))return;
     try{const {error}=await client.from('complaints').delete().eq('id',Number(button.dataset.deleteComplaint));if(error)throw error;await loadComplaints();toast('Complaint deleted.');}
     catch(error){toast(error.message||'Could not delete complaint.',true);}
