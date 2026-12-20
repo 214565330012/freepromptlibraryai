@@ -9,3 +9,14 @@
 .sitewide-nav .category-nav-menu{top:calc(100% + 8px)!important;bottom:auto!important;z-index:7000!important;display:block}
 .sitewide-nav .category-nav-menu[hidden]{display:none!important}
 @media(max-width:900px){.home-topbar,.detail-topbar,.content-page-header{overflow:visible!important}.sitewide-nav{position:relative;z-index:6000}}
+
+/* V87: shared navigation placement across home, prompt, category, Sapua and contact pages */
+.home-topbar,.detail-topbar,.content-page-header{display:flex;align-items:center;justify-content:space-between;gap:12px;overflow:visible!important}
+.home-topbar-brand,.detail-brand,.content-page-brand{flex:0 0 auto}
+.sitewide-nav{position:relative;z-index:6000;flex:1 1 auto}
+.sitewide-nav .category-nav-menu{z-index:99999!important}
+.complaint-track-link{order:-1;margin:0 0 20px}
+@media(max-width:900px){
+ .home-topbar,.detail-topbar,.content-page-header{flex-wrap:wrap}
+ .sitewide-nav{order:3;flex:1 0 100%;width:100%;margin:8px 0 0}
+}
