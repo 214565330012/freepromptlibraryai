@@ -9,6 +9,48 @@
     const onTrack=location.pathname.endsWith('/track-complaint.html'); const onContact=location.pathname.endsWith('/page.html') && new URLSearchParams(location.search).get('slug')==='contact'; const lastLabel=onTrack?'Complaint Form':(onContact?'Complaint Status':'Complaint'); const lastHref=onTrack?'/page.html?slug=contact#complaint':(onContact?'/track-complaint.html':'/page.html?slug=contact#complaint'); nav.innerHTML='<a class="site-nav-home" href="/" aria-label="Home"><span aria-hidden="true">⌂</span> Home</a><a class="site-nav-sapua" href="/sapua.html">Sapua Video Prompt</a><a class="site-nav-photo" href="/all-prompts.html">Photo Prompt</a><div class="site-nav-category category-nav-wrap"><button type="button" class="category-nav-button" id="categoryNavButton" aria-expanded="false" aria-controls="categoryNavMenu">Category <span aria-hidden="true">⌄</span></button><div class="category-nav-menu" id="categoryNavMenu" hidden><span class="category-nav-loading">Loading categories…</span></div></div><a class="site-nav-complaint" href="'+lastHref+'">'+lastLabel+'</a><div class="site-nav-custom" aria-label="More navigation"></div>';
     const brand=header.querySelector('.home-topbar-brand,.detail-brand,.content-page-brand');
     const controls=header.querySelector('.site-controls,.back-link');
+
+    // Mobile-only drawer controls. The existing desktop navigation remains untouched.
+    const menuButton=document.createElement('button');
+    menuButton.type='button';
+    menuButton.className='site-mobile-menu-toggle';
+    menuButton.setAttribute('aria-label','Open navigation menu');
+    menuButton.setAttribute('aria-expanded','false');
+    menuButton.setAttribute('aria-controls','siteMobileDrawer');
+    menuButton.innerHTML='<span aria-hidden="true">☰</span>';
+    const overlay=document.createElement('div');
+    overlay.className='site-mobile-menu-overlay';
+    overlay.setAttribute('aria-hidden','true');
+    const drawerHead=document.createElement('div');
+    drawerHead.className='site-mobile-drawer-head';
+    drawerHead.innerHTML='<span>Menu</span><button type="button" class="site-mobile-menu-close" aria-label="Close navigation menu">×</button>';
+    nav.classList.add('site-mobile-drawer');
+    nav.id='siteMobileDrawer';
+    nav.insertBefore(drawerHead,nav.firstChild);
+    header.insertAdjacentElement('afterend',overlay);
+    header.appendChild(menuButton);
+
+    const closeMenu=()=>{
+      nav.classList.remove('is-open');
+      overlay.classList.remove('is-visible');
+      menuButton.setAttribute('aria-expanded','false');
+      menuButton.setAttribute('aria-label','Open navigation menu');
+      document.body.classList.remove('site-mobile-menu-open');
+    };
+    const openMenu=()=>{
+      nav.classList.add('is-open');
+      overlay.classList.add('is-visible');
+      menuButton.setAttribute('aria-expanded','true');
+      menuButton.setAttribute('aria-label','Close navigation menu');
+      document.body.classList.add('site-mobile-menu-open');
+    };
+    menuButton.addEventListener('click',()=>nav.classList.contains('is-open')?closeMenu():openMenu());
+    overlay.addEventListener('click',closeMenu);
+    drawerHead.querySelector('.site-mobile-menu-close').addEventListener('click',closeMenu);
+    nav.addEventListener('click',event=>{
+      if(event.target.closest('a')) closeMenu();
+    });
+    document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu();});
     if (brand && brand.parentElement===header) {
       brand.insertAdjacentElement('afterend',nav);
     } else if (controls) {

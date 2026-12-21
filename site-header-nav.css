@@ -20,3 +20,150 @@
  .home-topbar,.detail-topbar,.content-page-header{flex-wrap:wrap}
  .sitewide-nav{order:3;flex:1 0 100%;width:100%;margin:8px 0 0}
 }
+
+
+/* V88 Mobile navigation drawer — desktop navigation is unchanged. */
+.site-mobile-menu-toggle,
+.site-mobile-drawer-head,
+.site-mobile-menu-overlay { display:none; }
+
+@media (max-width:760px) {
+  .home-topbar,.detail-topbar,.content-page-header {
+    position:relative!important;
+    flex-wrap:nowrap!important;
+    min-height:62px!important;
+    gap:8px!important;
+    padding-left:12px!important;
+    padding-right:12px!important;
+  }
+  .site-mobile-menu-toggle {
+    display:inline-flex!important;
+    flex:0 0 48px;
+    width:48px;
+    height:46px;
+    align-items:center;
+    justify-content:center;
+    margin-left:auto;
+    padding:0;
+    border:0;
+    border-radius:8px;
+    background:#172f68;
+    color:#fff;
+    box-shadow:0 3px 9px #172f6833;
+    font:700 29px/1 Arial,sans-serif;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .site-mobile-menu-toggle span {display:block;transform:translateY(-1px)}
+  .site-mobile-drawer {
+    position:fixed!important;
+    z-index:100002!important;
+    top:0!important;
+    right:0!important;
+    bottom:0!important;
+    left:auto!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    gap:0!important;
+    width:min(82vw,340px)!important;
+    height:100dvh!important;
+    max-height:100dvh!important;
+    margin:0!important;
+    padding:0 0 22px!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    background:#fff!important;
+    box-shadow:-12px 0 35px #15152b35!important;
+    transform:translateX(110%)!important;
+    visibility:hidden!important;
+    transition:transform .28s ease,visibility .28s ease!important;
+  }
+  .site-mobile-drawer.is-open {
+    transform:translateX(0)!important;
+    visibility:visible!important;
+  }
+  .site-mobile-drawer-head {
+    display:flex!important;
+    flex:0 0 58px;
+    align-items:center;
+    justify-content:space-between;
+    min-height:58px;
+    margin:0 0 2px!important;
+    padding:0 17px!important;
+    background:#172f68!important;
+    color:#fff!important;
+    font:700 17px Poppins,Arial,sans-serif;
+  }
+  .site-mobile-menu-close {
+    display:inline-flex;
+    width:38px;
+    height:38px;
+    align-items:center;
+    justify-content:center;
+    border:0;
+    background:transparent;
+    color:#fff;
+    font:400 30px/1 Arial,sans-serif;
+    cursor:pointer;
+  }
+  .site-mobile-drawer>a,
+  .site-mobile-drawer .category-nav-button {
+    display:flex!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    min-height:50px!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    margin:0!important;
+    padding:13px 17px!important;
+    border:0!important;
+    border-bottom:1px solid #e8e8ee!important;
+    border-radius:0!important;
+    background:#fff!important;
+    color:#222!important;
+    box-shadow:none!important;
+    text-align:left!important;
+    font:600 14px Poppins,Arial,sans-serif!important;
+    white-space:normal!important;
+    transform:none!important;
+  }
+  .site-mobile-drawer .site-nav-sapua {color:#6545a5!important}
+  .site-mobile-drawer .site-nav-photo {color:#d8752b!important}
+  .site-mobile-drawer .category-nav-button {cursor:pointer!important}
+  .site-mobile-drawer .site-nav-category {width:100%!important;position:static!important}
+  .site-mobile-drawer .category-nav-menu {
+    position:static!important;
+    left:auto!important;
+    top:auto!important;
+    transform:none!important;
+    width:100%!important;
+    max-height:38vh!important;
+    margin:0!important;
+    padding:5px 12px!important;
+    border:0!important;
+    border-bottom:1px solid #e8e8ee!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+    background:#f8f8fc!important;
+  }
+  .site-mobile-drawer .category-nav-menu a {padding:11px 12px!important;font-size:13px!important}
+  .site-mobile-drawer .site-nav-custom {display:block!important}
+  .site-mobile-drawer .site-nav-custom:empty {display:none!important}
+  .site-mobile-menu-overlay {
+    display:block!important;
+    position:fixed!important;
+    z-index:100001!important;
+    inset:0!important;
+    background:#10142688!important;
+    opacity:0;
+    visibility:hidden;
+    transition:opacity .25s ease,visibility .25s ease;
+  }
+  .site-mobile-menu-overlay.is-visible {opacity:1;visibility:visible}
+  body.site-mobile-menu-open {overflow:hidden!important}
+}
+@media (min-width:761px) {
+  .site-mobile-menu-toggle,.site-mobile-drawer-head,.site-mobile-menu-overlay {display:none!important}
+}
