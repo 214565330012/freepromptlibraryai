@@ -686,3 +686,33 @@ html:has(body.sapua-site) body.sapua-site > header.home-topbar + .sapua-main{
 :root[data-theme="dark"] html:has(body.sapua-site) body.sapua-site > header.home-topbar{
   background:#1c1b31!important;
 }
+
+/* V103: make Sapua use the same document-level sticky header behavior as Home.
+   Do not put overflow clipping on the body: it can break sticky positioning. */
+@media (max-width:760px){
+  html:has(body.sapua-site){overflow-x:clip!important;}
+  body.sapua-site{
+    overflow-x:visible!important;
+  }
+  body.sapua-site > header.home-topbar{
+    position:-webkit-sticky!important;
+    position:sticky!important;
+    top:0!important;
+    z-index:100000!important;
+    display:flex!important;
+    width:100%!important;
+    height:56px!important;
+    min-height:56px!important;
+    box-sizing:border-box!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    padding:0 10px!important;
+    margin:0!important;
+    background:#fff!important;
+    border-bottom:1px solid #ececf5!important;
+    box-shadow:0 3px 14px rgba(28,31,66,.08)!important;
+    isolation:isolate!important;
+  }
+  body.sapua-site > header.home-topbar + .sapua-main{margin-top:0!important;}
+}
