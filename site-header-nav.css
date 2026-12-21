@@ -304,3 +304,6 @@
 /* V94: align prompt-detail controls inside the shared white header row. */
 .detail-topbar > .site-controls{position:static!important;inset:auto!important;z-index:auto!important;flex:0 0 auto!important;margin-left:auto!important;}
 @media(max-width:760px){.detail-topbar > .site-controls{display:flex!important;align-items:center!important;gap:4px!important;}}
+
+/* V95: prompt detail header uses the same left-to-right order as homepage. */
+@media(max-width:760px){.detail-topbar{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}.detail-topbar > .detail-brand{order:1!important;flex:1 1 auto!important;min-width:0!important;margin-right:auto!important}.detail-topbar > .site-controls{order:2!important;flex:0 0 auto!important;margin:0 4px 0 auto!important}.detail-topbar > .site-mobile-menu-toggle{order:3!important;flex:0 0 48px!important;margin:0!important}.detail-topbar > .detail-brand > span:last-child{min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}}
