@@ -668,3 +668,21 @@ body.sapua-site section.sapua-howto-box .how-step-card p {
   body.sapua-site > header.home-topbar .site-control{height:27px!important;min-width:28px!important;padding:0 6px!important;font-size:13px!important;}
   body.sapua-site > header.home-topbar > .site-mobile-menu-toggle{display:inline-flex!important;flex:0 0 48px!important;width:48px!important;height:46px!important;margin:0 0 0 8px!important;}
 }
+
+/* V102: Sapua white header must stay pinned exactly like the homepage. */
+html:has(body.sapua-site) body.sapua-site > header.home-topbar{
+  position:sticky!important;
+  position:-webkit-sticky!important;
+  top:0!important;
+  z-index:100000!important;
+  width:100%!important;
+  background:#fff!important;
+  isolation:isolate!important;
+  box-shadow:0 3px 14px rgba(28,31,66,.08)!important;
+}
+html:has(body.sapua-site) body.sapua-site > header.home-topbar + .sapua-main{
+  scroll-margin-top:66px!important;
+}
+:root[data-theme="dark"] html:has(body.sapua-site) body.sapua-site > header.home-topbar{
+  background:#1c1b31!important;
+}
