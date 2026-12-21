@@ -300,3 +300,7 @@
 :root[data-theme="dark"] .content-page-header {
   background: #1c1b31 !important;
 }
+
+/* V94: align prompt-detail controls inside the shared white header row. */
+.detail-topbar > .site-controls{position:static!important;inset:auto!important;z-index:auto!important;flex:0 0 auto!important;margin-left:auto!important;}
+@media(max-width:760px){.detail-topbar > .site-controls{display:flex!important;align-items:center!important;gap:4px!important;}}
