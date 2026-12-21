@@ -648,3 +648,23 @@ body.sapua-site section.sapua-howto-box .how-step-card p {
   body.sapua-site .sapua-story-card h3 { font-size:12px !important; line-height:1.4 !important; overflow-wrap:anywhere !important; }
   body.sapua-site .sapua-get-prompt { width:100% !important; box-sizing:border-box !important; font-size:12px !important; padding:9px 7px !important; }
 }
+
+/* V101: Sapua collection uses the exact homepage header layout on mobile. */
+@media(max-width:760px){
+  body.sapua-site > header.home-topbar{
+    box-sizing:border-box!important;width:100%!important;height:56px!important;min-height:56px!important;
+    display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;
+    padding:0 10px!important;gap:8px!important;overflow:visible!important;background:#fff!important;
+  }
+  body.sapua-site > header.home-topbar > .home-topbar-brand{
+    display:inline-flex!important;flex:0 1 auto!important;min-width:0!important;align-items:center!important;
+    gap:10px!important;white-space:nowrap!important;overflow:visible!important;
+  }
+  body.sapua-site > header.home-topbar .home-brand-mark{width:32px!important;height:32px!important;flex:0 0 32px!important;font-size:17px!important;}
+  body.sapua-site > header.home-topbar .home-topbar-brand strong{font-size:13px!important;line-height:1.1!important;white-space:nowrap!important;}
+  body.sapua-site > header.home-topbar .home-topbar-brand small{display:block!important;font-size:6px!important;letter-spacing:1px!important;}
+  body.sapua-site > header.home-topbar > .site-controls{position:static!important;display:flex!important;flex:0 0 auto!important;align-items:center!important;gap:4px!important;margin:0 0 0 auto!important;}
+  body.sapua-site > header.home-topbar .language-option{height:25px!important;padding:5px 7px!important;font-size:9px!important;}
+  body.sapua-site > header.home-topbar .site-control{height:27px!important;min-width:28px!important;padding:0 6px!important;font-size:13px!important;}
+  body.sapua-site > header.home-topbar > .site-mobile-menu-toggle{display:inline-flex!important;flex:0 0 48px!important;width:48px!important;height:46px!important;margin:0 0 0 8px!important;}
+}
