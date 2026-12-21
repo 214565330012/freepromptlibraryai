@@ -1,5 +1,33 @@
 (() => {
   'use strict';
+
+  // One shared theme controller for every public page. Capture the click before
+  // page-specific legacy handlers so a single tap can never toggle twice.
+  const applySharedTheme = () => {
+    let saved = 'light';
+    try { saved = localStorage.getItem('fpl-theme') === 'dark' ? 'dark' : 'light'; } catch {}
+    document.documentElement.dataset.theme = saved;
+    const button = document.getElementById('themeToggle');
+    if (button) {
+      button.textContent = saved === 'dark' ? '☀' : '◐';
+      button.setAttribute('aria-label', saved === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+      button.setAttribute('aria-pressed', String(saved === 'dark'));
+    }
+  };
+  applySharedTheme();
+  document.addEventListener('click', event => {
+    const button = event.target.closest && event.target.closest('#themeToggle');
+    if (!button) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('fpl-theme', next); } catch {}
+    button.textContent = next === 'dark' ? '☀' : '◐';
+    button.setAttribute('aria-label', next === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    button.setAttribute('aria-pressed', String(next === 'dark'));
+  }, true);
+
   const headers = [...document.querySelectorAll('.home-topbar,.detail-topbar,.content-page-header')];
   if (!headers.length) return;
   const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
