@@ -27,7 +27,6 @@
     nav.classList.add('site-mobile-drawer');
     nav.id='siteMobileDrawer';
     nav.insertBefore(drawerHead,nav.firstChild);
-    header.insertAdjacentElement('afterend',overlay);
     header.appendChild(menuButton);
 
     const closeMenu=()=>{
@@ -58,6 +57,29 @@
     } else {
       header.appendChild(nav);
     }
+
+    // Keep the drawer and overlay at document-body level on phones so no
+    // header stacking context can place the dim layer above the menu.
+    const navAnchor=document.createComment('sitewide navigation position');
+    nav.parentNode.insertBefore(navAnchor,nav);
+    document.body.appendChild(overlay);
+    const mobileQuery=window.matchMedia('(max-width: 760px)');
+    const syncNavPlacement=()=>{
+      if(mobileQuery.matches){
+        if(nav.parentNode!==document.body) document.body.appendChild(nav);
+      } else if(navAnchor.parentNode && nav.parentNode!==navAnchor.parentNode){
+        navAnchor.parentNode.insertBefore(nav,navAnchor.nextSibling);
+      }
+      if(!mobileQuery.matches){
+        nav.classList.remove('is-open');
+        overlay.classList.remove('is-visible');
+        document.body.classList.remove('site-mobile-menu-open');
+        menuButton.setAttribute('aria-expanded','false');
+      }
+    };
+    syncNavPlacement();
+    if(mobileQuery.addEventListener) mobileQuery.addEventListener('change',syncNavPlacement);
+    else mobileQuery.addListener(syncNavPlacement);
   });
   const client=window.supabaseClient;
   const nav=document.querySelector('.sitewide-nav');
