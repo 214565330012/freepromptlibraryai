@@ -282,3 +282,21 @@
 @media (min-width:761px) {
   body > .site-mobile-menu-overlay {display:none!important}
 }
+
+
+/* V91: pin the white site header on every public page while page content scrolls. */
+.home-topbar,
+.detail-topbar,
+.content-page-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 100000 !important;
+  background: #fff !important;
+  isolation: isolate;
+  box-shadow: 0 3px 14px rgba(28, 31, 66, .08);
+}
+:root[data-theme="dark"] .home-topbar,
+:root[data-theme="dark"] .detail-topbar,
+:root[data-theme="dark"] .content-page-header {
+  background: #1c1b31 !important;
+}
