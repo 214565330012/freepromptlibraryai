@@ -307,3 +307,136 @@
 
 /* V95: prompt detail header uses the same left-to-right order as homepage. */
 @media(max-width:760px){.detail-topbar{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}.detail-topbar > .detail-brand{order:1!important;flex:1 1 auto!important;min-width:0!important;margin-right:auto!important}.detail-topbar > .site-controls{order:2!important;flex:0 0 auto!important;margin:0 4px 0 auto!important}.detail-topbar > .site-mobile-menu-toggle{order:3!important;flex:0 0 48px!important;margin:0!important}.detail-topbar > .detail-brand > span:last-child{min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}}
+
+
+/* V95: match the homepage header on every public page on mobile only.
+   Keep desktop header layouts and all page content unchanged. */
+@media (max-width:760px){
+  .home-topbar{
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-height:62px!important;
+    height:62px!important;
+    padding:0 12px!important;
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:8px!important;
+    background:#fff!important;
+  }
+  .home-topbar > .home-topbar-brand{
+    display:inline-flex!important;
+    flex:0 1 auto!important;
+    min-width:0!important;
+    align-items:center!important;
+    gap:9px!important;
+    margin:0!important;
+    color:#17172f!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+  }
+  .home-topbar > .home-topbar-brand .home-brand-mark{
+    display:grid!important;
+    flex:0 0 38px!important;
+    width:38px!important;
+    height:38px!important;
+    place-items:center!important;
+    border-radius:11px!important;
+    background:linear-gradient(135deg,#6688ea,#874bb0)!important;
+    color:#fff!important;
+    font-size:20px!important;
+    font-weight:800!important;
+  }
+  .home-topbar > .home-topbar-brand strong{
+    display:block!important;
+    overflow:visible!important;
+    font-size:16px!important;
+    line-height:1.1!important;
+    font-weight:800!important;
+  }
+  .home-topbar > .home-topbar-brand small{
+    display:block!important;
+    margin-top:3px!important;
+    font-size:7px!important;
+    letter-spacing:1.2px!important;
+    color:#8a8ca3!important;
+    font-weight:700!important;
+  }
+  .home-topbar > .site-controls{
+    position:static!important;
+    inset:auto!important;
+    z-index:auto!important;
+    display:flex!important;
+    flex:0 0 auto!important;
+    align-items:center!important;
+    margin:0 2px 0 auto!important;
+    gap:5px!important;
+  }
+  .home-topbar > .site-mobile-menu-toggle{
+    display:inline-flex!important;
+    flex:0 0 48px!important;
+    width:48px!important;
+    height:46px!important;
+    margin:0!important;
+  }
+  /* Other shared header types use the same compact mobile brand/control/menu row. */
+  .detail-topbar,.content-page-header{
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-height:62px!important;
+    height:62px!important;
+    padding:0 12px!important;
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:8px!important;
+    background:#fff!important;
+  }
+  .detail-topbar > .detail-brand,.content-page-header > .content-page-brand{
+    display:inline-flex!important;
+    flex:0 1 auto!important;
+    min-width:0!important;
+    align-items:center!important;
+    gap:9px!important;
+    margin:0!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+  }
+  .detail-topbar > .detail-brand{font-size:16px!important}
+  .detail-topbar > .detail-brand .brand-symbol{
+    display:grid!important;
+    flex:0 0 38px!important;
+    width:38px!important;height:38px!important;
+    place-items:center!important;
+    border-radius:11px!important;
+    background:linear-gradient(135deg,#6688ea,#874bb0)!important;
+    color:#fff!important;font-size:20px!important;
+  }
+  .detail-topbar > .detail-brand small{
+    margin-top:3px!important;font-size:7px!important;letter-spacing:1.2px!important;
+  }
+  .content-page-header > .content-page-brand{font-size:16px!important;font-weight:800!important}
+  .detail-topbar > .site-controls,.content-page-header > .site-controls{
+    position:static!important;inset:auto!important;z-index:auto!important;
+    display:flex!important;flex:0 0 auto!important;align-items:center!important;
+    margin:0 2px 0 auto!important;gap:5px!important;
+  }
+  .detail-topbar > .site-mobile-menu-toggle,.content-page-header > .site-mobile-menu-toggle{
+    display:inline-flex!important;flex:0 0 48px!important;width:48px!important;height:46px!important;margin:0!important;
+  }
+  .home-topbar .language-option,.detail-topbar .language-option,.content-page-header .language-option{
+    height:32px!important;padding:0 9px!important;font-size:10px!important;
+  }
+  .home-topbar .site-control,.detail-topbar .site-control,.content-page-header .site-control{
+    height:34px!important;min-width:34px!important;padding:0 8px!important;font-size:14px!important;
+  }
+  :root[data-theme="dark"] .home-topbar,:root[data-theme="dark"] .detail-topbar,:root[data-theme="dark"] .content-page-header{
+    background:#1c1b31!important;
+  }
+  :root[data-theme="dark"] .home-topbar > .home-topbar-brand,:root[data-theme="dark"] .detail-topbar > .detail-brand{
+    color:#f4f1ff!important;
+  }
+}
