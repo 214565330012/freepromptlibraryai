@@ -668,3 +668,29 @@ body {
   background-attachment: fixed !important;
 }
 .detail-main { background: transparent !important; }
+
+/* V104: consistent dark-mode surfaces on prompt detail pages. */
+:root[data-theme="dark"] body{
+  background:radial-gradient(ellipse at 7% 5%,rgba(48,66,105,.25),transparent 42%),linear-gradient(132deg,#11121d 0%,#17182a 55%,#171528 100%)!important;
+  color:#eeeaf8!important;
+}
+:root[data-theme="dark"] .detail-main{color:#eeeaf8!important;}
+:root[data-theme="dark"] .detail-heading,
+:root[data-theme="dark"] .info-panel,
+:root[data-theme="dark"] .prompt-panel,
+:root[data-theme="dark"] .how-to-panel,
+:root[data-theme="dark"] .related-section,
+:root[data-theme="dark"] .related-card{
+  background:#202238!important;color:#eeeaf8!important;border-color:#3b3d58!important;
+}
+:root[data-theme="dark"] .detail-heading h1,
+:root[data-theme="dark"] .panel-heading h2,
+:root[data-theme="dark"] .how-to-grid h3,
+:root[data-theme="dark"] .related-card strong{color:#f4f1ff!important;}
+:root[data-theme="dark"] .detail-heading p,
+:root[data-theme="dark"] .language-info p,
+:root[data-theme="dark"] .how-to-grid p{color:#c4c1d6!important;}
+:root[data-theme="dark"] .prompt-text,
+:root[data-theme="dark"] .how-to-grid article{background:#17192c!important;color:#eeeaf8!important;border-color:#3b3d58!important;}
+:root[data-theme="dark"] .detail-tags span,
+:root[data-theme="dark"] .fact-row{background:#292943!important;color:#eeeaf8!important;border-color:#454361!important;}
