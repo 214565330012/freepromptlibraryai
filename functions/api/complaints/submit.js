@@ -15,7 +15,13 @@ export async function onRequestPost({request,env}){
   const base=String(env.SUPABASE_URL||'').replace(/\/$/,''),key=env.SUPABASE_SERVICE_ROLE_KEY;
   if(!base||!key) throw new Error('Database service is not configured.');
   const r=await fetch(`${base}/rest/v1/complaints`,{method:'POST',headers:{apikey:key,Authorization:`Bearer ${key}`,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({name,email,subject,message,status:'new'})});
-  if(!r.ok) throw new Error('Could not save the complaint. Please try again.');
+  if(!r.ok) {
+   const detail = await r.text().catch(() => '');
+   console.error('Complaint insert failed:', r.status, detail.slice(0, 1200));
+   let message = 'Could not save the complaint. Please check the complaint table and database settings.';
+   try { const parsed = JSON.parse(detail); if (parsed.message) message = parsed.message; else if (parsed.hint) message = parsed.hint; } catch (_) {}
+   throw new Error(message.slice(0, 350));
+  }
   const [row]=await r.json(); if(!row?.complaint_number) throw new Error('Complaint was saved but ticket number was not generated. Run the complaint migration.');
   const link=`${new URL(request.url).origin}/track-complaint.html`;
   let emailSent=true; try{await sendEmail(env,email,`Complaint registered: ${row.complaint_number}`,`<p>Hello ${esc(name)},</p><p>Your message has been received by AI Artist Craft.</p><p><b>Complaint Number: ${esc(row.complaint_number)}</b></p><p>To check its status, visit <a href="${link}">${link}</a> and enter your complaint number and email address.</p><p>AI Artist Craft Support</p>`);}catch(e){emailSent=false;}
