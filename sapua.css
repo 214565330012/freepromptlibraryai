@@ -716,3 +716,28 @@ html:has(body.sapua-site) body.sapua-site > header.home-topbar + .sapua-main{
   }
   body.sapua-site > header.home-topbar + .sapua-main{margin-top:0!important;}
 }
+
+/* V104: complete dark-mode colors for Sapua collection and detail content. */
+:root[data-theme="dark"] body.sapua-site{
+  background:radial-gradient(ellipse at 7% 7%,rgba(49,91,72,.28),transparent 42%),linear-gradient(132deg,#111a1a 0%,#151d20 55%,#171528 100%)!important;
+  color:#eeeaf8!important;
+}
+:root[data-theme="dark"] body.sapua-site .sapua-main,
+:root[data-theme="dark"] body.sapua-site .sapua-collection-grid{color:#eeeaf8!important;}
+:root[data-theme="dark"] body.sapua-site .sapua-story-card,
+:root[data-theme="dark"] body.sapua-site .sapua-media-card,
+:root[data-theme="dark"] body.sapua-site .sapua-content-box,
+:root[data-theme="dark"] body.sapua-site .sapua-prompt-box,
+:root[data-theme="dark"] body.sapua-site .sapua-howto-box{
+  background:#202238!important;color:#eeeaf8!important;border-color:#3b3d58!important;
+}
+:root[data-theme="dark"] body.sapua-site .sapua-story-card h3,
+:root[data-theme="dark"] body.sapua-site .sapua-content-box h2,
+:root[data-theme="dark"] body.sapua-site .sapua-prompt-heading h2,
+:root[data-theme="dark"] body.sapua-site .sapua-card-content{color:#f4f1ff!important;}
+:root[data-theme="dark"] body.sapua-site .sapua-detail-description,
+:root[data-theme="dark"] body.sapua-site .sapua-about-box #sapuaAboutText,
+:root[data-theme="dark"] body.sapua-site .sapua-howto-box #sapuaHowToUse,
+:root[data-theme="dark"] body.sapua-site .sapua-empty{color:#c4c1d6!important;}
+:root[data-theme="dark"] body.sapua-site .sapua-prompt-box pre{background:#15172a!important;color:#eeeaf8!important;border-color:#41415e!important;}
+:root[data-theme="dark"] body.sapua-site .sapua-prompt-heading button{background:#30284d!important;color:#fff!important;border-color:#5a4c83!important;}
