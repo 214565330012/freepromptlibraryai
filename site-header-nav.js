@@ -129,7 +129,7 @@
     window.__fplPageViewTracked = true;
     var key='fpl-analytics-visitor-v2', visitorId=localStorage.getItem(key);
     if(!visitorId){visitorId=crypto.randomUUID();localStorage.setItem(key,visitorId);}
-    var match=location.pathname.match(/-(\d+)\\/?$/), raw=new URLSearchParams(location.search).get('id')|| (match&&match[1]);
+    var match=location.pathname.match(/-(\d+)\/?$/), raw=new URLSearchParams(location.search).get('id')|| (match&&match[1]);
     var promptId=raw&&/^\d+$/.test(raw)?Number(raw):null, referrerHost=null;
     try { var ref=document.referrer?new URL(document.referrer):null; if(ref&&ref.hostname!==location.hostname) referrerHost=ref.hostname.slice(0,180); } catch(_){}
     var source=(new URLSearchParams(location.search).get('utm_source')||referrerHost||'direct').toLowerCase().slice(0,100);
