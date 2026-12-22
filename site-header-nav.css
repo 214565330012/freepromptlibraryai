@@ -371,3 +371,79 @@
   :root[data-theme="dark"] .home-topbar,:root[data-theme="dark"] .detail-topbar,:root[data-theme="dark"] .content-page-header{background:#1c1b31!important;}
   :root[data-theme="dark"] .home-topbar > .home-topbar-brand,:root[data-theme="dark"] .detail-topbar > .detail-brand{color:#f4f1ff!important;}
 }
+
+
+/* V106: prompt detail page desktop header matches the homepage header.
+   Scoped to desktop so the existing mobile header/drawer remains unchanged. */
+@media (min-width:761px) {
+  body:has(> header.home-topbar) > header.home-topbar {
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-height:62px!important;
+    height:auto!important;
+    padding:0 max(20px,calc((100% - 1160px)/2))!important;
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:18px!important;
+    background:#fff!important;
+  }
+  body:has(> header.home-topbar) > header.home-topbar > .home-topbar-brand {
+    display:inline-flex!important;
+    flex:0 0 auto!important;
+    align-items:center!important;
+    gap:10px!important;
+    margin:0!important;
+    white-space:nowrap!important;
+    text-decoration:none!important;
+    color:#17172f!important;
+  }
+  body:has(> header.home-topbar) > header.home-topbar .home-brand-mark {
+    display:grid!important;
+    width:34px!important;
+    height:34px!important;
+    flex:0 0 34px!important;
+    place-items:center!important;
+    border-radius:11px!important;
+    background:linear-gradient(135deg,#6688ea,#874bb0)!important;
+    color:#fff!important;
+    font-size:18px!important;
+    font-weight:800!important;
+  }
+  body:has(> header.home-topbar) > header.home-topbar .home-topbar-brand strong {
+    display:block!important;
+    font-size:16px!important;
+    line-height:1.1!important;
+    font-weight:800!important;
+  }
+  body:has(> header.home-topbar) > header.home-topbar .home-topbar-brand small {
+    display:block!important;
+    margin-top:3px!important;
+    color:#8a8ca3!important;
+    font-size:7px!important;
+    letter-spacing:1.5px!important;
+    font-weight:700!important;
+  }
+  body:has(> header.home-topbar) > header.home-topbar > .site-controls {
+    position:static!important;
+    inset:auto!important;
+    z-index:auto!important;
+    display:flex!important;
+    flex:0 0 auto!important;
+    align-items:center!important;
+    gap:7px!important;
+    margin:0!important;
+  }
+  body:has(> header.home-topbar) > header.home-topbar > .sitewide-nav {
+    display:flex!important;
+    flex:1 1 auto!important;
+    width:auto!important;
+    min-width:0!important;
+    order:0!important;
+    justify-content:center!important;
+    margin:0 auto!important;
+    gap:8px!important;
+  }
+}
