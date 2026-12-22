@@ -49,7 +49,7 @@ function palette(prompt) {
 
 function renderCard(prompt, newTag = false) {
   const colors = palette(prompt);
-  const detailUrl = `prompt.html?id=${encodeURIComponent(prompt.id)}`;
+  const detailUrl = window.FPLCategoryUtils?.promptPath(prompt) || `/photo-prompts/${String(prompt.title||'prompt').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}-${encodeURIComponent(prompt.id)}`;
   const displayTitle = currentSiteLanguage === 'hi' && prompt.title_hi ? prompt.title_hi : prompt.title;
   const displayPrompt = currentSiteLanguage === 'hi' && prompt.prompt_hi ? prompt.prompt_hi : (prompt.content_text || prompt.prompt_en || '');
   return `<a class="prompt-card" href="${detailUrl}" aria-label="Open ${escapeText(displayTitle)} prompt">
