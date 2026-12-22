@@ -137,7 +137,7 @@ function setPromptHidden(html, id, hidden) {
 function setPromptAttr(html, id, name, value) {
   return updatePromptTag(html, id, function (tag) {
     const escaped = htmlEscape(value);
-    const attr = new RegExp("\\s" + regexEscape(name) + "\\s*=\\s*(?:"[^\"]*"|'[^']*')", "i");
+    const attr = new RegExp("\\s" + regexEscape(name) + "\\s*=\\s*(?:\"[^\"]*\"|'[^']*')", "i");
     return attr.test(tag) ? tag.replace(attr, " " + name + '="' + escaped + '"') : tag.replace(/>$/, " " + name + '="' + escaped + '">');
   });
 }
