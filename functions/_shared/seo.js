@@ -116,11 +116,127 @@ export function applySeo(html, seo) {
   return output;
 }
 
+
+function setPromptElementContent(html, id, content) {
+  const pattern = new RegExp('(<([a-z][\\w:-]*)\\b(?=[^>]*\\bid="' + regexEscape(id) + '")[^>]*>)[\\s\\S]*?(</\\2>)', "i");
+  return html.replace(pattern, function (_match, open, _tag, close) { return open + content + close; });
+}
+
+function updatePromptTag(html, id, updater) {
+  const pattern = new RegExp('<([a-z][\\w:-]*)\\b(?=[^>]*\\bid="' + regexEscape(id) + '")[^>]*>', "i");
+  return html.replace(pattern, updater);
+}
+
+function setPromptHidden(html, id, hidden) {
+  return updatePromptTag(html, id, function (tag) {
+    if (hidden) return /\shidden(?:\s|=|>)/i.test(tag) ? tag : tag.replace(/>$/, " hidden>");
+    return tag.replace(/\s+hidden(?:\s*=\s*(?:["'][^"']*["']|[^\s>]+))?/i, "");
+  });
+}
+
+function setPromptAttr(html, id, name, value) {
+  return updatePromptTag(html, id, function (tag) {
+    const escaped = htmlEscape(value);
+    const attr = new RegExp("\\\\s" + regexEscape(name) + "\\\\s*=\\\\s*([\\\"'])[^\\\"']*\\\\1", "i");
+    return attr.test(tag) ? tag.replace(attr, " " + name + '="' + escaped + '"') : tag.replace(/>$/, " " + name + '="' + escaped + '">');
+  });
+}
+
+function safePromptImage(value) {
+  const valueString = String(value || "").trim();
+  return /^https?:\/\//i.test(valueString) ? valueString : "";
+}
+
+function promptHydrationData(item) {
+  const fields = [
+    "id", "title", "title_hi", "type", "category", "aspect_ratio", "duration", "about", "about_text",
+    "thumbnail_about_text", "content_text", "prompt_en", "prompt_hi", "how_to_use", "show_how_to_use",
+    "image_url", "thumbnail_url", "detail_image_width", "updated_at", "seo_title_en", "seo_title_hi",
+    "seo_description_en", "seo_description_hi", "prompt_variants", "extra_sections", "content_blocks",
+    "related_prompts", "related_prompt_ids"
+  ];
+  const data = {};
+  for (const field of fields) {
+    if (Object.prototype.hasOwnProperty.call(item, field)) data[field] = item[field];
+  }
+  return data;
+}
+
+function renderPromptDetailHtml(html, sourceItem) {
+  const item = promptHydrationData(sourceItem);
+  const title = String(item.title || "AI Prompt");
+  const isVideo = String(item.type || "Photo").toLowerCase().includes("video");
+  const thumbnail = safePromptImage(item.thumbnail_url || item.image_url);
+  const sample = safePromptImage(item.image_url);
+  const about = String(item.about_text || item.about || "").trim();
+  const thumbnailAbout = String(item.thumbnail_about_text || "").trim();
+  const prompt = String(item.content_text || item.prompt_en || item.prompt_hi || "").trim();
+  const how = String(item.how_to_use || "Copy the prompt, open your preferred photo or video generator, add a reference image when required, and paste the prompt.");
+  const tags = [item.type, item.category, item.aspect_ratio].filter(Boolean).map(function (value) {
+    return "<span>" + htmlEscape(value) + "</span>";
+  }).join("");
+  const widthNumber = Number(item.detail_image_width);
+  const width = Number.isFinite(widthNumber) ? Math.min(100, Math.max(50, widthNumber)) : 80;
+
+  html = updatePromptTag(html, "detailContent", function (tag) {
+    return tag.replace(/\s+hidden(?:\s*=\s*(?:["'][^"']*["']|[^\s>]+))?/i, "")
+      .replace(/>$/, ' data-server-rendered="true" style="--prompt-detail-image-width:' + width + '%">');
+  });
+  html = setPromptElementContent(html, "detailKicker", isVideo ? "FREE AI VIDEO PROMPT" : "FREE AI PHOTO PROMPT");
+  html = setPromptElementContent(html, "detailTitle", htmlEscape(title));
+  html = setPromptElementContent(html, "crumbTitle", htmlEscape(title));
+  html = setPromptElementContent(html, "detailTags", tags);
+  html = setPromptElementContent(html, "aboutContent", htmlEscape(about));
+  html = setPromptElementContent(html, "thumbnailAboutContent", htmlEscape(thumbnailAbout));
+  html = setPromptElementContent(html, "promptText", htmlEscape(prompt));
+  html = setPromptElementContent(html, "howToUseContent", htmlEscape(how));
+  html = setPromptElementContent(html, "previewName", htmlEscape(title));
+  html = setPromptElementContent(html, "previewCategory", htmlEscape(String(item.category || "").toUpperCase() + (isVideo ? " VIDEO PROMPT" : " PHOTO PROMPT")));
+  html = setPromptHidden(html, "notFound", true);
+  html = setPromptHidden(html, "detailThumbnailPanel", !thumbnail);
+  html = setPromptHidden(html, "thumbnailAboutPanel", !thumbnailAbout);
+  html = setPromptHidden(html, "mainImageAboutPanel", !about);
+  html = setPromptHidden(html, "relatedSection", true);
+
+  if (item.show_how_to_use === false) {
+    const howPanel = /<section\b(?=[^>]*\bclass=["'][^"']*\bhow-to-panel\b[^"']*["'])[^>]*>/i;
+    html = html.replace(howPanel, function (tag) { return /\shidden(?:\s|=|>)/i.test(tag) ? tag : tag.replace(/>$/, " hidden>"); });
+  }
+  if (thumbnail) {
+    html = setPromptAttr(html, "detailThumbnailImage", "src", thumbnail);
+    html = setPromptAttr(html, "detailThumbnailImage", "alt", title + " AI prompt preview");
+  }
+  if (sample) {
+    html = setPromptAttr(html, "sampleImage", "src", sample);
+    html = setPromptAttr(html, "sampleImage", "alt", title + " AI prompt example");
+    html = setPromptHidden(html, "sampleImage", false);
+    html = setPromptHidden(html, "previewLabel", true);
+    html = setPromptHidden(html, "previewIcon", true);
+    html = setPromptHidden(html, "previewCategory", true);
+    html = setPromptHidden(html, "previewName", true);
+    html = setPromptHidden(html, "previewNote", true);
+    html = updatePromptTag(html, "previewArt", function (tag) {
+      return tag.replace(/class=(["'])([^"']*)\\1/i, function (_match, quote, value) {
+        return "class=" + quote + value + " has-sample-image" + quote;
+      });
+    });
+  }
+
+  const json = JSON.stringify(item).replace(/</g, "\\\\u003c").replace(/\u2028/g, "\\\\u2028").replace(/\u2029/g, "\\\\u2029");
+  const script = '<script type="application/json" id="serverPromptData">' + json + '</script>';
+  if (!html.includes('id="serverPromptData"')) {
+    if (html.includes('<script src="detail.js')) html = html.replace('<script src="detail.js', script + '\n<script src="detail.js');
+    else html = html.replace(/<\\/body>/i, script + '\n</body>');
+  }
+  return html;
+}
+
 export async function serveSeoPage(context, assetPath, seo, options = {}) {
   const asset = await getAsset(context, assetPath);
   if (!asset.ok) return new Response("Page template not found.", { status: 500 });
   let html = applySeo(await asset.text(), seo);
   if (!/<base\b/i.test(html)) html = html.replace(/<head\b[^>]*>/i, match => `${match}\n<base href="/">`);
+  if (options.promptDetail) html = renderPromptDetailHtml(html, options.promptDetail);
   if (options.sapuaDetail) {
     html = html
       .replace('<section id="sapuaCollectionView">', '<section id="sapuaCollectionView" hidden>')
