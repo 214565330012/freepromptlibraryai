@@ -150,7 +150,7 @@ function safePromptImage(value) {
 function promptHydrationData(item) {
   const fields = [
     "id", "title", "title_hi", "type", "category", "aspect_ratio", "duration", "about", "about_text",
-    "thumbnail_about_text", "content_text", "prompt_en", "prompt_hi", "how_to_use", "show_how_to_use",
+    "thumbnail_about_text", "content_text", "prompt_text", "prompt_en", "prompt_hi", "how_to_use", "show_how_to_use",
     "image_url", "thumbnail_url", "detail_image_width", "updated_at", "seo_title_en", "seo_title_hi",
     "seo_description_en", "seo_description_hi", "prompt_variants", "extra_sections", "content_blocks",
     "related_prompts", "related_prompt_ids"
@@ -170,7 +170,7 @@ function renderPromptDetailHtml(html, sourceItem) {
   const sample = safePromptImage(item.image_url);
   const about = String(item.about_text || item.about || "").trim();
   const thumbnailAbout = String(item.thumbnail_about_text || "").trim();
-  const prompt = String(item.content_text || item.prompt_en || item.prompt_hi || "").trim();
+  const prompt = String(item.content_text || item.prompt_text || item.prompt_en || item.prompt_hi || "").trim();
   const how = String(item.how_to_use || "Copy the prompt, open your preferred photo or video generator, add a reference image when required, and paste the prompt.");
   const tags = [item.type, item.category, item.aspect_ratio].filter(Boolean).map(function (value) {
     return "<span>" + htmlEscape(value) + "</span>";
@@ -190,6 +190,45 @@ function renderPromptDetailHtml(html, sourceItem) {
   html = setPromptElementContent(html, "thumbnailAboutContent", htmlEscape(thumbnailAbout));
   html = setPromptElementContent(html, "promptText", htmlEscape(prompt));
   html = setPromptElementContent(html, "howToUseContent", htmlEscape(how));
+  const variantsHtml = (Array.isArray(item.prompt_variants) ? item.prompt_variants : []).map(function (variant) {
+    const text = String(variant && variant.prompt_text || "").trim();
+    if (!text) return "";
+    const heading = variant.name || variant.format_key || "Additional prompt format";
+    return '<article class="format-variant-card"><h3>' + htmlEscape(heading) + '</h3><pre class="format-variant-prompt-text">' + htmlEscape(text) + '</pre></article>';
+  }).join("");
+  if (variantsHtml) {
+    html = setPromptElementContent(html, "formatVariants", variantsHtml);
+    html = setPromptHidden(html, "formatVariants", false);
+  }
+  const extraHtml = (Array.isArray(item.extra_sections) ? item.extra_sections : []).map(function (section) {
+    const heading = section && (section.heading || section.heading_en || section.heading_hi) || "More information";
+    const content = section && (section.content || section.content_en || section.content_hi || section.paragraph_en || section.paragraph_hi) || "";
+    const image = safePromptImage(section && section.image_url);
+    return '<article class="extra-section-card"><h2>' + htmlEscape(heading) + '</h2>' +
+      (image ? '<img src="' + htmlEscape(image) + '" alt="' + htmlEscape(section.image_alt || heading) + '" loading="lazy">' : "") +
+      '<p>' + htmlEscape(content) + '</p></article>';
+  }).join("");
+  if (extraHtml) {
+    html = setPromptElementContent(html, "extraSections", extraHtml);
+    html = setPromptHidden(html, "extraSections", false);
+  }
+  const blocksHtml = (Array.isArray(item.content_blocks) ? item.content_blocks : []).map(function (block) {
+    const isPrompt = String(block && block.type || "").toLowerCase() === "prompt";
+    const heading = block && (block.title || block.heading) || (isPrompt ? "Additional prompt" : "More information");
+    const content = isPrompt ? (block.prompt_text || "") : (block.content || block.text || "");
+    const about = block && block.about_text || "";
+    const image = safePromptImage(block && block.image_url);
+    if (!String(content).trim() && !image) return "";
+    return '<article class="content-block-card"><h2>' + htmlEscape(heading) + '</h2>' +
+      (about ? '<p>' + htmlEscape(about) + '</p>' : "") +
+      (image ? '<img src="' + htmlEscape(image) + '" alt="' + htmlEscape(block.image_alt || heading) + '" loading="lazy">' : "") +
+      (isPrompt ? '<pre class="content-block-prompt-text">' + htmlEscape(content) + '</pre>' : '<p>' + htmlEscape(content) + '</p>') +
+      '</article>';
+  }).join("");
+  if (blocksHtml) {
+    html = setPromptElementContent(html, "contentBlocks", blocksHtml);
+    html = setPromptHidden(html, "contentBlocks", false);
+  }
   html = setPromptElementContent(html, "previewName", htmlEscape(title));
   html = setPromptElementContent(html, "previewCategory", htmlEscape(String(item.category || "").toUpperCase() + (isVideo ? " VIDEO PROMPT" : " PHOTO PROMPT")));
   html = setPromptHidden(html, "notFound", true);
