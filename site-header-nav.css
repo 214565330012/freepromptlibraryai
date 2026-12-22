@@ -447,3 +447,142 @@
     gap:8px!important;
   }
 }
+
+
+/* V107: consistent, readable dark theme across every public page. */
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] body.content-page-body {
+  background-color:#11111b!important;
+  color:#eeeefa!important;
+}
+:root[data-theme="dark"] .home-topbar,
+:root[data-theme="dark"] .detail-topbar,
+:root[data-theme="dark"] .content-page-header,
+:root[data-theme="dark"] body.sapua-site > header.home-topbar {
+  background:#1b1a2d!important;
+  border-color:#38354f!important;
+  color:#f4f1ff!important;
+}
+:root[data-theme="dark"] .home-topbar-brand,
+:root[data-theme="dark"] .home-topbar-brand strong,
+:root[data-theme="dark"] .detail-brand,
+:root[data-theme="dark"] .content-page-brand,
+:root[data-theme="dark"] .sapua-centered-header-title {
+  color:#f4f1ff!important;
+}
+:root[data-theme="dark"] .home-topbar-brand strong span,
+:root[data-theme="dark"] .content-page-brand span,
+:root[data-theme="dark"] .brand-accent {
+  color:#b9a5ff!important;
+}
+:root[data-theme="dark"] .home-topbar-brand small,
+:root[data-theme="dark"] .detail-brand small {
+  color:#bcb7d2!important;
+}
+:root[data-theme="dark"] .site-controls .language-switch,
+:root[data-theme="dark"] .site-controls .site-control {
+  background:#292640!important;
+  border-color:#514b70!important;
+  color:#f5f1ff!important;
+}
+:root[data-theme="dark"] .site-controls .language-option {color:#e5e0f7!important;}
+:root[data-theme="dark"] .site-controls .language-option.active {
+  background:#7560d5!important;
+  color:#fff!important;
+}
+
+/* Information pages: Disclaimer, About, Contact, Privacy, Terms and Complaint. */
+:root[data-theme="dark"] .content-page-body {
+  background:radial-gradient(ellipse at 8% 8%,rgba(75,105,180,.18),transparent 42%),
+             radial-gradient(ellipse at 94% 15%,rgba(111,76,170,.18),transparent 43%),
+             linear-gradient(132deg,#111827 0%,#17172a 55%,#1b172b 100%)!important;
+  color:#eeeefa!important;
+}
+:root[data-theme="dark"] .content-page-kicker {color:#b9a5ff!important;}
+:root[data-theme="dark"] .content-page-main>h1,
+:root[data-theme="dark"] .content-page-section h2,
+:root[data-theme="dark"] .complaint-form h2 {
+  color:#f5f2ff!important;
+}
+:root[data-theme="dark"] .content-page-intro,
+:root[data-theme="dark"] .content-page-section p,
+:root[data-theme="dark"] .complaint-form>p,
+:root[data-theme="dark"] .complaint-fields label {
+  color:#d0cde0!important;
+}
+:root[data-theme="dark"] .content-page-card {
+  background:#201f33!important;
+  border-color:#3b3855!important;
+  color:#eeeefa!important;
+  box-shadow:0 8px 30px #0005!important;
+}
+:root[data-theme="dark"] .content-page-section+.content-page-section,
+:root[data-theme="dark"] .complaint-form {border-color:#403c59!important;}
+:root[data-theme="dark"] .contact-details {
+  background:#29263f!important;border-color:#45405f!important;color:#e1ddef!important;
+}
+:root[data-theme="dark"] .contact-details a,
+:root[data-theme="dark"] .content-page-section a {color:#c2b2ff!important;}
+:root[data-theme="dark"] .complaint-fields input,
+:root[data-theme="dark"] .complaint-fields textarea {
+  background:#171629!important;border-color:#49445f!important;color:#f4f1ff!important;
+}
+:root[data-theme="dark"] .complaint-fields input::placeholder,
+:root[data-theme="dark"] .complaint-fields textarea::placeholder {color:#aaa5bf!important;}
+:root[data-theme="dark"] .content-page-footer {
+  background:#09182b!important;color:#d9d7e8!important;border-color:#34314a!important;
+}
+
+/* Prompt detail and prompt-card pages. */
+:root[data-theme="dark"] .detail-main,
+:root[data-theme="dark"] .prompt-detail-main {color:#eeeefa!important;}
+:root[data-theme="dark"] .breadcrumbs {color:#b8b3cc!important;}
+:root[data-theme="dark"] .breadcrumbs a {color:#b9a5ff!important;}
+:root[data-theme="dark"] .breadcrumbs span:last-child {color:#e4e0f2!important;}
+:root[data-theme="dark"] .preview-column,
+:root[data-theme="dark"] .format-variant-card,
+:root[data-theme="dark"] .related-prompt-detail,
+:root[data-theme="dark"] .not-found {
+  background:#201f33!important;border-color:#3b3855!important;color:#eeeefa!important;
+}
+:root[data-theme="dark"] .format-variant-body h2,
+:root[data-theme="dark"] .content-block-body h2 {color:#f3efff!important;}
+:root[data-theme="dark"] .format-variant-body p,
+:root[data-theme="dark"] .content-block-body>p,
+:root[data-theme="dark"] .preview-note {color:#c6c1d8!important;}
+:root[data-theme="dark"] .format-variant-image,
+:root[data-theme="dark"] .content-block-image {background:#171629!important;}
+:root[data-theme="dark"] .prompt-text,
+:root[data-theme="dark"] .related-prompt-body pre,
+:root[data-theme="dark"] .content-block-prompt-text {
+  background:#171629!important;border-color:#403c59!important;color:#eeeefa!important;
+}
+:root[data-theme="dark"] .detail-heading h1,
+:root[data-theme="dark"] .detail-heading .detail-title-hi {color:#f3efff!important;}
+:root[data-theme="dark"] .detail-tags span,
+:root[data-theme="dark"] .variant-chip,
+:root[data-theme="dark"] .prompt-tab {
+  background:#292640!important;border-color:#494361!important;color:#e9e4f8!important;
+}
+:root[data-theme="dark"] .prompt-tab.active,
+:root[data-theme="dark"] .variant-chip.active {background:#715bd0!important;color:#fff!important;}
+
+/* Home page shared text/card contrast and Sapua collection surfaces. */
+:root[data-theme="dark"] .social-link-card,
+:root[data-theme="dark"] .modal-card,
+:root[data-theme="dark"] .language-info {
+  background:#201f33!important;border-color:#3b3855!important;color:#eeeefa!important;
+}
+:root[data-theme="dark"] .social-section h2,
+:root[data-theme="dark"] .social-link-card strong {color:#f1efff!important;}
+:root[data-theme="dark"] .social-link-card {color:#ddd8ee!important;}
+:root[data-theme="dark"] .modal-card pre {background:#171629!important;color:#eeeefa!important;border-color:#403c59!important;}
+:root[data-theme="dark"] .sapua-heading h1,
+:root[data-theme="dark"] .sapua-content-box h2,
+:root[data-theme="dark"] .sapua-prompt-heading h2 {color:#f4f1ff!important;}
+:root[data-theme="dark"] .sapua-heading span,
+:root[data-theme="dark"] .sapua-detail-description,
+:root[data-theme="dark"] .sapua-about-box #sapuaAboutText,
+:root[data-theme="dark"] .sapua-howto-box #sapuaHowToUse {color:#d0cce0!important;}
+:root[data-theme="dark"] .sapua-detail-topbar,
+:root[data-theme="dark"] .sapua-site-topbar {background:#1b1a2d!important;border-color:#38354f!important;}
