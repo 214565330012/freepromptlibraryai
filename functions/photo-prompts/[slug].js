@@ -4,7 +4,7 @@ export async function onRequestGet(context) {
   try {
     const parsed = parseIdFromSlug(context.params.slug);
     if (!parsed) return notFound();
-    const rows = await fetchRows("prompts", `select=id,title,title_hi,type,category,about_text,thumbnail_about_text,content_text,prompt_en,image_url,thumbnail_url,updated_at,status,seo_title_en,seo_title_hi,seo_description_en,seo_description_hi,seo_search_phrases&id=eq.${encodeURIComponent(parsed.id)}&status=eq.published&limit=1`);
+    const rows = await fetchRows("prompts", `select=*&id=eq.${encodeURIComponent(parsed.id)}&status=eq.published&limit=1`);
     const item = rows[0];
     if (!item) return notFound();
     if (String(item.type || "").toLowerCase().includes("video")) return redirectToCanonical(context, promptPath(item));
@@ -27,8 +27,7 @@ export async function onRequestGet(context) {
       ...(image ? { image } : {}),
       ...(item.updated_at ? { dateModified: item.updated_at } : {})
     };
-    const fallbackHtml = `<main><h1>${escapeHtml(item.title)}</h1><p>${escapeHtml(description)}</p><p>Category: ${escapeHtml(item.category || "AI Photo Prompt")}</p></main>`;
-    return await serveSeoPage(context, "/prompt.html", { title, description, canonical: `https://aiartistcraft.com${canonical}`, image, type: "article", schema, schemaId: "promptSchema" }, { fallbackHtml });
+    return await serveSeoPage(context, "/prompt.html", { title, description, canonical: `https://aiartistcraft.com${canonical}`, image, type: "article", schema, schemaId: "promptSchema" }, { promptDetail: item });
   } catch (error) {
     console.error("Photo prompt SEO route failed", error);
     return temporaryError();

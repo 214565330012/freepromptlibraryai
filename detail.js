@@ -3,6 +3,18 @@ const params = new URLSearchParams(window.location.search);
 const prettyPromptMatch = window.location.pathname.match(/^\/(?:photo|video)-prompts\/[^/]+?-(\d+)\/?$/);
 const requestedId = Number(params.get('id') || prettyPromptMatch?.[1] || 0);
 let promptItem = (window.PROMPTS || []).find((item) => Number(item.id) === requestedId) || null;
+let serverPromptItem = null;
+try {
+  const serverPromptNode = byId('serverPromptData');
+  if (serverPromptNode) serverPromptItem = JSON.parse(serverPromptNode.textContent || 'null');
+} catch (error) {
+  console.warn('Server-rendered prompt data could not be parsed.', error);
+}
+if (serverPromptItem && Number(serverPromptItem.id) === requestedId) {
+  promptItem = serverPromptItem;
+  const existing = Array.isArray(window.PROMPTS) ? window.PROMPTS : [];
+  window.PROMPTS = [serverPromptItem, ...existing.filter(item => Number(item.id) !== requestedId)];
+}
 let activePromptText = '';
 const supabaseClient = window.supabaseClient || null;
 const paletteByCategory = {
@@ -334,9 +346,12 @@ async function initDetail(){
         window.PROMPTS=[normalized,...loaded];
       }catch(relatedError){console.warn('Related prompt cards could not be loaded.',relatedError);}
       renderDetail(normalized);return;
-    }showNotFound();return;}
+    }
+      if (serverPromptItem) { renderDetail(serverPromptItem); return; }
+      showNotFound(); return;
+    }
     catch(error){console.warn('Supabase detail load failed; using bundled prompt data.',error);}
   }
-  if(promptItem){renderDetail(promptItem);}else showNotFound();
+  if(promptItem){renderDetail(promptItem);}else if(byId('detailContent')?.dataset.serverRendered !== 'true') showNotFound();
 }
 initDetail();
