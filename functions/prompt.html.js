@@ -4,7 +4,7 @@ import { fetchRows, notFound, promptPath, redirectToCanonical, temporaryError } 
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   const id = url.searchParams.get("id");
-  if (id && /^\\d+$/.test(id.trim())) {
+  if (id && /^\d+$/.test(id.trim())) {
     try {
       const rows = await fetchRows("prompts", `select=id,title,type,status&id=eq.${encodeURIComponent(id.trim())}&status=eq.published&limit=1`);
       const item = rows[0];
