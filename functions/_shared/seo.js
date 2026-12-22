@@ -137,7 +137,7 @@ function setPromptHidden(html, id, hidden) {
 function setPromptAttr(html, id, name, value) {
   return updatePromptTag(html, id, function (tag) {
     const escaped = htmlEscape(value);
-    const attr = new RegExp("\\\\s" + regexEscape(name) + "\\\\s*=\\\\s*([\\\"'])[^\\\"']*\\\\1", "i");
+    const attr = new RegExp("\\s" + regexEscape(name) + "\\s*=\\s*(?:"[^\"]*"|'[^']*')", "i");
     return attr.test(tag) ? tag.replace(attr, " " + name + '="' + escaped + '"') : tag.replace(/>$/, " " + name + '="' + escaped + '">');
   });
 }
@@ -216,17 +216,17 @@ function renderPromptDetailHtml(html, sourceItem) {
     html = setPromptHidden(html, "previewName", true);
     html = setPromptHidden(html, "previewNote", true);
     html = updatePromptTag(html, "previewArt", function (tag) {
-      return tag.replace(/class=(["'])([^"']*)\\1/i, function (_match, quote, value) {
+      return tag.replace(/class=(["'])([^"']*)\1/i, function (_match, quote, value) {
         return "class=" + quote + value + " has-sample-image" + quote;
       });
     });
   }
 
-  const json = JSON.stringify(item).replace(/</g, "\\\\u003c").replace(/\u2028/g, "\\\\u2028").replace(/\u2029/g, "\\\\u2029");
+  const json = JSON.stringify(item).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
   const script = '<script type="application/json" id="serverPromptData">' + json + '</script>';
   if (!html.includes('id="serverPromptData"')) {
     if (html.includes('<script src="detail.js')) html = html.replace('<script src="detail.js', script + '\n<script src="detail.js');
-    else html = html.replace(/<\\/body>/i, script + '\n</body>');
+    else html = html.replace(/<\/body>/i, script + '\n</body>');
   }
   return html;
 }
