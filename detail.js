@@ -311,8 +311,6 @@ function applyDetailLanguage(language) {
   document.querySelectorAll('[data-language]').forEach((button) => button.addEventListener('click', () => applyDetailLanguage(button.dataset.language)));
 })();
 
-function visitorId(){try{let id=localStorage.getItem('fpl-visitor-id');if(!id){id=crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(16).slice(2)}`;localStorage.setItem('fpl-visitor-id',id);}return id;}catch{return crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(16).slice(2)}`;}}
-function trackPromptView(id){if(!supabaseClient)return;supabaseClient.from('page_views').insert({page_path:location.pathname,prompt_id:id,visitor_id:visitorId()}).then(({error})=>{if(error)console.debug('Prompt analytics not enabled yet.',error.message);}).catch(()=>{});}
 async function initDetail(){
   if(supabaseClient&&requestedId){
     try{const {data,error}=await supabaseClient.from('prompts').select('*').eq('id',requestedId).eq('status','published').maybeSingle();if(error)throw error;if(data){

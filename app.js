@@ -218,18 +218,6 @@ function applySiteLanguage(language) {
   document.querySelectorAll('[data-language]').forEach((button) => button.addEventListener('click', () => applySiteLanguage(button.dataset.language)));
 })();
 
-function getVisitorId(){
-  try { let id=localStorage.getItem('fpl-visitor-id'); if(!id){id=crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(16).slice(2)}`;localStorage.setItem('fpl-visitor-id',id);} return id; }
-  catch { const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;return [...bytes].map((b,i)=>`${[4,6,8,10].includes(i)?'-':''}${b.toString(16).padStart(2,'0')}`).join(''); }
-}
-function trackPageView(promptId=null){
-  if(!supabaseClient) return;
-  supabaseClient.from('page_views').insert({page_path:location.pathname, prompt_id:promptId, visitor_id:getVisitorId()})
-    .then(({error})=>{if(error) console.debug('Page view analytics is not enabled yet.',error.message);})
-    .catch(()=>{});
-}
-trackPageView(null);
-
 async function loadCustomHomepageSections(){
   if(!supabaseClient) return;
   document.querySelectorAll('.custom-home-section').forEach(node=>node.remove());
