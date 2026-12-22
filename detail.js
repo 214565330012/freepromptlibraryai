@@ -333,10 +333,10 @@ async function initDetail(){
         const loaded=(relatedRows||[]).map(row=>({...row,id:Number(row.id)}));
         window.PROMPTS=[normalized,...loaded];
       }catch(relatedError){console.warn('Related prompt cards could not be loaded.',relatedError);}
-      renderDetail(normalized);trackPromptView(requestedId);return;
+      renderDetail(normalized);return;
     }showNotFound();return;}
     catch(error){console.warn('Supabase detail load failed; using bundled prompt data.',error);}
   }
-  if(promptItem){renderDetail(promptItem);trackPromptView(requestedId);}else showNotFound();
+  if(promptItem){renderDetail(promptItem);}else showNotFound();
 }
 initDetail();
