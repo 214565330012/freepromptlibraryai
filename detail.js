@@ -347,7 +347,8 @@ async function initDetail(){
       }catch(relatedError){console.warn('Related prompt cards could not be loaded.',relatedError);}
       renderDetail(normalized);return;
     }
-      if (serverPromptItem) { renderDetail(serverPromptItem); return; }\n      showNotFound(); return;
+      if (serverPromptItem) { renderDetail(serverPromptItem); return; }
+      showNotFound(); return;
     }
     catch(error){console.warn('Supabase detail load failed; using bundled prompt data.',error);}
   }
