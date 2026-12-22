@@ -19,7 +19,7 @@
   const card = prompt => {
     const image = prompt.thumbnail_url || prompt.image_url || '';
     const about = prompt.about_text || prompt.content_text || prompt.prompt_en || '';
-    return `<a class="prompt-card" href="/prompt.html?id=${encodeURIComponent(prompt.id)}"><div class="card-image">${image ? `<img src="${esc(image)}" alt="${esc(prompt.title || 'Prompt image')}" loading="lazy" decoding="async">` : '<span class="card-image-placeholder">✦</span>'}</div><div class="card-body"><h3>${esc(prompt.title || 'Untitled Prompt')}</h3><p>${esc(String(about).slice(0,175))}${String(about).length>175?'…':''}</p><span class="get-prompt">Get Prompt →</span></div></a>`;
+    return `<a class="prompt-card" href="${utils.promptPath(prompt)}"><div class="card-image">${image ? `<img src="${esc(image)}" alt="${esc(prompt.title || 'Prompt image')}" loading="lazy" decoding="async">` : '<span class="card-image-placeholder">✦</span>'}</div><div class="card-body"><h3>${esc(prompt.title || 'Untitled Prompt')}</h3><p>${esc(String(about).slice(0,175))}${String(about).length>175?'…':''}</p><span class="get-prompt">Get Prompt →</span></div></a>`;
   };
   function draw() {
     const pages = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
