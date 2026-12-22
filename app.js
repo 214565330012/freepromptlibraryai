@@ -239,7 +239,7 @@ async function loadCustomHomepageSections(){
       }
       return (Array.isArray(items)?items:[]).map(item=>{
         const imageUrl=item.image_url||'';
-        return `<a class="prompt-card custom-home-card" href="${item.prompt_id?(PROMPT_DATA.find(p=>Number(p.id)===Number(item.prompt_id))?(window.FPLCategoryUtils?.promptPath(PROMPT_DATA.find(p=>Number(p.id)===Number(item.prompt_id))) || `/photo-prompts/prompt-${encodeURIComponent(item.prompt_id)}`):`prompt.html?id=${encodeURIComponent(item.prompt_id)}`):'#latest'}">
+        return `<a class="prompt-card custom-home-card" href="${item.prompt_id?(PROMPT_DATA.find(p=>Number(p.id)===Number(item.prompt_id))?(window.FPLCategoryUtils?.promptPath(PROMPT_DATA.find(p=>Number(p.id)===Number(item.prompt_id))) || `/photo-prompts/prompt-${encodeURIComponent(item.prompt_id)}`):`/photo-prompts/prompt-${encodeURIComponent(item.prompt_id)}`):'#latest'}">
           <div class="card-image custom-home-card-image">${imageUrl?`<img data-fpl-src="${escapeText(imageUrl)}" alt="${escapeText(item.title||'Collection image')}" loading="lazy" decoding="async" width="640" height="360">`:'<span class="card-image-placeholder">✦</span>'}</div>
           <div class="card-body"><h3>${escapeText(item.title||'')}</h3><p>${escapeText(item.description||'')}</p><span class="get-prompt">Get Prompt →</span></div>
         </a>`;
