@@ -2097,37 +2097,36 @@ HINDI
     if (error) toast(error.message, true); else { await loadHomeSections(); toast('Homepage section deleted.'); }
   }
 
-  // Analytics uses database-backed page-view events, not invented/demo numbers.
+  // Only database-recorded events are shown. No sample or fabricated totals.
   const number = (value) => Number(value || 0).toLocaleString();
   async function loadAnalytics() {
-    $('#analyticsTotal').textContent = '…';
+    $('#analyticsViews').textContent = '…';
     try {
-      const [summaryResult, yearlyResult, promptResult, pageResult] = await Promise.all([
-        client.rpc('get_analytics_overview'), client.rpc('get_analytics_yearly'), client.rpc('get_prompt_view_stats'), client.rpc('get_analytics_page_stats')
-      ]);
-      for (const result of [summaryResult, yearlyResult, promptResult, pageResult]) if (result.error) throw result.error;
-      const summary = Array.isArray(summaryResult.data) ? summaryResult.data[0] : summaryResult.data;
-      state.analytics = { summary, yearly: yearlyResult.data || [], prompts: promptResult.data || [], pages: pageResult.data || [] };
-      $('#analyticsViews').textContent = number(summary.total_visits);
-      $('#analyticsTotal').textContent = number(summary.total_visitors);
-      $('#analyticsToday').textContent = number(summary.today_visitors);
-      $('#analyticsYesterday').textContent = number(summary.yesterday_visitors);
-      $('#analyticsMonth').textContent = number(summary.month_visitors);
-      $('#analyticsYear').textContent = number(summary.year_visitors);
-      const years = [...new Set(state.analytics.yearly.map((r) => String(r.year)))].sort((a, b) => Number(b) - Number(a));
-      $('#analyticsYearFilter').innerHTML = '<option value="all">All years</option>' + years.map((y) => `<option value="${y}">${y}</option>`).join('');
-      renderPageAnalytics(); renderYearlyAnalytics(); renderPromptAnalytics();
-    } catch (error) {
-      const msg = `Analytics setup is not complete yet: ${escapeHtml(error.message || 'Could not load analytics.')}. Run supabase/admin-upgrade-migration.sql in Supabase SQL Editor, then deploy the updated website.`;
-      $('#pageAnalytics').innerHTML = `<div class="empty-state">${msg}</div>`;
-      $('#yearlyAnalytics').innerHTML = `<div class="empty-state">${msg}</div>`;
-      $('#promptAnalytics').innerHTML = `<div class="empty-state">${msg}</div>`;
-      ['#analyticsViews', '#analyticsTotal', '#analyticsToday', '#analyticsYesterday', '#analyticsMonth', '#analyticsYear'].forEach((s) => $(s).textContent = '—');
+      const [a,b,c,d,e] = await Promise.all([client.rpc('get_analytics_overview'),client.rpc('get_analytics_yearly'),client.rpc('get_prompt_view_stats'),client.rpc('get_analytics_page_stats'),client.rpc('get_analytics_source_stats')]);
+      for (const r of [a,b,c,d,e]) if(r.error) throw r.error;
+      const summary=Array.isArray(a.data)?a.data[0]:a.data;
+      state.analytics={summary:summary||{},yearly:b.data||[],prompts:c.data||[],pages:d.data||[],sources:e.data||[]};
+      $('#analyticsViews').textContent=number(summary?.total_visits); $('#analyticsTotal').textContent=number(summary?.total_visitors);
+      $('#analyticsToday').textContent=number(summary?.today_visitors); $('#analyticsYesterday').textContent=number(summary?.yesterday_visitors);
+      $('#analyticsMonth').textContent=number(summary?.month_visitors); $('#analyticsYear').textContent=number(summary?.year_visitors);
+      const years=[...new Set(state.analytics.yearly.map(r=>String(r.year)))].sort((x,y)=>Number(y)-Number(x));
+      const selected=$('#analyticsYearFilter').value;
+      $('#analyticsYearFilter').innerHTML='<option value="all">All years</option>'+years.map(y=>`<option value="${y}">${y}</option>`).join('');
+      if(years.includes(selected)) $('#analyticsYearFilter').value=selected;
+      renderPageAnalytics();renderYearlyAnalytics();renderPromptAnalytics();renderSourceAnalytics();
+    } catch(error) {
+      const msg=`Live analytics could not load: ${escapeHtml(error.message||'Database request failed.')}. Run supabase/analytics-reset-and-setup.sql in Supabase SQL Editor, then refresh.`;
+      ['#pageAnalytics','#yearlyAnalytics','#promptAnalytics','#sourceAnalytics'].forEach(s=>{if($(s))$(s).innerHTML=`<div class="empty-state">${msg}</div>`;});
+      ['#analyticsViews','#analyticsTotal','#analyticsToday','#analyticsYesterday','#analyticsMonth','#analyticsYear'].forEach(s=>$(s).textContent='—');
     }
   }
   function renderPageAnalytics() {
-    const rows = state.analytics?.pages || [];
-    $('#pageAnalytics').innerHTML = rows.length ? `<table class="analytics-table"><thead><tr><th>Page URL</th><th>Page views</th><th>Visitors</th></tr></thead><tbody>${rows.map((r) => `<tr><td><a href="${escapeHtml(r.page_path)}" target="_blank" rel="noopener">${escapeHtml(r.page_path)}</a></td><td>${number(r.views)}</td><td>${number(r.visitors)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">No page views have been recorded yet.</div>';
+    const rows=state.analytics?.pages||[];
+    $('#pageAnalytics').innerHTML=rows.length?`<table class="analytics-table"><thead><tr><th>Page</th><th>Recorded views</th><th>Unique browsers</th></tr></thead><tbody>${rows.map(r=>`<tr><td><a href="${escapeHtml(r.page_path)}" target="_blank" rel="noopener">${escapeHtml(r.page_path)}</a></td><td>${number(r.views)}</td><td>${number(r.visitors)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty-state">No page loads recorded yet. After setup, totals begin at 0 and increase as visitors open pages.</div>';
+  }
+  function renderSourceAnalytics() {
+    const rows=state.analytics?.sources||[];
+    $('#sourceAnalytics').innerHTML=rows.length?`<table class="analytics-table"><thead><tr><th>Source</th><th>Recorded views</th><th>Unique browsers</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${escapeHtml(r.traffic_source||'direct')}</td><td>${number(r.views)}</td><td>${number(r.visitors)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty-state">No traffic source data recorded yet.</div>';
   }
   function renderYearlyAnalytics() {
     const rows = state.analytics?.yearly || [];

@@ -120,3 +120,21 @@
     }).catch(()=>{});
   }
 })();
+
+
+/* First-party page-view analytics: record each public full-page load once. */
+(function trackRealPageView(){
+  try {
+    if (window.__fplPageViewTracked || !window.supabaseClient) return;
+    window.__fplPageViewTracked = true;
+    var key='fpl-analytics-visitor-v2', visitorId=localStorage.getItem(key);
+    if(!visitorId){visitorId=crypto.randomUUID();localStorage.setItem(key,visitorId);}
+    var match=location.pathname.match(/-(\\d+)\\/?$/), raw=new URLSearchParams(location.search).get('id')|| (match&&match[1]);
+    var promptId=raw&&/^\\d+$/.test(raw)?Number(raw):null, referrerHost=null;
+    try { var ref=document.referrer?new URL(document.referrer):null; if(ref&&ref.hostname!==location.hostname) referrerHost=ref.hostname.slice(0,180); } catch(_){}
+    var source=(new URLSearchParams(location.search).get('utm_source')||referrerHost||'direct').toLowerCase().slice(0,100);
+    window.supabaseClient.from('page_views').insert({page_path:(location.pathname||'/').slice(0,400),prompt_id:promptId,visitor_id:visitorId,referrer_host:referrerHost,traffic_source:source})
+      .then(function(r){if(r.error)console.warn('[Analytics] Page view not recorded:',r.error.message);})
+      .catch(function(e){console.warn('[Analytics] Page view request failed:',e);});
+  } catch(e) { console.warn('[Analytics] Tracking unavailable:',e); }
+})();

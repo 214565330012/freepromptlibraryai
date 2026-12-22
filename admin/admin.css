@@ -828,3 +828,5 @@ html body dialog#sapuaEditorDialog.sapua-editor-modal[open] .builder-settings-fo
 #sitePageSeoForm .builder-form-actions { margin-top: 6px; }
 
 .complaint-admin-message{white-space:pre-wrap;overflow-wrap:anywhere}.complaint-reply-label{display:grid;gap:7px;margin-top:14px;color:#514d66;font-size:11px;font-weight:700}.complaint-reply-label textarea{width:100%;min-height:90px;padding:11px;border:1px solid #dedbe8;border-radius:9px;resize:vertical;font:12px/1.5 inherit;color:#343049;background:#fff}.complaint-reply-meta{margin-top:6px;color:#9994a8;font-size:10px}.complaint-admin-actions{flex-direction:column;min-width:170px}.complaint-admin-actions label{display:grid;gap:5px;color:#666176;font-size:10px}.complaint-admin-actions .btn{white-space:normal}
+
+.analytics-explainer{display:grid;gap:7px;margin:0 0 16px;padding:15px 17px;border:1px solid #e6e3ef;border-radius:13px;background:#fbfaff;color:#625d78;font-size:11px;line-height:1.65}.analytics-explainer strong{color:#302b4a;font:800 12px Manrope,sans-serif}.analytics-explainer b{color:#51458f}
