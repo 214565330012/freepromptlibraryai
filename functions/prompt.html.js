@@ -4,7 +4,7 @@ import { fetchRows, makeDescription, notFound, promptPath, serveSeoPage, tempora
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   const id = url.searchParams.get("id");
-  if (!id || !/^\\d+$/.test(id.trim())) {
+  if (!id || !/^\d+$/.test(id.trim())) {
     return Response.redirect(new URL("/all-prompts.html", url.origin), 301);
   }
   try {
