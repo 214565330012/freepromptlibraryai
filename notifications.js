@@ -4,6 +4,16 @@
   const VAPID_PUBLIC_KEY = 'BEWhPsaoFYv-Q3VIwv4g1WmOln-J6zDd25-pZwPtRffRlXzXCNBwQJAtGPka63uBJHWx7IbCrTG51xSVnHdWR0I';
   const PROMPT = 'fpl-notification-prompt-v1';
   const SEEN = 'fpl-seen-site-notifications-v1';
+  // Start the worker registration once and reuse it when the user opts in.
+  let serviceWorkerReadyPromise = null;
+  function getServiceWorkerReady() {
+    if (!serviceWorkerReadyPromise) {
+      serviceWorkerReadyPromise = navigator.serviceWorker.register('/sw.js', { scope: '/' })
+        .then(() => navigator.serviceWorker.ready)
+        .catch(error => { serviceWorkerReadyPromise = null; throw error; });
+    }
+    return serviceWorkerReadyPromise;
+  }
   const b64url = (value) => {
     const bytes = value instanceof ArrayBuffer ? new Uint8Array(value) : value;
     let binary = ''; bytes.forEach(byte => binary += String.fromCharCode(byte));
@@ -51,8 +61,7 @@
   }
   async function enablePush({ quiet = false } = {}) {
     if (!SUPABASE) throw new Error('Supabase client is unavailable.');
-    const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
-    await navigator.serviceWorker.ready;
+    const registration = await getServiceWorkerReady();
     let subscription = await registration.pushManager.getSubscription();
     const alreadySubscribed = Boolean(subscription);
     if (!subscription) subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64url(VAPID_PUBLIC_KEY) });
@@ -68,7 +77,7 @@
     toast.innerHTML = `<button class="fpl-notice-close" aria-label="Close">×</button><strong>${title}</strong><span></span>`;
     toast.querySelector('span').textContent = message;
     toast.querySelector('button').addEventListener('click', () => toast.remove());
-    document.body.appendChild(toast); setTimeout(() => toast.remove(), 9000);
+    document.body.appendChild(toast); setTimeout(() => toast.remove(), 4000);
   }
   async function showNewSiteNotifications() {
     if (!SUPABASE) return;
@@ -86,7 +95,7 @@
       const close = document.createElement('button'); close.className = 'fpl-notice-close'; close.type = 'button'; close.textContent = '×'; close.setAttribute('aria-label','Close'); close.addEventListener('click',()=>toast.remove());
       const heading = document.createElement('strong'); heading.textContent = '✨ New on AI Artist Craft';
       const body = document.createElement('div'); body.textContent = latest.title || latest.body || 'A new prompt has been published.';
-      toast.append(close, heading, body, link); document.body.appendChild(toast); setTimeout(()=>toast.remove(),11000);
+      toast.append(close, heading, body, link); document.body.appendChild(toast); setTimeout(()=>toast.remove(),5000);
     } catch (error) { console.debug('In-site notifications are not available yet:', error.message); }
   }
   function addEnableLink() {
@@ -103,7 +112,7 @@
     host.appendChild(button);
   }
   async function start() {
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(error => console.debug('Service worker registration failed:', error));
+    if ('serviceWorker' in navigator) getServiceWorkerReady().catch(error => console.debug('Service worker registration failed:', error));
     addEnableLink();
     await showNewSiteNotifications();
     // Users who skip or deny browser permission still see new prompt alerts while browsing.
