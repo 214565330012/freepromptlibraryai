@@ -12,7 +12,7 @@
     for(const [label,target] of links){
       const escaped=label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
       const re=new RegExp('(^|[^A-Za-z0-9_/-])('+escaped+')(?![A-Za-z0-9_])','gi');
-      text=text.replace(re,(match,prefix,word)=>`${prefix}<a href="page.html?slug=${target}">${word}</a>`);
+      text=text.replace(re,(match,prefix,word)=>`${prefix}<a href="/page?slug=${target}">${word}</a>`);
     }
     return text;
   }

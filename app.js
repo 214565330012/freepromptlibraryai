@@ -177,14 +177,13 @@ function applySiteLanguage(language) {
   setText('#searchComplaintLink', text.complaint);
   setText('#footerEmailLink', text.emailUs);
   const infoLinks = $('#footerInfoLinks');
-  if (infoLinks) infoLinks.innerHTML = `<a href="page.html?slug=about">${escapeText(text.footerAbout)}</a><a href="page.html?slug=contact">${escapeText(text.footerContact)}</a><a href="page.html?slug=privacy">${escapeText(text.footerPrivacy)}</a><a href="page.html?slug=terms">${escapeText(text.footerTerms)}</a>`;
+  if (infoLinks) infoLinks.innerHTML = `<a href="/page?slug=about">${escapeText(text.footerAbout)}</a><a href="/page?slug=contact">${escapeText(text.footerContact)}</a><a href="/page?slug=privacy">${escapeText(text.footerPrivacy)}</a><a href="/page?slug=terms">${escapeText(text.footerTerms)}</a>`;
   const supportLinks = $('#footerSupportLinks');
-  if (supportLinks) supportLinks.innerHTML = `<a href="page.html?slug=disclaimer">${escapeText(text.footerDisclaimer)}</a><a href="page.html?slug=dmca">${escapeText(text.footerDmca)}</a><a href="page.html?slug=contact#complaint">${escapeText(text.complaint)}</a><a href="page.html?slug=contact">${escapeText(text.footerContact)}</a>`;
-  setText('.copyright a', currentSiteLanguage === 'hi' ? 'एडमिन' : 'Admin');
+  if (supportLinks) supportLinks.innerHTML = `<a href="/page?slug=disclaimer">${escapeText(text.footerDisclaimer)}</a><a href="/page?slug=dmca">${escapeText(text.footerDmca)}</a><a href="/page?slug=contact#complaint">${escapeText(text.complaint)}</a><a href="/page?slug=contact">${escapeText(text.footerContact)}</a>`;
   const copyright = $('.copyright');
   if (copyright) {
     const year = $('#year')?.textContent || new Date().getFullYear();
-    copyright.innerHTML = `© <span id="year">${escapeText(year)}</span> FreePromptLibraryAI. ${escapeText(text.footerCopyright)} · <a href="/admin/" style="color:inherit">Admin</a>`;
+    copyright.innerHTML = `© <span id="year">${escapeText(year)}</span> FreePromptLibraryAI. ${escapeText(text.footerCopyright)}`;
   }
   const input = $('#searchInput');
   if (input) input.placeholder = currentSiteLanguage === 'hi' ? 'कपल, साड़ी, कार्टून या त्योहार के प्रॉम्प्ट खोजें…' : 'Search Couple, Saree, Cartoon, Festival Prompts...';
@@ -300,7 +299,7 @@ function safeSiteUrl(value) {
   const url = String(value || '').trim();
   if (!url) return '#';
   if (/^#[A-Za-z0-9_-]+$/.test(url)) return url;
-  if (/^(page\.html\?slug=[a-z0-9-]+(?:#[a-z0-9-]+)?|prompt\.html\?id=\d+|sapua\.html(?:\?id=\d+)?|story\.html)$/i.test(url)) return url;
+  if (/^\/?(page(?:\.html)?\?slug=[a-z0-9-]+(?:#[a-z0-9-]+)?|prompt(?:\.html)?\?id=\d+|sapua(?:\.html)?(?:\?id=\d+)?|story(?:\.html)?|all-prompts(?:\.html)?(?:\?view=[a-z0-9-]+)?|category(?:\.html)?(?:\?.*)?)$/i.test(url)) return url;
   if (/^https?:\/\//i.test(url)) return url;
   return '#';
 }
@@ -354,7 +353,7 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
     searchButton.classList.toggle('search-button-animated', search.hoverAnimation !== false);
   }
   const complaintLink = $('#searchComplaintLink');
-  if (complaintLink) { const complaintText = search.complaintText ?? siteText('complaint'); complaintLink.textContent = complaintText; complaintLink.href = 'page.html?slug=contact#complaint'; complaintLink.hidden = search.complaintEnabled === false || !String(complaintText).trim(); }
+  if (complaintLink) { const complaintText = search.complaintText ?? siteText('complaint'); complaintLink.textContent = complaintText; complaintLink.href = '/page?slug=contact#complaint'; complaintLink.hidden = search.complaintEnabled === false || !String(complaintText).trim(); }
   const nav = $('#nav');
   if (nav && Array.isArray(settings.navLinks)) {
     const categoryMenu = nav.querySelector('.category-nav-wrap');
@@ -362,16 +361,16 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
     const configuredLinks = settings.navLinks.filter(item => item && item.enabled !== false && item.label && item.url);
     const normalizeDestination = item => {
       let destination = String(item?.url || '');
-      if (/video prompts?/i.test(String(item?.label || '')) && ['#video','#latest'].includes(destination)) destination = 'sapua.html';
-      if (/story/i.test(String(item?.label || '')) && ['#footer','#latest'].includes(destination)) destination = 'story.html';
+      if (/video prompts?/i.test(String(item?.label || '')) && ['#video','#latest'].includes(destination)) destination = '/sapua';
+      if (/story/i.test(String(item?.label || '')) && ['#footer','#latest'].includes(destination)) destination = '/story';
       return destination.replace(/^\.\//, '');
     };
     // The public navigation is intentionally fixed to these two links plus Category.
     // New Prompts and Photo Prompts were permanently retired and must not be restored
     // from stale Admin settings or legacy defaults.
     const core = [
-      { label:'Sapua Video Prompt', url:'sapua.html', match:item => /sapua|video prompts?/i.test(String(item.label)) || normalizeDestination(item)==='sapua.html' },
-      { label:'AI Story Prompt', url:'story.html', match:item => /story/i.test(String(item.label)) || normalizeDestination(item)==='story.html' }
+      { label:'Sapua Video Prompt', url:'/sapua', match:item => /sapua|video prompts?/i.test(String(item.label)) || normalizeDestination(item)==='sapua.html' || normalizeDestination(item)==='/sapua' },
+      { label:'AI Story Prompt', url:'/story', match:item => /story/i.test(String(item.label)) || normalizeDestination(item)==='story.html' || normalizeDestination(item)==='/story' }
     ];
     const used = new Set();
     const appendNavLink = (label, destination) => {
@@ -400,35 +399,35 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
   root.style.setProperty('--site-footer-font-size', `${Math.min(20,Math.max(10,Number(footer.fontSize)||13))}px`);
   const email = String(settings.contactEmail || '').trim();
   const emailLink = $('#footerEmailLink');
-  if (emailLink) { emailLink.href = 'page.html?slug=contact'; emailLink.textContent = email ? `Email: ${email}` : siteText('emailUs'); }
+  if (emailLink) { emailLink.href = '/page?slug=contact'; emailLink.textContent = email ? `Email: ${email}` : siteText('emailUs'); }
   renderConfiguredSocials(Array.isArray(settings.socials) ? settings.socials : []);
   if (Array.isArray(settings.trendingCards) && settings.trendingCards.length) {
     const host=document.querySelector('.trending-grid');
     if(host){
       const defaults=[
-        {key:'sapua',title:'Sapua Video Prompt',subtitle:'Explore the Sapua video collection and choose a prompt.',image:'assets/trending-sapua.svg',url:'sapua.html',action:'sapua'},
-        {key:'all',title:'All Photo Prompts',subtitle:'Browse all published AI photo prompts.',image:'assets/trending-all.svg',url:'all-prompts.html?view=photo',action:'all'},
-        {key:'celebration',title:'All Celebration Prompt',subtitle:'Birthday, Wedding, Festival and Engagement prompts.',image:'assets/trending-celebration.svg',url:'all-prompts.html?view=celebration',action:'celebration'},
+        {key:'sapua',title:'Sapua Video Prompt',subtitle:'Explore the Sapua video collection and choose a prompt.',image:'assets/trending-sapua.svg',url:'/sapua',action:'sapua'},
+        {key:'all',title:'All Photo Prompts',subtitle:'Browse all published AI photo prompts.',image:'assets/trending-all.svg',url:'/all-prompts',action:'all'},
+        {key:'celebration',title:'All Celebration Prompt',subtitle:'Birthday, Wedding, Festival and Engagement prompts.',image:'assets/trending-celebration.svg',url:'/all-prompts?view=celebration',action:'celebration'},
         {key:'photo',title:'Photo Editing Prompts',subtitle:'Portrait, Couple, Fashion, Saree and Creative Photo Prompts',image:'assets/trending-photo.svg',url:'#photo',action:'photo'}
       ];
       const raw=settings.trendingCards;
-      const sapua=raw.find(card=>card&&(card.key==='sapua'||card.kind==='sapua'||card.url==='sapua.html'||/sapua/i.test(String(card.title||''))||/sapua\.html/i.test(String(card.url||''))))||defaults[0];
+      const sapua=raw.find(card=>card&&(card.key==='sapua'||card.kind==='sapua'||card.url==='sapua.html'||card.url==='/sapua'||/sapua/i.test(String(card.title||''))||/sapua(\.html)?/i.test(String(card.url||''))))||defaults[0];
       const remaining=raw.filter(card=>card&&card!==sapua&&card.key!=='sapua');
       if(!remaining.length) remaining.push(...defaults.slice(1));
-      const ordered=[{...defaults[0],...sapua,key:'sapua',url:'sapua.html',action:'sapua'},...remaining];
+      const ordered=[{...defaults[0],...sapua,key:'sapua',url:'/sapua',action:'sapua'},...remaining];
       const safe=(value)=>String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
       host.innerHTML=ordered.map((card,index)=>{
         const linked=card.promptId?PROMPT_DATA.find(prompt=>Number(prompt.id)===Number(card.promptId)):null;
         const title=card.title||linked?.title||`Trending card ${index+1}`;
         const image=card.image||linked?.thumbnail_url||linked?.image_url||'';
         const description=card.subtitle||String(linked?.content_text||linked?.prompt_en||linked?.about_text||'').replace(/\s+/g,' ').trim().slice(0,190);
-        let href=index===0?'sapua.html':(linked?(window.FPLCategoryUtils?.promptPath(linked) || `/photo-prompts/prompt-${encodeURIComponent(linked.id)}`):(card.url||'#latest'));
+        let href=index===0?'/sapua':(linked?(window.FPLCategoryUtils?.promptPath(linked) || `/photo-prompts/prompt-${encodeURIComponent(linked.id)}`):(card.url||'#latest'));
         // The second and third collection cards always open their dedicated filtered pages.
         const action=String(card.action||card.key||'').toLowerCase();
-        if(index===1 && !linked) href='all-prompts.html?view=photo';
-        if(index===2 && !linked) href='all-prompts.html?view=celebration';
-        if(index!==0 && !linked && (action==='all'||action==='photo-all')) href='all-prompts.html?view=photo';
-        if(index!==0 && !linked && action==='celebration') href='all-prompts.html?view=celebration';
+        if(index===1 && !linked) href='/all-prompts';
+        if(index===2 && !linked) href='/all-prompts?view=celebration';
+        if(index!==0 && !linked && (action==='all'||action==='photo-all')) href='/all-prompts';
+        if(index!==0 && !linked && action==='celebration') href='/all-prompts?view=celebration';
         const internalAction='';
         return `<a class="trending-card" href="${safe(href)}">
           ${image?`<img data-fpl-src="${safe(image)}" alt="${safe(title)}" loading="lazy" decoding="async" width="640" height="360">`:'<span class="trending-card-image-placeholder">✦</span>'}
@@ -472,7 +471,7 @@ async function loadHomepageSapuaPreview(){
     const items=data||[];
     host.innerHTML=items.length?items.map(item=>{
       const image=item.thumbnail_url||item.image_url||'';
-      return `<a class="home-sapua-card" href="${window.FPLCategoryUtils?.sapuaPath(item)||`sapua.html?id=${encodeURIComponent(item.id)}`}" aria-label="Get prompt: ${escapeText(item.title||'Sapua Video Prompt')}">
+      return `<a class="home-sapua-card" href="${window.FPLCategoryUtils?.sapuaPath(item)||`/sapua?id=${encodeURIComponent(item.id)}`}" aria-label="Get prompt: ${escapeText(item.title||'Sapua Video Prompt')}">
         <div class="home-sapua-card-image">${image?`<img data-fpl-src="${escapeText(image)}" alt="${escapeText(item.title||'Sapua video prompt')}" loading="lazy" decoding="async" width="640" height="1138">`:'<span class="home-sapua-image-placeholder">✦</span>'}</div>
         <div class="home-sapua-card-content"><h3>${escapeText(item.title||'Sapua Video Prompt')}</h3><span class="home-sapua-get-prompt">Get Prompt</span></div>
       </a>`;

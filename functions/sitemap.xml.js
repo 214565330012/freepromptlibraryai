@@ -42,16 +42,14 @@ export async function onRequestGet() {
       }
     };
 
+    // Clean extensionless canonical URLs only (zero .html redirects, no duplicate views, no Coming Soon pages)
     add("/");
-    add("/all-prompts.html");
-    add("/all-prompts.html?view=photo");
-    add("/all-prompts.html?view=video");
-    add("/all-prompts.html?view=celebration");
-    add("/category.html");
-    add("/sapua.html");
-    add("/story.html");
+    add("/all-prompts");
+    add("/all-prompts?view=celebration");
+    add("/category");
+    add("/sapua");
     for (const slug of ["about", "contact", "privacy", "terms", "disclaimer", "dmca"]) {
-      add(`/page.html?slug=${slug}`);
+      add(`/page?slug=${slug}`);
     }
 
     for (const prompt of prompts) {

@@ -11,7 +11,7 @@
   root.style.setProperty('--site-footer-bg',color(footer.background,'#071a33'));
   root.style.setProperty('--site-footer-color',color(footer.textColor,'#f5f7ff'));
   const email=String(settings.contactEmail||'').trim(), emailLink=$('#footerEmailLink');
-  if(emailLink){emailLink.href='page.html?slug=contact';emailLink.textContent=email?'Email: '+email:'Email us';}
+  if(emailLink){emailLink.href='/page?slug=contact';emailLink.textContent=email?'Email: '+email:'Email us';}
   const socials=(Array.isArray(settings.socials)?settings.socials:[]).filter(x=>x&&x.url&&/^https?:\/\//i.test(x.url));
   const socialSectionSettings=settings.socialSection||{};
   const socialTitle=$('#sapuaSocialSectionTitle'), socialDescription=$('#sapuaSocialSectionSubtitle');

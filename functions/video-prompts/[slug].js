@@ -27,7 +27,8 @@ export async function onRequestGet(context) {
       ...(image ? { image } : {}),
       ...(item.updated_at ? { dateModified: item.updated_at } : {})
     };
-    return await serveSeoPage(context, "/prompt.html", { title, description, canonical: `https://aiartistcraft.com${canonical}`, image, type: "article", schema, schemaId: "promptSchema" }, { promptDetail: item });
+    const fallbackHtml = `<main><h1>${escapeHtml(item.title)}</h1><p>${escapeHtml(description)}</p><nav aria-label="Prompt links"><a href="/">Home</a> <a href="/sapua">Sapua Video Prompts</a> <a href="/all-prompts">All Photo Prompts</a> <a href="/category">Categories</a></nav></main>`;
+    return await serveSeoPage(context, "/prompt.html", { title, description, canonical: `https://aiartistcraft.com${canonical}`, image, type: "article", schema, schemaId: "promptSchema" }, { promptDetail: item, fallbackHtml });
   } catch (error) {
     console.error("Video prompt SEO route failed", error);
     return temporaryError();

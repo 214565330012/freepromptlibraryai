@@ -23,7 +23,7 @@ export async function onRequestPost({request,env}){
    throw new Error(message.slice(0, 350));
   }
   const [row]=await r.json(); if(!row?.complaint_number) throw new Error('Complaint was saved but ticket number was not generated. Run the complaint migration.');
-  const link=`${new URL(request.url).origin}/track-complaint.html`;
+  const link=`${new URL(request.url).origin}/track-complaint`;
   let emailSent=true; try{await sendEmail(env,email,`Complaint registered: ${row.complaint_number}`,`<p>Hello ${esc(name)},</p><p>Your message has been received by AI Artist Craft.</p><p><b>Complaint Number: ${esc(row.complaint_number)}</b></p><p>To check its status, visit <a href="${link}">${link}</a> and enter your complaint number and email address.</p><p>AI Artist Craft Support</p>`);}catch(e){emailSent=false;}
   return json({ok:true,complaint_number:row.complaint_number,email_sent:emailSent});
  }catch(e){return json({error:e.message||'Could not submit complaint.'},500);}

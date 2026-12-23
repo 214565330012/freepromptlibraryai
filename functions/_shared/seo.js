@@ -235,9 +235,7 @@ function renderPromptDetailHtml(html, sourceItem) {
   html = setPromptHidden(html, "detailThumbnailPanel", !thumbnail);
   html = setPromptHidden(html, "thumbnailAboutPanel", !thumbnailAbout);
   html = setPromptHidden(html, "mainImageAboutPanel", !about);
-  // Keep a crawlable internal navigation link in the server-rendered detail HTML.
-  // The client may replace the grid with related cards after hydration.
-  html = setPromptHidden(html, "relatedSection", false);
+  html = setPromptHidden(html, "relatedSection", true);
 
   if (item.show_how_to_use === false) {
     const howPanel = /<section\b(?=[^>]*\bclass=["'][^"']*\bhow-to-panel\b[^"']*["'])[^>]*>/i;

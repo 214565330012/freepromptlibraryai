@@ -14,7 +14,7 @@
     root.style.setProperty('--site-footer-font', `'${font}', Arial, sans-serif`);
     root.style.setProperty('--site-footer-font-size', `${Math.min(20,Math.max(10,Number(footer.fontSize)||13))}px`);
     const email = String(settings.contactEmail || '').trim(), emailLink = $('#footerEmailLink');
-    if (emailLink) { emailLink.href = email ? `mailto:${email}` : 'page.html?slug=contact'; emailLink.textContent = email ? `Email: ${email}` : 'Email us'; }
+    if (emailLink) { emailLink.href = email ? `mailto:${email}` : '/page?slug=contact'; emailLink.textContent = email ? `Email: ${email}` : 'Email us'; }
     const socials = (Array.isArray(settings.socials) ? settings.socials : []).filter(item => item && /^https?:\/\//i.test(String(item.url || '')));
     const marks = {instagram:['I','instagram'],facebook:['f','facebook'],threads:['t','threads'],whatsapp:['W','whatsapp']};
     const grid = $('#footerSocialLinks');
