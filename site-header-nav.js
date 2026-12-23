@@ -28,6 +28,38 @@
     button.setAttribute('aria-pressed', String(next === 'dark'));
   }, true);
 
+  // Lightweight seasonal snowfall on public pages. Decorative only; never blocks interaction.
+  (function addSeasonalSnow(){
+    if (document.getElementById('fpl-seasonal-snow') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const style = document.createElement('style');
+    style.id = 'fpl-seasonal-snow-style';
+    style.textContent = `
+      #fpl-seasonal-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:40;contain:strict}
+      #fpl-seasonal-snow .fpl-snowflake{position:absolute;top:-36px;color:#8bbce8;opacity:var(--snow-opacity,.65);font-size:var(--snow-size,13px);line-height:1;filter:drop-shadow(0 1px 1px rgba(255,255,255,.45));animation:fpl-snow-fall var(--snow-duration,13s) linear var(--snow-delay,0s) infinite;will-change:transform}
+      @keyframes fpl-snow-fall{0%{transform:translate3d(0,-30px,0) rotate(0deg)}100%{transform:translate3d(var(--snow-drift,35px),calc(100vh + 60px),0) rotate(300deg)}}
+      @media(max-width:600px){#fpl-seasonal-snow .fpl-snowflake{font-size:var(--snow-size,11px);opacity:var(--snow-opacity,.55)}}
+    `;
+    document.head.appendChild(style);
+    const layer = document.createElement('div');
+    layer.id = 'fpl-seasonal-snow';
+    layer.setAttribute('aria-hidden','true');
+    const count = window.matchMedia('(max-width: 600px)').matches ? 18 : 30;
+    const symbols = ['❄','❅','❆'];
+    for(let i=0;i<count;i++){
+      const flake=document.createElement('span');
+      flake.className='fpl-snowflake';
+      flake.textContent=symbols[i%symbols.length];
+      flake.style.left=(Math.random()*100)+'%';
+      flake.style.setProperty('--snow-size',(9+Math.random()*10)+'px');
+      flake.style.setProperty('--snow-opacity',(0.28+Math.random()*0.42).toFixed(2));
+      flake.style.setProperty('--snow-duration',(10+Math.random()*13)+'s');
+      flake.style.setProperty('--snow-delay',(-Math.random()*22)+'s');
+      flake.style.setProperty('--snow-drift',(-35+Math.random()*70)+'px');
+      layer.appendChild(flake);
+    }
+    document.body.appendChild(layer);
+  })();
+
   const headers = [...document.querySelectorAll('.home-topbar,.detail-topbar,.content-page-header')];
   if (!headers.length) return;
   const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
