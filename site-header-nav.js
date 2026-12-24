@@ -95,6 +95,28 @@
     observer.observe(document.body,{childList:true,subtree:true,characterData:true});
   })();
 
+  // Festive Santa sleigh glides across the homepage hero heading without changing its size or layout.
+  (function addSantaSleighToHero(){
+    const style=document.createElement('style');
+    style.id='fpl-santa-sleigh-style';
+    style.textContent=`
+      .hero-headings{position:relative;isolation:isolate}
+      .fpl-santa-sleigh{position:absolute;z-index:5;top:-12px;left:0;width:max-content;white-space:nowrap;font-size:23px;line-height:1;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.18);animation:fpl-santa-cross 10s linear infinite}
+      @keyframes fpl-santa-cross{0%{transform:translateX(-120%)}100%{transform:translateX(calc(100vw + 120%))}}
+      @media(max-width:600px){.fpl-santa-sleigh{top:-9px;font-size:19px;animation-duration:9s}}
+      @media(prefers-reduced-motion:reduce){.fpl-santa-sleigh{animation:none;left:calc(100% - 42px)}}
+    `;
+    if(!document.getElementById('fpl-santa-sleigh-style'))document.head.appendChild(style);
+    const headings=document.querySelector('.hero-headings');
+    if(headings&&!headings.querySelector('.fpl-santa-sleigh')){
+      const sleigh=document.createElement('span');
+      sleigh.className='fpl-santa-sleigh';
+      sleigh.textContent='🎅🛷';
+      sleigh.setAttribute('aria-hidden','true');
+      headings.appendChild(sleigh);
+    }
+  })();
+
   const headers = [...document.querySelectorAll('.home-topbar,.detail-topbar,.content-page-header')];
   if (!headers.length) return;
   const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
