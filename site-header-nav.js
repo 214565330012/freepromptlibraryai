@@ -95,25 +95,58 @@
     observer.observe(document.body,{childList:true,subtree:true,characterData:true});
   })();
 
-  // Festive Santa sleigh glides across the homepage hero heading without changing its size or layout.
-  (function addSantaSleighToHero(){
+  // 3D-styled Santa in a reindeer-pulled sleigh travels above the Trending Prompt heading.
+  (function addSantaSleighAboveTrending(){
     const style=document.createElement('style');
     style.id='fpl-santa-sleigh-style';
     style.textContent=`
-      .hero-headings{position:relative;isolation:isolate}
-      .fpl-santa-sleigh{position:absolute;z-index:5;top:-12px;left:0;width:max-content;white-space:nowrap;font-size:23px;line-height:1;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.18);animation:fpl-santa-cross 10s linear infinite}
-      @keyframes fpl-santa-cross{0%{transform:translateX(-120%)}100%{transform:translateX(calc(100vw + 120%))}}
-      @media(max-width:600px){.fpl-santa-sleigh{top:-9px;font-size:19px;animation-duration:9s}}
-      @media(prefers-reduced-motion:reduce){.fpl-santa-sleigh{animation:none;left:calc(100% - 42px)}}
+      #trending{position:relative}
+      .fpl-santa-flight{position:absolute;z-index:8;left:0;top:-62px;width:220px;height:62px;pointer-events:none;animation:fpl-santa-flight 12s linear infinite;filter:drop-shadow(0 4px 3px rgba(30,20,70,.24))}
+      .fpl-santa-flight svg{display:block;width:100%;height:100%;overflow:visible}
+      @keyframes fpl-santa-flight{0%{transform:translateX(-115%)}100%{transform:translateX(calc(100vw + 115%))}}
+      @media(max-width:600px){.fpl-santa-flight{width:205px;height:58px;top:-56px;animation-duration:10s}}
+      @media(prefers-reduced-motion:reduce){.fpl-santa-flight{animation:none;left:calc(100% - 205px)}}
     `;
     if(!document.getElementById('fpl-santa-sleigh-style'))document.head.appendChild(style);
-    const headings=document.querySelector('.hero-headings');
-    if(headings&&!headings.querySelector('.fpl-santa-sleigh')){
-      const sleigh=document.createElement('span');
-      sleigh.className='fpl-santa-sleigh';
-      sleigh.textContent='🎅🛷';
-      sleigh.setAttribute('aria-hidden','true');
-      headings.appendChild(sleigh);
+    const section=document.getElementById('trending');
+    if(section&&!section.querySelector('.fpl-santa-flight')){
+      const flight=document.createElement('div');
+      flight.className='fpl-santa-flight';
+      flight.setAttribute('aria-hidden','true');
+      flight.innerHTML=`<svg viewBox="0 0 460 130" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="fpl-sleigh-red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff6969"/><stop offset=".55" stop-color="#d71932"/><stop offset="1" stop-color="#7c1026"/></linearGradient>
+          <linearGradient id="fpl-sleigh-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3a6"/><stop offset=".5" stop-color="#e6a52e"/><stop offset="1" stop-color="#9b5b12"/></linearGradient>
+          <linearGradient id="fpl-santa-coat" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff7777"/><stop offset="1" stop-color="#b5102c"/></linearGradient>
+          <linearGradient id="fpl-reindeer" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d99a58"/><stop offset="1" stop-color="#75401f"/></linearGradient>
+        </defs>
+        <g stroke="#71401d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <path d="M50 72 Q92 37 133 64 Q162 77 192 72" stroke="#d6a348" stroke-width="2.5"/>
+          <path d="M50 82 Q93 47 136 74 Q164 86 194 82" stroke="#f2d28b" stroke-width="2"/>
+        </g>
+        <g fill="url(#fpl-reindeer)" stroke="#75401f" stroke-width="2.2" stroke-linejoin="round">
+          <g transform="translate(12 20)"><ellipse cx="25" cy="49" rx="21" ry="12"/><path d="M39 44 Q46 29 55 27 L61 34 Q51 38 53 50 L44 53Z"/><path d="M56 30 Q59 18 54 12 M58 23 Q69 18 70 10 M54 18 Q46 14 47 6" fill="none" stroke="#8c5429" stroke-width="3"/><path d="M14 58l-4 17m20-16 1 17m12-19 5 17" fill="none" stroke="#75401f" stroke-width="4"/><circle cx="57" cy="34" r="2.3" fill="#24150f"/><ellipse cx="63" cy="42" rx="4" ry="3" fill="#b51e2c"/></g>
+          <g transform="translate(83 12) scale(.92)"><ellipse cx="25" cy="49" rx="21" ry="12"/><path d="M39 44 Q46 29 55 27 L61 34 Q51 38 53 50 L44 53Z"/><path d="M56 30 Q59 18 54 12 M58 23 Q69 18 70 10 M54 18 Q46 14 47 6" fill="none" stroke="#8c5429" stroke-width="3"/><path d="M14 58l-4 17m20-16 1 17m12-19 5 17" fill="none" stroke="#75401f" stroke-width="4"/><circle cx="57" cy="34" r="2.3" fill="#24150f"/><ellipse cx="63" cy="42" rx="4" ry="3" fill="#b51e2c"/></g>
+        </g>
+        <g transform="translate(198 19)">
+          <path d="M12 67 Q39 54 73 65 L96 82 Q67 91 25 81Z" fill="url(#fpl-sleigh-red)" stroke="#81142a" stroke-width="3"/>
+          <path d="M9 82 Q48 102 103 83 Q112 80 116 72" fill="none" stroke="url(#fpl-sleigh-gold)" stroke-width="5" stroke-linecap="round"/>
+          <path d="M22 66 Q48 57 76 67" fill="none" stroke="#ffd978" stroke-width="4"/>
+          <path d="M37 58 Q27 35 43 21 Q58 10 71 25 L82 55Z" fill="url(#fpl-santa-coat)" stroke="#8c1228" stroke-width="2"/>
+          <circle cx="57" cy="19" r="15" fill="#f2bd91" stroke="#b97957" stroke-width="2"/>
+          <path d="M42 17 Q40 1 57 1 Q73 2 73 17 Q57 11 42 17Z" fill="#d71932"/>
+          <path d="M40 14 Q57 6 74 14" fill="none" stroke="#fff4e8" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="73" cy="4" r="6" fill="#fff"/>
+          <path d="M46 28 Q56 42 69 28 Q66 48 55 47 Q46 42 46 28Z" fill="#fff" stroke="#e8d8cc" stroke-width="1.5"/>
+          <circle cx="52" cy="19" r="1.8" fill="#34201a"/><circle cx="63" cy="19" r="1.8" fill="#34201a"/>
+          <path d="M54 24 Q58 27 62 24" fill="none" stroke="#9c3d34" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M35 48 Q20 39 16 48" fill="none" stroke="#d71932" stroke-width="9" stroke-linecap="round"/>
+          <path d="M16 48l-6 7" stroke="#f2bd91" stroke-width="6" stroke-linecap="round"/>
+          <path d="M83 63l9 8" stroke="#f2bd91" stroke-width="6" stroke-linecap="round"/>
+          <g fill="url(#fpl-sleigh-gold)"><circle cx="26" cy="72" r="3"/><circle cx="43" cy="76" r="3"/><circle cx="61" cy="77" r="3"/><circle cx="79" cy="76" r="3"/></g>
+        </g>
+      </svg>`;
+      section.insertBefore(flight,section.firstChild);
     }
   })();
 
