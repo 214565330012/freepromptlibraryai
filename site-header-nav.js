@@ -101,10 +101,10 @@
     style.id='fpl-santa-sleigh-style';
     style.textContent=`
       #trending{position:relative}
-      .fpl-santa-flight{position:absolute;z-index:8;left:0;top:-62px;width:220px;height:62px;pointer-events:none;animation:fpl-santa-flight 12s linear infinite;filter:drop-shadow(0 4px 3px rgba(30,20,70,.24))}
+      .fpl-santa-flight{position:absolute;z-index:8;left:0;top:-45px;width:160px;height:45px;pointer-events:none;animation:fpl-santa-flight 12s linear infinite;filter:drop-shadow(0 4px 3px rgba(30,20,70,.24))}
       .fpl-santa-flight svg{display:block;width:100%;height:100%;overflow:visible}
       @keyframes fpl-santa-flight{0%{transform:translateX(-115%)}100%{transform:translateX(calc(100vw + 115%))}}
-      @media(max-width:600px){.fpl-santa-flight{width:205px;height:58px;top:-56px;animation-duration:10s}}
+      @media(max-width:600px){.fpl-santa-flight{width:145px;height:41px;top:-42px;animation-duration:10s}}
       @media(prefers-reduced-motion:reduce){.fpl-santa-flight{animation:none;left:calc(100% - 205px)}}
     `;
     if(!document.getElementById('fpl-santa-sleigh-style'))document.head.appendChild(style);
