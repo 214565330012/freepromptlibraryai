@@ -101,15 +101,16 @@
     style.id='fpl-santa-sleigh-style';
     style.textContent=`
       #trending{position:relative}
-      .fpl-santa-flight{position:absolute;z-index:8;left:0;top:-45px;width:160px;height:45px;pointer-events:none;animation:fpl-santa-flight 12s linear infinite;filter:drop-shadow(0 4px 3px rgba(30,20,70,.24))}
+      .fpl-santa-flight{position:fixed;z-index:99999;left:0;top:0;width:160px;height:45px;pointer-events:none;animation:fpl-santa-flight 12s linear infinite;filter:drop-shadow(0 4px 3px rgba(30,20,70,.24))}
       .fpl-santa-flight svg{display:block;width:100%;height:100%;overflow:visible}
       @keyframes fpl-santa-flight{0%{transform:translateX(-115%)}100%{transform:translateX(calc(100vw + 115%))}}
-      @media(max-width:600px){.fpl-santa-flight{width:145px;height:41px;top:-42px;animation-duration:10s}}
+      @media(max-width:600px){.fpl-santa-flight{width:145px;height:41px;animation-duration:10s}}
       @media(prefers-reduced-motion:reduce){.fpl-santa-flight{animation:none;left:calc(100% - 205px)}}
     `;
     if(!document.getElementById('fpl-santa-sleigh-style'))document.head.appendChild(style);
     const section=document.getElementById('trending');
-    if(section&&!section.querySelector('.fpl-santa-flight')){
+    const heading=document.getElementById('trendingTitle');
+    if(section&&heading&&!document.querySelector('.fpl-santa-flight')){
       const flight=document.createElement('div');
       flight.className='fpl-santa-flight';
       flight.setAttribute('aria-hidden','true');
@@ -146,7 +147,11 @@
           <g fill="url(#fpl-sleigh-gold)"><circle cx="26" cy="72" r="3"/><circle cx="43" cy="76" r="3"/><circle cx="61" cy="77" r="3"/><circle cx="79" cy="76" r="3"/></g>
         </g>
       </svg>`;
-      section.insertBefore(flight,section.firstChild);
+      document.body.appendChild(flight);
+      const placeFlight=()=>{const rect=heading.getBoundingClientRect();flight.style.top=Math.max(4,rect.top-48)+'px';};
+      placeFlight();
+      window.addEventListener('scroll',placeFlight,{passive:true});
+      window.addEventListener('resize',placeFlight);
     }
   })();
 
