@@ -37,7 +37,7 @@ function getDisplayTitle(item){return currentDetailLanguage === 'hi' && item.tit
 function getMainPromptText(item){return currentDetailLanguage === 'hi' && item.prompt_hi ? item.prompt_hi : (item.content_text || item.prompt_en || '');}
 function getHowToUse(item){return item.how_to_use || detailText('defaultHowTo');}
 
-function attachPromptSeeMore(preNode, limit=360){
+function attachPromptSeeMore(preNode, limit=250){
   if(!preNode)return;
   const previous=preNode.nextElementSibling;
   if(previous&&previous.classList.contains('prompt-see-more'))previous.remove();
