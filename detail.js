@@ -90,14 +90,11 @@ function renderVariants(item){
     const image=variantImageUrl?`<img data-fpl-src="${escapeHtml(variantImageUrl)}" alt="${escapeHtml(variant.name)} sample image" loading="lazy" decoding="async">`:'<div class="format-variant-placeholder"><span>✦</span><small>Sample image</small></div>';
     const label=variant.format_key==='portrait'?'PORTRAIT / STORY FORMAT':variant.format_key==='instagram'?'INSTAGRAM POST FORMAT':String(variant.name).toUpperCase();
     const about=variant.about_text||item.about_text||item.about||detailText('defaultAbout');
-    const how=item.how_to_use||detailText('defaultHowTo');
-    const showHow=item.show_how_to_use!==false;
     return `<article class="format-variant-card format-variant-fixed-layout" data-format-variant="${escapeHtml(variant.format_key)}">
       <header class="format-variant-heading"><div class="format-variant-kicker">${escapeHtml(label)}</div><h2>${escapeHtml(item.title||'Prompt')} · ${escapeHtml(variant.name)}</h2><div class="format-variant-meta">${variant.aspect_ratio?`<span>${detailText('aspectPrefix')} ${escapeHtml(variant.aspect_ratio)}</span>`:''}${variant.duration?`<span>${escapeHtml(variant.duration)}</span>`:''}</div></header>
       <div class="format-variant-image">${image}</div>
       <section class="format-variant-prompt"><div class="format-variant-prompt-heading"><h3>Prompt</h3><div class="format-variant-actions"><button type="button" class="copy-format-prompt" data-copy-format-prompt="${index}">Copy Prompt</button><span class="format-variant-copy-feedback" aria-live="polite"></span></div></div><pre class="format-variant-prompt-text">${escapeHtml(variant.prompt_text||'')}</pre></section>
-      ${showHow?`<section class="format-variant-how"><h3>HOW TO USE</h3><p>${escapeHtml(how)}</p></section>`:''}
-      <section class="format-variant-about"><span class="section-eyebrow">ABOUT</span><h3>About this prompt</h3><p class="format-variant-about-copy">${escapeHtml(about)}</p></section>
+      <section class="format-variant-about"><span class="section-eyebrow">ABOUT</span><h3>About this prompt</h3><div class="format-variant-about-copy">${formatRichAbout(about)}</div></section>
     </article>`;
   }).join('');
   host.hidden=!normalized.length;
@@ -148,12 +145,11 @@ function renderContentBlocks(blocks,item={}){
         <div class="content-block-kicker">${layout==='portrait'?'PORTRAIT / STORY':layout==='instagram'?'INSTAGRAM POST':'ADDED PROMPT'} · ${escapeHtml(type).toUpperCase()}</div>
         <div class="content-block-meta">${block.category?`<span>${escapeHtml(block.category)}</span>`:''}${block.aspect_ratio?`<span>${escapeHtml(block.aspect_ratio)}</span>`:''}${block.duration?`<span>${escapeHtml(block.duration)}</span>`:''}</div>
         <h2>${escapeHtml(block.title||'')}</h2>
-        ${block.about_text?`<section class="content-block-about-copy"><h3>ABOUT</h3><p>${escapeHtml(block.about_text)}</p></section>`:''}
+        ${block.about_text?`<section class="content-block-about-copy"><h3>ABOUT</h3><div>${formatRichAbout(block.about_text)}</div></section>`:''}
         <section class="content-block-prompt-section">
           <div class="content-block-prompt-heading"><h3>Prompt</h3><div class="content-block-actions"><button type="button" class="copy-content-block" data-copy-content-block="${index}">Copy Prompt</button><span class="content-block-copy-feedback" aria-live="polite"></span></div></div>
           <pre class="content-block-prompt-text">${escapeHtml(block.prompt_text||'')}</pre>
         </section>
-        ${showHow?`<section class="content-block-how"><h3>HOW TO USE</h3><p>${escapeHtml(sharedHow)}</p></section>`:''}
       </div>
     </article>`;
   }).join('');
