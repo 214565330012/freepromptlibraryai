@@ -37,7 +37,7 @@ function getDisplayTitle(item){return currentDetailLanguage === 'hi' && item.tit
 function getMainPromptText(item){return currentDetailLanguage === 'hi' && item.prompt_hi ? item.prompt_hi : (item.content_text || item.prompt_en || '');}
 function getHowToUse(item){return item.how_to_use || detailText('defaultHowTo');}
 
-function attachPromptSeeMore(preNode, limit=250){
+function attachPromptSeeMore(preNode, limit=290){
   if(!preNode)return;
   const previous=preNode.nextElementSibling;
   if(previous&&previous.classList.contains('prompt-see-more'))previous.remove();
@@ -89,7 +89,7 @@ function renderVariants(item){
   host.innerHTML=normalized.map((variant,index)=>{
     const sideLayout=variant.layout!=='landscape';
     const variantImageUrl=variant.image_url||item.image_url||''; 
-    const image=variantImageUrl?`<img data-fpl-src="${escapeHtml(variantImageUrl)}" alt="${escapeHtml(variant.name)} sample image" loading="lazy" decoding="async">`:'<div class="format-variant-placeholder"><span>✦</span><small>Sample image</small></div>';
+    const image=variantImageUrl?`<img src="${escapeHtml(variantImageUrl)}" alt="${escapeHtml(variant.name)} sample image" loading="eager" decoding="async">`:'<div class="format-variant-placeholder"><span>✦</span><small>Sample image</small></div>';
     const label=variant.format_key==='portrait'?'PORTRAIT / STORY FORMAT':variant.format_key==='instagram'?'INSTAGRAM POST FORMAT':String(variant.name).toUpperCase();
     const about=variant.about_text||item.about_text||item.about||detailText('defaultAbout');
     return `<article class="format-variant-card format-variant-fixed-layout" data-format-variant="${escapeHtml(variant.format_key)}">
@@ -123,7 +123,7 @@ function renderExtraSections(sections){
   host.innerHTML=valid.map(section=>{
     const heading=section.heading||section.heading_en||section.heading_hi||'More information';
     const content=section.content||section.content_en||section.content_hi||section.paragraph_en||section.paragraph_hi||'';
-    const image=section.image_url?`<img class="extra-section-image" data-fpl-src="${escapeHtml(section.image_url)}" alt="${escapeHtml(section.image_alt||heading)}" loading="lazy" decoding="async">`:'';
+    const image=section.image_url?`<img class="extra-section-image" src="${escapeHtml(section.image_url)}" alt="${escapeHtml(section.image_alt||heading)}" loading="lazy" decoding="async">`:'';
     return `<article class="extra-section-card">${image}<h2>${escapeHtml(heading)}</h2>${content?`<p>${escapeHtml(content)}</p>`:''}</article>`;
   }).join('');host.hidden=!valid.length;
 }
@@ -134,7 +134,7 @@ function renderContentBlocks(blocks,item={}){
   const showHow=item.show_how_to_use!==false;
   const sharedHow=item.how_to_use||detailText('defaultHowTo');
   host.innerHTML=valid.map((block,index)=>{
-    const image=block.image_url?`<div class="content-block-image"><img data-fpl-src="${escapeHtml(block.image_url)}" alt="${escapeHtml(block.heading||block.title||'Section image')}" loading="lazy" decoding="async"></div>`:'';
+    const image=block.image_url?`<div class="content-block-image"><img src="${escapeHtml(block.image_url)}" alt="${escapeHtml(block.heading||block.title||'Section image')}" loading="lazy" decoding="async"></div>`:'';
     if(block.type==='about'){
       const safeUrl=/^https?:\/\//i.test(block.url||'')?block.url:'';
       return `<article class="content-block-card content-block-about">${image}<div class="content-block-body"><span class="content-block-kicker">INFORMATION</span><h2>${escapeHtml(block.heading||'')}</h2>${block.content?`<p>${escapeHtml(block.content)}</p>`:''}${safeUrl?`<a class="content-block-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">Visit link ↗</a>`:''}</div></article>`;
@@ -170,7 +170,7 @@ function renderContentBlocks(blocks,item={}){
 function renderRelatedCollection(item){
   const host=byId('relatedPromptDetails');
   const related=Array.isArray(item.related_prompts)?item.related_prompts:[];
-  host.innerHTML=related.map((entry,index)=>`<article class="related-prompt-detail"><div class="related-prompt-image">${entry.image_url?`<img data-fpl-src="${escapeHtml(entry.image_url)}" alt="${escapeHtml(entry.title||'Related prompt')}" loading="lazy" decoding="async">`:'<span>✦</span>'}</div><div class="related-prompt-body"><span class="related-index">PROMPT ${index+1}</span><h3>${escapeHtml(entry.title||'Related prompt')}</h3>${entry.aspect_ratio?`<small>${detailText('aspectPrefix')} ${escapeHtml(entry.aspect_ratio)}</small>`:''}<pre>${escapeHtml(entry.prompt_text||'')}</pre><button class="copy-related" type="button" data-copy-related="${index}">${detailText('copyRelated')}</button></div></article>`).join('');
+  host.innerHTML=related.map((entry,index)=>`<article class="related-prompt-detail"><div class="related-prompt-image">${entry.image_url?`<img src="${escapeHtml(entry.image_url)}" alt="${escapeHtml(entry.title||'Related prompt')}" loading="lazy" decoding="async">`:'<span>✦</span>'}</div><div class="related-prompt-body"><span class="related-index">PROMPT ${index+1}</span><h3>${escapeHtml(entry.title||'Related prompt')}</h3>${entry.aspect_ratio?`<small>${detailText('aspectPrefix')} ${escapeHtml(entry.aspect_ratio)}</small>`:''}<pre>${escapeHtml(entry.prompt_text||'')}</pre><button class="copy-related" type="button" data-copy-related="${index}">${detailText('copyRelated')}</button></div></article>`).join('');
   byId('relatedCollection').hidden=!related.length;
   refreshPromptSeeMore(host);
   host.querySelectorAll('[data-copy-related]').forEach(button=>button.addEventListener('click',async()=>{
@@ -192,7 +192,7 @@ function renderRelated(item){
   byId('relatedGrid').innerHTML=related.map(candidate=>{
     const colors=paletteByCategory[candidate.category]||['#8d82d5','#c58bb5'];
     const imageUrl=candidate.thumbnail_url||candidate.image_url||'';
-    const image=imageUrl?`<img data-fpl-src="${escapeHtml(imageUrl)}" alt="${escapeHtml(candidate.title)}" loading="lazy" decoding="async" width="640" height="360">`:'';
+    const image=imageUrl?`<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(candidate.title)}" loading="lazy" decoding="async" width="640" height="480">`:'';
     return `<a class="related-card" href="${buildPromptPath(candidate)}"><span class="related-art" style="--related-a:${colors[0]};--related-b:${colors[1]}">${image}</span><span class="related-type">${escapeHtml(candidate.type)} · ${escapeHtml(candidate.category)}</span><strong>${escapeHtml(candidate.title)}</strong><span class="related-open">${detailText('viewPrompt')}</span></a>`;
   }).join('');
   byId('relatedSection').hidden=!related.length;
@@ -210,7 +210,7 @@ function renderDetail(item){
   const thumbnailPanel=byId('detailThumbnailPanel'), thumbnailImage=byId('detailThumbnailImage');
   if(thumbnailUrl){thumbnailImage.src=thumbnailUrl;thumbnailImage.alt=`${item.title} AI ${isVideo?'video':'photo'} prompt preview`;thumbnailPanel.hidden=false;}else{thumbnailImage.removeAttribute('src');thumbnailPanel.hidden=true;}
   const sample=byId('sampleImage');
-  if(item.image_url){sample.loading='lazy';sample.decoding='async';sample.alt=`${item.title} ${isVideo?'video':'photo'} prompt example`;sample.src=item.image_url;sample.hidden=false;byId('previewArt').classList.add('has-sample-image');byId('previewNote').hidden=true;byId('previewNote').textContent='';byId('previewIcon').hidden=true;byId('previewCategory').hidden=true;byId('previewName').hidden=true;byId('previewLabel').hidden=true;}
+  if(item.image_url){sample.loading='eager';sample.decoding='async';sample.alt=`${item.title} ${isVideo?'video':'photo'} prompt example`;sample.src=item.image_url;sample.hidden=false;byId('previewArt').classList.add('has-sample-image');byId('previewNote').hidden=true;byId('previewNote').textContent='';byId('previewIcon').hidden=true;byId('previewCategory').hidden=true;byId('previewName').hidden=true;byId('previewLabel').hidden=true;}
   else{sample.hidden=true;sample.removeAttribute('src');byId('previewArt').classList.remove('has-sample-image');byId('previewNote').hidden=false;byId('previewNote').textContent=detailText('previewNote');byId('previewIcon').hidden=false;byId('previewCategory').hidden=false;byId('previewName').hidden=false;byId('previewLabel').hidden=false;byId('previewIcon').textContent='✦';byId('previewCategory').textContent=`${String(item.category||'').toUpperCase()} ${isVideo?'VIDEO':'PHOTO'} PROMPT`;byId('previewName').textContent=getDisplayTitle(item);}
   const thumbnailAbout=(item.thumbnail_about_text||'').trim();
   byId('thumbnailAboutContent').innerHTML=formatRichAbout(thumbnailAbout);
