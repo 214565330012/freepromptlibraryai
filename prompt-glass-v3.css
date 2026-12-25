@@ -1,0 +1,170 @@
+/* Unified Frosted Glass Color Gradient + Equal-Height Balanced Design for Prompt Detail Pages */
+.detail-main .detail-heading,
+.detail-main .info-panel,
+.detail-main .prompt-panel,
+.detail-main .how-to-panel,
+.detail-main .extra-section-card,
+.detail-main .format-variant-card,
+.detail-main .content-block-card,
+.detail-main .related-section {
+  border-radius: 22px !important;
+  border: 1px solid rgba(255, 255, 255, 0.86) !important;
+  box-shadow:
+    0 14px 36px rgba(72, 56, 152, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.detail-main .detail-heading {
+  background:
+    radial-gradient(circle at 12% 20%, rgba(167, 139, 250, 0.28), transparent 48%),
+    radial-gradient(circle at 90% 80%, rgba(244, 114, 182, 0.22), transparent 50%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(242, 237, 255, 0.80) 100%) !important;
+  padding: clamp(20px, 3vw, 28px) !important;
+}
+
+.detail-main .info-panel {
+  background:
+    radial-gradient(circle at 8% 12%, rgba(167, 139, 250, 0.22), transparent 50%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 240, 255, 0.80) 100%) !important;
+  padding: clamp(18px, 2.5vw, 24px) !important;
+}
+
+.detail-main .prompt-panel {
+  background:
+    radial-gradient(circle at 92% 14%, rgba(96, 165, 250, 0.22), transparent 50%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(235, 244, 255, 0.80) 100%) !important;
+  padding: clamp(18px, 2.5vw, 24px) !important;
+}
+
+.detail-main .how-to-panel {
+  background:
+    radial-gradient(circle at 14% 86%, rgba(52, 211, 153, 0.16), transparent 48%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(236, 253, 245, 0.78) 100%) !important;
+  padding: clamp(18px, 2.5vw, 24px) !important;
+}
+
+.detail-main .format-variant-card,
+.detail-main .content-block-card,
+.detail-main .extra-section-card {
+  background:
+    radial-gradient(circle at 88% 14%, rgba(196, 181, 253, 0.24), transparent 48%),
+    radial-gradient(circle at 10% 88%, rgba(244, 114, 182, 0.16), transparent 50%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(247, 243, 255, 0.80) 100%) !important;
+  padding: clamp(18px, 2.5vw, 24px) !important;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Uniform balanced grids so cards never look unevenly tall or jagged */
+.detail-main .detail-layout {
+  align-items: stretch !important;
+}
+
+.detail-main .format-variants,
+.detail-main .extra-sections,
+.detail-main .content-blocks {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.detail-main .related-section {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(167, 139, 250, 0.20), transparent 50%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(245, 241, 255, 0.78) 100%) !important;
+  padding: clamp(18px, 2.5vw, 24px) !important;
+}
+
+.detail-main .related-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+  gap: 16px !important;
+  align-items: stretch !important;
+}
+
+.detail-main .related-card {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(105, 89, 203, 0.16) !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.detail-main .related-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(84, 63, 173, 0.16) !important;
+}
+
+.detail-main .related-card .related-art {
+  aspect-ratio: 16 / 10 !important;
+  width: 100% !important;
+  overflow: hidden !important;
+  display: block !important;
+}
+
+.detail-main .related-card .related-art img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center top !important;
+}
+
+.detail-main .related-card .related-open {
+  margin-top: auto !important;
+}
+
+.detail-main .format-variant-how,
+.detail-main .content-block-how {
+  display: none !important;
+}
+
+.detail-main .single-info-box,
+.detail-main .format-variant-about-copy,
+.detail-main .content-block-about-copy div {
+  line-height: 1.75;
+}
+
+/* Dark Mode Glass Gradients */
+[data-theme="dark"] .detail-main .detail-heading,
+[data-theme="dark"] .detail-main .info-panel,
+[data-theme="dark"] .detail-main .prompt-panel,
+[data-theme="dark"] .detail-main .how-to-panel,
+[data-theme="dark"] .detail-main .extra-section-card,
+[data-theme="dark"] .detail-main .format-variant-card,
+[data-theme="dark"] .detail-main .content-block-card,
+[data-theme="dark"] .detail-main .related-section {
+  border-color: rgba(185, 168, 255, 0.20) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34) !important;
+}
+
+[data-theme="dark"] .detail-main .detail-heading {
+  background: linear-gradient(135deg, rgba(31, 26, 56, 0.90), rgba(45, 29, 64, 0.86)) !important;
+}
+
+[data-theme="dark"] .detail-main .info-panel,
+[data-theme="dark"] .detail-main .format-variant-card,
+[data-theme="dark"] .detail-main .content-block-card,
+[data-theme="dark"] .detail-main .extra-section-card,
+[data-theme="dark"] .detail-main .related-section {
+  background: linear-gradient(135deg, rgba(28, 24, 50, 0.90), rgba(36, 30, 66, 0.86)) !important;
+}
+
+[data-theme="dark"] .detail-main .prompt-panel {
+  background: linear-gradient(135deg, rgba(23, 28, 52, 0.90), rgba(26, 39, 68, 0.86)) !important;
+}
+
+[data-theme="dark"] .detail-main .how-to-panel {
+  background: linear-gradient(135deg, rgba(21, 36, 42, 0.90), rgba(24, 44, 44, 0.86)) !important;
+}
+
+[data-theme="dark"] .detail-main .related-card {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(196, 181, 253, 0.18) !important;
+}
