@@ -137,4 +137,5 @@
       .then(function(r){if(r.error)console.warn('[Analytics] Page view not recorded:',r.error.message);})
       .catch(function(e){console.warn('[Analytics] Page view request failed:',e);});
   } catch(e) { console.warn('[Analytics] Tracking unavailable:',e); }
+  if (!document.querySelector('script[data-site-footer]')) { const footerScript=document.createElement('script'); footerScript.src='/site-footer.js?v=1'; footerScript.dataset.siteFooter='true'; document.body.appendChild(footerScript); }
 })();
