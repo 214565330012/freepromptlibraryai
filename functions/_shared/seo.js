@@ -1,3 +1,5 @@
+import { getCategoryGuide } from "./category-guides.js";
+
 const SUPABASE_URL = "https://poktxcaedrrhwfgbiosz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_4fKPJL2HrWg0-TI90Y2uLw_VyM5xtHn";
 export const SITE_ORIGIN = "https://aiartistcraft.com";
@@ -270,6 +272,12 @@ function renderPromptDetailHtml(html, sourceItem) {
   }
 
   const json = JSON.stringify(item).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+  const g = getCategoryGuide(item.category || "");
+  const ratio = item.aspect_ratio || g.ratio;
+  const insightHtml = `<section class="prompt-insight-box" id="promptInsightBox" aria-label="Prompt technique and result guide"><div class="cat-guide-grid"><div class="cat-guide-col"><span class="cat-guide-badge">TECHNIQUE &amp; RESULT (ENGLISH)</span><h2>How to Get the Best Result from “${htmlEscape(title)}”</h2><p><strong>Technique behind this prompt:</strong> Built for <strong>${htmlEscape(item.category || "AI Photo Editing")}</strong> in <strong>${htmlEscape(ratio)}</strong> framing. ${htmlEscape(g.enIntro)}</p><p><strong>Expected result:</strong> A natural portrait preserving your uploaded face while applying this outfit, pose, and lighting (${htmlEscape(g.lighting)}).</p><p><strong>How to customize safely:</strong> Change only one line at a time so facial identity remains accurate.</p></div><div class="cat-guide-col"><span class="cat-guide-badge">तरीक़ा और परिणाम (हिन्दी)</span><h2>बेहतर परिणाम कैसे पाएं</h2><p><strong>इस प्रॉम्प्ट के पीछे की तकनीक:</strong> यह <strong>${htmlEscape(item.category || "AI Photo Editing")}</strong> प्रॉम्प्ट <strong>${htmlEscape(ratio)}</strong> फ़ॉर्मेट के लिए बनाया गया है। ${htmlEscape(g.hiIntro)}</p><p><strong>अपेक्षित परिणाम:</strong> आपकी रेफरेंस फोटो का असली चेहरा सुरक्षित रखते हुए साफ़ रोशनी और वास्तविक बनावट वाला पोर्ट्रेट तैयार होता है।</p><a class="cat-guide-link" href="/guides/preserve-exact-face-identity">Face Identity &amp; Lighting Guide पढ़ें →</a></div></div></section>`;
+  if (!html.includes('id="promptInsightBox"')) {
+    html = html.replace('<section class="related-section"', insightHtml + '\n    <section class="related-section"');
+  }
   const script = '<script type="application/json" id="serverPromptData">' + json + '</script>';
   if (!html.includes('id="serverPromptData"')) {
     if (html.includes('<script src="detail.js')) html = html.replace('<script src="detail.js', script + '\n<script src="detail.js');
@@ -306,6 +314,11 @@ export async function serveSeoPage(context, assetPath, seo, options = {}) {
       }).join("");
       html = html.replace(/<section id="sapuaExtraSections"[^>]*>[\s\S]*?<\/section>/i, `<section id="sapuaExtraSections" class="sapua-extra-sections" aria-label="Additional Sapua information">${extraHtml}</section>`);
     }
+  }
+  if (options.categoryGuideHtml && !html.includes('id="categoryGuideBox"')) {
+    if (options.categoryHeading) html = setPromptElementContent(html, "categoryTitle", htmlEscape(options.categoryHeading));
+    if (options.categoryDesc) html = setPromptElementContent(html, "categoryDescription", htmlEscape(options.categoryDesc));
+    html = html.replace('<div id="categoryPromptGrid"', options.categoryGuideHtml + '\n<div id="categoryPromptGrid"');
   }
   if (options.fallbackHtml) html = html.replace(/<body\b[^>]*>/i, match => `${match}\n<noscript>${options.fallbackHtml}</noscript>`);
   const headers = new Headers(asset.headers);

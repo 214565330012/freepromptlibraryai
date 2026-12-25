@@ -60,7 +60,7 @@
 
   <div class="app-shell" id="dashboardView" hidden>
     <aside class="sidebar" id="sidebar">
-      <a class="sidebar-brand" href="../index.html" aria-label="FreePromptLibraryAI home"><span class="brand-mark">FP</span><span class="brand-name">FreePrompt<span>LibraryAI</span></span></a>
+      <a class="sidebar-brand" href="/" aria-label="AI Artist Craft home"><span class="brand-mark">A</span><span class="brand-name">AI Artist<span>Craft</span></span></a>
       <div class="workspace-label">WORKSPACE</div>
       <nav class="side-nav" aria-label="Admin navigation">
         <button class="nav-item active" type="button" data-view="overview"><span class="nav-icon">▦</span><span>Dashboard</span></button>
@@ -73,6 +73,7 @@
         <button class="nav-item" type="button" data-view="home-buttons"><span class="nav-icon">☷</span><span>Homepage Buttons Management</span></button>
         <button class="nav-item" type="button" data-view="sapua"><span class="nav-icon">▶</span><span>Sapua Collection</span></button>
         <button class="nav-item" type="button" data-view="sapua-howto"><span class="nav-icon">☷</span><span>Sapua How to Use</span></button>
+        <button class="nav-item" type="button" data-view="creator"><span class="nav-icon">☺</span><span>About the Creator</span></button>
         <button class="nav-item" type="button" data-view="complaints"><span class="nav-icon">✉</span><span>Complaints</span><span class="nav-count" id="navComplaintCount">0</span></button>
         <button class="nav-item" type="button" data-view="analytics"><span class="nav-icon">⌁</span><span>Website Analytics</span></button>
         <button class="nav-item" type="button" data-view="media"><span class="nav-icon">▧</span><span>Media library</span></button>
@@ -276,6 +277,45 @@
               <div class="builder-dialog-actions"><p id="sapuaHowToAdminMessage" class="form-message" role="status" aria-live="polite"></p><button class="btn btn-secondary" id="cancelSapuaHowToDialog" type="button">Cancel</button><button class="btn btn-primary" type="submit" id="saveSapuaHowToBtn">Save How to Use</button></div>
             </form>
           </dialog>
+        </section>
+
+        <section class="view-panel" data-panel="creator" hidden>
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">PERSONAL BRAND &amp; TRUST</div>
+              <h1>About the Creator</h1>
+              <p>Edit your photo, name, location, email, story lines, or temporarily hide this section on Homepage, About Us, and Guides.</p>
+            </div>
+            <button class="btn btn-secondary" type="button" id="creatorResetBtn">↺ Reset defaults</button>
+          </div>
+          <section class="content-card">
+            <div id="creatorAdminPreview" style="margin-bottom:20px"></div>
+            <form id="creatorSettingsForm" class="builder-settings-form">
+              <div class="form-grid">
+                <label class="toggle-field full-span"><span><b>Show "About the Creator" on website</b><small>Turn off to hide/remove it from Homepage, About Us, Guides, and footer credit.</small></span><input id="creatorEnabled" type="checkbox" checked></label>
+                <label>Badge / Kicker<input id="creatorKicker" maxlength="60" placeholder="FOUNDER & CREATOR"></label>
+                <label>Creator Name<input id="creatorName" maxlength="100" required placeholder="Dabhi Bharat"></label>
+                <label class="full-span">Short Role / Tagline<input id="creatorTagline" maxlength="200" placeholder="AI Photo Editing Prompt Creator · Sapua Video Prompts · Bilingual AI Guides"></label>
+                <label class="full-span">State / Location<input id="creatorLocation" maxlength="220" placeholder="Saiyad Rajpara, Una, Gir Somnath, Gujarat 362550, India"></label>
+                <label>Contact Email<input id="creatorEmail" type="email" maxlength="200" placeholder="contact@aiartistcraft.com"></label>
+                <label>Button Label<input id="creatorButtonText" maxlength="60" placeholder="Contact Me ↗"></label>
+                <label class="full-span">Button Link URL<input id="creatorButtonUrl" maxlength="300" placeholder="/page?slug=contact"></label>
+                <label class="full-span">Photo URL (or upload a new photo below)<input id="creatorPhotoUrl" maxlength="500" placeholder="/assets/creator-dabhi-bharat.jpg"></label>
+                <div class="full-span" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+                  <label class="btn btn-secondary btn-small" style="cursor:pointer;margin:0">📷 Upload new photo<input id="creatorPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+                  <button class="btn btn-quiet btn-small" type="button" id="creatorRemovePhotoBtn">🗑 Remove photo</button>
+                  <small id="creatorPhotoNote" style="color:#666">JPG, PNG, or WebP. Circular crop focuses on your face automatically.</small>
+                </div>
+                <label class="full-span">Story Heading (below the card header)<input id="creatorBioHeading" maxlength="120" placeholder="Why I Built AI Artist Craft"></label>
+                <label class="full-span">Story / Description (blank line makes a new paragraph)<textarea id="creatorBio" rows="6" maxlength="2500" placeholder="Write a few honest lines about yourself and why you built this site…"></textarea></label>
+              </div>
+              <div class="modal-footer" style="margin-top:16px">
+                <p id="creatorSaveMessage" class="form-message" role="status" aria-live="polite"></p>
+                <button type="button" class="btn btn-quiet" id="creatorHideBtn">Hide section</button>
+                <button type="submit" class="btn btn-primary" id="saveCreatorBtn">Save Creator Profile</button>
+              </div>
+            </form>
+          </section>
         </section>
 
         <section class="view-panel" data-panel="media">
@@ -504,6 +544,7 @@
   <script src="../image-performance.js?v=56"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../supabase-config.js"></script>
-  <script src="admin.js?v=82"></script>
+  <script src="../creator-card.js?v=1"></script>
+  <script src="admin.js?v=83"></script>
 </body>
 </html>

@@ -299,7 +299,7 @@
   });
 
   // Navigation.
-  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', seo: 'SEO Manager', media: 'Media library', homepage: 'Homepage builder', 'social-section': 'Social Media Section', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', 'sapua-howto': 'Sapua How to Use', complaints: 'Complaints & suggestions', analytics: 'Website Analytics' };
+  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', seo: 'SEO Manager', media: 'Media library', homepage: 'Homepage builder', 'social-section': 'Social Media Section', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', 'sapua-howto': 'Sapua How to Use', creator: 'About the Creator', complaints: 'Complaints & suggestions', analytics: 'Website Analytics' };
   function switchView(view) {
     const validViews = new Set(Object.keys(viewTitles));
     const activeView = validViews.has(view) ? view : 'overview';
@@ -345,6 +345,7 @@
     if (activeView === 'trending') loadTrendingManager();
     if (activeView === 'sapua') loadSapuaItems();
     if (activeView === 'sapua-howto') loadSapuaHowToSettings();
+    if (activeView === 'creator') loadCreatorSettings();
     if (activeView === 'complaints') loadComplaints();
     if (activeView === 'analytics') loadAnalytics();
   }
@@ -2249,6 +2250,125 @@ HINDI
     document.querySelectorAll('dialog.builder-edit-dialog [data-dialog-cancel]').forEach(button=>button.addEventListener('click',()=>button.closest('dialog').close()));
   }
   initialiseHomepageBuilderDialogs();
+
+  // About the Creator Manager (saves into site_settings.settings.creatorProfile — zero SQL needed)
+  function defaultCreatorProfile() {
+    return { ...(window.FPL_DEFAULT_CREATOR || {
+      enabled: true,
+      kicker: 'FOUNDER & CREATOR',
+      name: 'Dabhi Bharat',
+      tagline: 'AI Photo Editing Prompt Creator · Sapua Video Prompts · Bilingual AI Guides',
+      location: 'Saiyad Rajpara, Una, Gir Somnath, Gujarat 362550, India',
+      email: 'contact@aiartistcraft.com',
+      photoUrl: '/assets/creator-dabhi-bharat.jpg',
+      bioHeading: 'Why I Built AI Artist Craft',
+      bio: 'Hi, I am Dabhi Bharat from Gujarat, India. I created AI Artist Craft to make high-quality AI photo editing and Sapua video creation simple and free for everyone.\n\nEvery prompt and English/Hindi guide on this website is carefully drafted, tested, and organized so beginners and professionals alike can get clean, realistic results in minutes.',
+      buttonText: 'Contact Me ↗',
+      buttonUrl: '/page?slug=contact'
+    }) };
+  }
+  function getCreatorFormData() {
+    return {
+      enabled: !!$('#creatorEnabled')?.checked,
+      kicker: ($('#creatorKicker')?.value || '').trim(),
+      name: ($('#creatorName')?.value || '').trim() || 'Dabhi Bharat',
+      tagline: ($('#creatorTagline')?.value || '').trim(),
+      location: ($('#creatorLocation')?.value || '').trim(),
+      email: ($('#creatorEmail')?.value || '').trim(),
+      photoUrl: ($('#creatorPhotoUrl')?.value || '').trim(),
+      bioHeading: ($('#creatorBioHeading')?.value || '').trim(),
+      bio: ($('#creatorBio')?.value || '').trim(),
+      buttonText: ($('#creatorButtonText')?.value || '').trim(),
+      buttonUrl: ($('#creatorButtonUrl')?.value || '').trim()
+    };
+  }
+  function renderCreatorAdminPreview() {
+    const host = $('#creatorAdminPreview');
+    if (!host) return;
+    const p = getCreatorFormData();
+    const imgHtml = p.photoUrl
+      ? `<img src="${escapeHtml(p.photoUrl)}" alt="${escapeHtml(p.name)}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:center 22%;border:3px solid #fff;box-shadow:0 6px 16px rgba(105,89,203,0.28)">`
+      : `<div style="width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#6959cb,#a855f7);color:#fff;font-size:28px;font-weight:800;border:3px solid #fff">${escapeHtml((p.name||'A').charAt(0).toUpperCase())}</div>`;
+    host.innerHTML = `<div style="display:flex;align-items:center;gap:16px;padding:16px;border-radius:16px;background:linear-gradient(135deg,#f4f0ff,#fdf2f8);border:1px solid #e4dcf7;opacity:${p.enabled ? '1' : '0.55'}">${imgHtml}<div><div style="font-size:11px;font-weight:800;letter-spacing:.12em;color:#6b4fc6">${escapeHtml(p.kicker || 'FOUNDER & CREATOR')} ${p.enabled ? '· VISIBLE' : '· HIDDEN'}</div><div style="font-size:20px;font-weight:800;color:#1f1b38">${escapeHtml(p.name)}</div><div style="font-size:13px;color:#4f496b">${escapeHtml(p.location)}${p.email ? ' · ' + escapeHtml(p.email) : ''}</div></div></div>`;
+  }
+  function fillCreatorForm(profile) {
+    const p = { ...defaultCreatorProfile(), ...(profile || {}) };
+    if ($('#creatorEnabled')) $('#creatorEnabled').checked = p.enabled !== false;
+    if ($('#creatorKicker')) $('#creatorKicker').value = p.kicker || '';
+    if ($('#creatorName')) $('#creatorName').value = p.name || '';
+    if ($('#creatorTagline')) $('#creatorTagline').value = p.tagline || '';
+    if ($('#creatorLocation')) $('#creatorLocation').value = p.location || '';
+    if ($('#creatorEmail')) $('#creatorEmail').value = p.email || '';
+    if ($('#creatorPhotoUrl')) $('#creatorPhotoUrl').value = p.photoUrl || '';
+    if ($('#creatorBioHeading')) $('#creatorBioHeading').value = p.bioHeading || '';
+    if ($('#creatorBio')) $('#creatorBio').value = p.bio || '';
+    if ($('#creatorButtonText')) $('#creatorButtonText').value = p.buttonText || '';
+    if ($('#creatorButtonUrl')) $('#creatorButtonUrl').value = p.buttonUrl || '';
+    if ($('#creatorPhotoFile')) $('#creatorPhotoFile').value = '';
+    if ($('#creatorPhotoNote')) $('#creatorPhotoNote').textContent = 'JPG, PNG, or WebP. Circular crop focuses on your face automatically.';
+    renderCreatorAdminPreview();
+  }
+  async function loadCreatorSettings() {
+    try {
+      const { data, error } = await client.from('site_settings').select('settings').eq('id', 1).maybeSingle();
+      if (error) throw error;
+      fillCreatorForm(data?.settings?.creatorProfile || defaultCreatorProfile());
+    } catch (error) {
+      fillCreatorForm(defaultCreatorProfile());
+      if ($('#creatorSaveMessage')) setMessage($('#creatorSaveMessage'), error.message || 'Could not load Creator profile.', true);
+    }
+  }
+  async function saveCreatorProfile(event) {
+    if (event) event.preventDefault();
+    const btn = $('#saveCreatorBtn');
+    const msg = $('#creatorSaveMessage');
+    if (btn) btn.disabled = true;
+    try {
+      if (msg) setMessage(msg, 'Saving creator profile…', false);
+      const profile = getCreatorFormData();
+      const file = $('#creatorPhotoFile')?.files?.[0];
+      if (file) {
+        if (msg) setMessage(msg, 'Uploading photo…', false);
+        profile.photoUrl = await uploadPublicImage(file);
+        if ($('#creatorPhotoUrl')) $('#creatorPhotoUrl').value = profile.photoUrl;
+        if ($('#creatorPhotoFile')) $('#creatorPhotoFile').value = '';
+      }
+      const { data, error } = await client.from('site_settings').select('settings').eq('id', 1).maybeSingle();
+      if (error) throw error;
+      const settings = { ...(data?.settings || {}), creatorProfile: profile };
+      const { error: saveError } = await client.from('site_settings').upsert({ id: 1, settings, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+      if (saveError) throw saveError;
+      renderCreatorAdminPreview();
+      if (msg) setMessage(msg, 'Creator profile saved! Changes are live on the website.', false);
+      showToast('About the Creator updated');
+    } catch (error) {
+      if (msg) setMessage(msg, error.message || 'Could not save creator profile.', true);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+  $('#creatorSettingsForm')?.addEventListener('submit', saveCreatorProfile);
+  $('#creatorSettingsForm')?.addEventListener('input', renderCreatorAdminPreview);
+  $('#creatorSettingsForm')?.addEventListener('change', renderCreatorAdminPreview);
+  $('#creatorPhotoFile')?.addEventListener('change', () => {
+    const file = $('#creatorPhotoFile')?.files?.[0];
+    if (file && $('#creatorPhotoNote')) $('#creatorPhotoNote').textContent = `Selected: ${file.name} (${(file.size / 1024).toFixed(0)} KB) · Will upload when you save.`;
+  });
+  $('#creatorRemovePhotoBtn')?.addEventListener('click', () => {
+    if ($('#creatorPhotoUrl')) $('#creatorPhotoUrl').value = '';
+    if ($('#creatorPhotoFile')) $('#creatorPhotoFile').value = '';
+    if ($('#creatorPhotoNote')) $('#creatorPhotoNote').textContent = 'Photo removed — click Save Creator Profile to apply.';
+    renderCreatorAdminPreview();
+  });
+  $('#creatorHideBtn')?.addEventListener('click', () => {
+    if ($('#creatorEnabled')) $('#creatorEnabled').checked = false;
+    renderCreatorAdminPreview();
+    saveCreatorProfile();
+  });
+  $('#creatorResetBtn')?.addEventListener('click', () => {
+    fillCreatorForm(defaultCreatorProfile());
+    if ($('#creatorSaveMessage')) setMessage($('#creatorSaveMessage'), 'Defaults loaded — click Save Creator Profile to apply.', false);
+  });
 
   // Startup.
   (async () => {

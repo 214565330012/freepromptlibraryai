@@ -224,7 +224,14 @@ function renderDetail(item){
   byId('quickFacts').innerHTML=facts.map(([label,value])=>`<div class="fact-row"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join('');byId('quickFacts').hidden=true;
   setActivePrompt(getMainPromptText(item),item.aspect_ratio||'');renderVariants(item);
   byId('howToUseContent').textContent=getHowToUse(item);byId('howToUseContent').closest('.how-to-panel').hidden=item.show_how_to_use===false;
-  renderExtraSections(item.extra_sections);renderRelatedCollection(item);renderContentBlocks(item.content_blocks,item);byId('detailContent').hidden=false;byId('notFound').hidden=true;
+  renderExtraSections(item.extra_sections);renderRelatedCollection(item);renderContentBlocks(item.content_blocks,item);
+  if (window.FPLCategoryGuides?.renderPromptInsightBox) {
+    const oldInsight = byId('promptInsightBox');
+    if (oldInsight) oldInsight.remove();
+    const relSec = byId('relatedSection');
+    if (relSec) relSec.insertAdjacentHTML('beforebegin', window.FPLCategoryGuides.renderPromptInsightBox(item));
+  }
+  byId('detailContent').hidden=false;byId('notFound').hidden=true;
   const canonical=`${location.origin}${buildPromptPath(item)}`;
   const promptType=String(item.type||'Photo').toLowerCase();
   const seoTitle=item.seo_title_en||item.seo_title_hi||`${item.title} | Free AI ${promptType==='video'?'Video':'Photo Editing'} Prompt Copy-Paste | AI Artist Craft`;

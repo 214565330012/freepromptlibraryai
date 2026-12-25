@@ -119,6 +119,11 @@
       let schemaNode = document.getElementById('categorySchema');
       if (!schemaNode) { schemaNode = document.createElement('script'); schemaNode.type='application/ld+json'; schemaNode.id='categorySchema'; document.head.appendChild(schemaNode); }
       schemaNode.textContent = JSON.stringify(schema);
+      if (window.FPLCategoryGuides?.renderCategoryGuideBox) {
+        const oldBox = document.getElementById('categoryGuideBox');
+        if (oldBox) oldBox.remove();
+        grid.insertAdjacentHTML('beforebegin', window.FPLCategoryGuides.renderCategoryGuideBox(category.name));
+      }
       draw();
     } catch (error) {
       console.error('Category page load failed', error);

@@ -317,3 +317,136 @@
   border-color: #342f55;
   color: #cec6ff;
 }
+
+.cat-guide-box,
+.prompt-insight-box,
+.sapua-guide-box {
+  margin: 22px 0;
+  padding: 20px 22px;
+  border-radius: 16px;
+  border: 1px solid var(--border, #e6e1f4);
+  background: var(--card, #ffffff);
+  box-shadow: 0 8px 24px rgba(61, 51, 118, 0.07);
+}
+
+.cat-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.cat-guide-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #5b4bc2;
+  background: #f1eefc;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.cat-guide-col h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.cat-guide-col p,
+.cat-guide-col li {
+  font-size: 14px;
+  line-height: 1.68;
+  color: var(--text, #2f2b48);
+}
+
+.cat-guide-col ul {
+  margin: 8px 0 10px;
+  padding-left: 18px;
+}
+
+.cat-guide-specs {
+  font-size: 13px;
+  color: #5548b3;
+}
+
+.cat-guide-link {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #5e4ec2;
+  text-decoration: none;
+}
+
+.cat-guide-link:hover {
+  text-decoration: underline;
+}
+
+.lang-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 20px;
+}
+
+.lang-filter-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid #d5cef0;
+  background: #f5f2ff;
+  color: #4b3ca6;
+  font: 600 13px Poppins, Arial, sans-serif;
+  cursor: pointer;
+}
+
+.lang-filter-btn.active {
+  background: #6959cb;
+  border-color: #6959cb;
+  color: #fff;
+}
+
+.hindi-guide-section {
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 2px dashed #ded8f5;
+}
+
+.guide-lang-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #efeafd;
+  color: #5847bd;
+  margin-bottom: 10px;
+}
+
+[data-theme="dark"] .cat-guide-box,
+[data-theme="dark"] .prompt-insight-box,
+[data-theme="dark"] .sapua-guide-box {
+  background: #1b1830;
+  border-color: #302b4d;
+  color: #f0eeff;
+}
+
+[data-theme="dark"] .cat-guide-col p,
+[data-theme="dark"] .cat-guide-col li {
+  color: #d7d3ee;
+}
+
+[data-theme="dark"] .cat-guide-badge,
+[data-theme="dark"] .guide-lang-pill {
+  background: #2c2650;
+  color: #cfc6ff;
+}
+
+[data-theme="dark"] .cat-guide-link,
+[data-theme="dark"] .cat-guide-specs {
+  color: #b7adff;
+}
+
+[data-theme="dark"] .hindi-guide-section {
+  border-top-color: #3a3460;
+}

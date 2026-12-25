@@ -177,7 +177,7 @@ function applySiteLanguage(language) {
   setText('#searchComplaintLink', text.complaint);
   setText('#footerEmailLink', text.emailUs);
   const infoLinks = $('#footerInfoLinks');
-  if (infoLinks) infoLinks.innerHTML = `<a href="/guides">Guides</a><a href="/guides">Guides</a><a href="/page?slug=about">${escapeText(text.footerAbout)}</a><a href="/page?slug=contact">${escapeText(text.footerContact)}</a><a href="/page?slug=privacy">${escapeText(text.footerPrivacy)}</a><a href="/page?slug=terms">${escapeText(text.footerTerms)}</a>`;
+  if (infoLinks) infoLinks.innerHTML = `<a href="/guides">Guides</a><a href="/page?slug=about">${escapeText(text.footerAbout)}</a><a href="/page?slug=contact">${escapeText(text.footerContact)}</a><a href="/page?slug=privacy">${escapeText(text.footerPrivacy)}</a><a href="/page?slug=terms">${escapeText(text.footerTerms)}</a>`;
   const supportLinks = $('#footerSupportLinks');
   if (supportLinks) supportLinks.innerHTML = `<a href="/page?slug=disclaimer">${escapeText(text.footerDisclaimer)}</a><a href="/page?slug=dmca">${escapeText(text.footerDmca)}</a><a href="/page?slug=contact#complaint">${escapeText(text.complaint)}</a><a href="/page?slug=contact">${escapeText(text.footerContact)}</a>`;
   const copyright = $('.copyright');
