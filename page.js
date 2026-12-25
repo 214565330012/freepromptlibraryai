@@ -23,8 +23,6 @@
     document.querySelectorAll('[data-language]').forEach(b=>{const active=b.dataset.language===(localStorage.getItem('fpl-language')||'en');b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));b.addEventListener('click',()=>{localStorage.setItem('fpl-language',b.dataset.language);document.querySelectorAll('[data-language]').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});});});
   }
   async function loadPage(){
-    const complaintTrackLink = document.querySelector('.complaint-track-link');
-    if (complaintTrackLink && slug !== 'contact') complaintTrackLink.remove();
     document.title=`${pageTitles[slug]||'Information'} | AI Artist Craft`;
     $('#pageYear').textContent=new Date().getFullYear();
     if(!client){throw new Error('Supabase client did not load. Refresh the page and check the network connection.');}

@@ -1,0 +1,287 @@
+/* Professional Frosted Glass Gradient 4-Part Prompt Guide (Introduction · How to Create · Editing Ideas · FAQ) */
+.pg-article-wrap {
+  margin: 28px 0 24px;
+  display: grid;
+  gap: 18px;
+}
+
+.pg-glass-card {
+  position: relative;
+  border-radius: 22px;
+  padding: clamp(20px, 3vw, 28px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 14px 36px rgba(72, 56, 152, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #241f40;
+}
+
+.pg-intro {
+  background:
+    radial-gradient(circle at 8% 12%, rgba(167, 139, 250, 0.28), transparent 48%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(241, 236, 255, 0.78) 100%);
+}
+
+.pg-steps {
+  background:
+    radial-gradient(circle at 92% 16%, rgba(96, 165, 250, 0.24), transparent 48%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(235, 244, 255, 0.78) 100%);
+}
+
+.pg-ideas {
+  background:
+    radial-gradient(circle at 86% 84%, rgba(244, 114, 182, 0.22), transparent 50%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(253, 242, 248, 0.78) 100%);
+}
+
+.pg-faq {
+  background:
+    radial-gradient(circle at 12% 88%, rgba(139, 92, 246, 0.22), transparent 48%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(245, 240, 255, 0.78) 100%);
+}
+
+.pg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(105, 89, 203, 0.18);
+  color: #5d45be;
+}
+
+.pg-steps .pg-badge { color: #2b5cb8; border-color: rgba(59, 130, 246, 0.2); }
+.pg-ideas .pg-badge { color: #b53471; border-color: rgba(236, 72, 153, 0.2); }
+
+.pg-glass-card h2 {
+  margin: 0 0 12px;
+  font-size: clamp(18px, 2.4vw, 22px);
+  line-height: 1.3;
+  font-weight: 800;
+  color: #1f1a38;
+}
+
+.pg-glass-card p {
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: #363052;
+}
+
+.pg-glass-card p:last-child {
+  margin-bottom: 0;
+}
+
+.pg-hi-note {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px dashed rgba(105, 89, 203, 0.22);
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: #463f68;
+}
+
+.pg-step-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.pg-step-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid rgba(59, 130, 246, 0.14);
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #262242;
+}
+
+.pg-step-num {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4e6ef2, #7c56d9);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  margin-top: 1px;
+}
+
+.pg-idea-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.pg-idea-list li {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(236, 72, 153, 0.15);
+  font-size: 14px;
+  line-height: 1.6;
+  color: #342947;
+}
+
+.pg-idea-list li::before {
+  content: "✦ ";
+  color: #d6498b;
+  font-weight: 800;
+}
+
+.pg-faq-list {
+  display: grid;
+  gap: 10px;
+}
+
+.pg-faq-item {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(105, 89, 203, 0.18);
+  padding: 0 16px;
+  overflow: hidden;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pg-faq-item[open] {
+  border-color: rgba(105, 89, 203, 0.42);
+  box-shadow: 0 8px 20px rgba(84, 63, 173, 0.10);
+}
+
+.pg-faq-item summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #221d3c;
+}
+
+.pg-faq-item summary::-webkit-details-marker { display: none; }
+
+.pg-faq-item summary::after {
+  content: "+";
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(105, 89, 203, 0.12);
+  color: #5d45be;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.pg-faq-item[open] summary::after {
+  content: "−";
+  background: #6959cb;
+  color: #fff;
+}
+
+.pg-faq-item p {
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: #3f395f;
+}
+
+.pg-guide-cta {
+  margin-top: 14px;
+  font-size: 13.5px;
+}
+
+.pg-guide-cta a {
+  color: #5a42c1;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.pg-guide-cta a:hover {
+  text-decoration: underline;
+}
+
+/* Dark Mode */
+[data-theme="dark"] .pg-glass-card {
+  border-color: rgba(185, 168, 255, 0.20);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+  color: #f2efff;
+}
+
+[data-theme="dark"] .pg-intro {
+  background:
+    radial-gradient(circle at 8% 12%, rgba(124, 96, 232, 0.26), transparent 48%),
+    linear-gradient(135deg, rgba(28, 24, 50, 0.90), rgba(37, 30, 68, 0.86));
+}
+
+[data-theme="dark"] .pg-steps {
+  background:
+    radial-gradient(circle at 92% 16%, rgba(59, 130, 246, 0.24), transparent 48%),
+    linear-gradient(135deg, rgba(24, 28, 52, 0.90), rgba(26, 39, 68, 0.86));
+}
+
+[data-theme="dark"] .pg-ideas {
+  background:
+    radial-gradient(circle at 86% 84%, rgba(219, 39, 119, 0.20), transparent 50%),
+    linear-gradient(135deg, rgba(36, 24, 48, 0.90), rgba(46, 27, 56, 0.86));
+}
+
+[data-theme="dark"] .pg-faq {
+  background:
+    radial-gradient(circle at 12% 88%, rgba(124, 58, 237, 0.22), transparent 48%),
+    linear-gradient(135deg, rgba(28, 24, 50, 0.90), rgba(35, 29, 62, 0.86));
+}
+
+[data-theme="dark"] .pg-badge {
+  background: rgba(124, 96, 232, 0.24);
+  border-color: rgba(196, 181, 253, 0.26);
+  color: #ddd6fe;
+}
+
+[data-theme="dark"] .pg-glass-card h2,
+[data-theme="dark"] .pg-faq-item summary {
+  color: #f6f4ff;
+}
+
+[data-theme="dark"] .pg-glass-card p,
+[data-theme="dark"] .pg-hi-note,
+[data-theme="dark"] .pg-step-list li,
+[data-theme="dark"] .pg-idea-list li,
+[data-theme="dark"] .pg-faq-item p {
+  color: #d7d2ef;
+}
+
+[data-theme="dark"] .pg-step-list li,
+[data-theme="dark"] .pg-idea-list li,
+[data-theme="dark"] .pg-faq-item {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(196, 181, 253, 0.16);
+}
+
+[data-theme="dark"] .pg-guide-cta a {
+  color: #c2b6ff;
+}
