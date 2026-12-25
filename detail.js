@@ -28,10 +28,11 @@ const paletteByCategory = {
   Automotive:['#667eab','#5b4a8b']
 };
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function formatRichAbout(value){return escapeHtml(String(value??'').replace(/FreePromptLibraryAI/gi,'AI Artist Craft')).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/\r?\n/g,'<br>');}
 function localSlug(value){return String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'prompt';}
 function buildPromptPath(item){const section=String(item?.type||'Photo').toLowerCase().includes('video')?'video-prompts':'photo-prompts';return `/${section}/${localSlug(item?.title)}-${encodeURIComponent(item?.id)}`;}
 function setPromptMeta(selector,attribute,key,value){let node=document.querySelector(selector);if(!node){node=document.createElement('meta');node.setAttribute(attribute,key);document.head.appendChild(node);}node.setAttribute('content',value);}
-function showNotFound(){byId('notFound').hidden=false;byId('detailContent').hidden=true;document.title=`${detailText('notFound')} | FreePromptLibraryAI`;}
+function showNotFound(){byId('notFound').hidden=false;byId('detailContent').hidden=true;document.title=`${detailText('notFound')} | AI Artist Craft`;}
 function getDisplayTitle(item){return currentDetailLanguage === 'hi' && item.title_hi ? item.title_hi : (item.title || '');}
 function getMainPromptText(item){return currentDetailLanguage === 'hi' && item.prompt_hi ? item.prompt_hi : (item.content_text || item.prompt_en || '');}
 function getHowToUse(item){return item.how_to_use || detailText('defaultHowTo');}
@@ -214,10 +215,10 @@ function renderDetail(item){
   if(item.image_url){sample.loading='lazy';sample.decoding='async';sample.alt=`${item.title} ${isVideo?'video':'photo'} prompt example`;sample.src=item.image_url;sample.hidden=false;byId('previewArt').classList.add('has-sample-image');byId('previewNote').hidden=true;byId('previewNote').textContent='';byId('previewIcon').hidden=true;byId('previewCategory').hidden=true;byId('previewName').hidden=true;byId('previewLabel').hidden=true;}
   else{sample.hidden=true;sample.removeAttribute('src');byId('previewArt').classList.remove('has-sample-image');byId('previewNote').hidden=false;byId('previewNote').textContent=detailText('previewNote');byId('previewIcon').hidden=false;byId('previewCategory').hidden=false;byId('previewName').hidden=false;byId('previewLabel').hidden=false;byId('previewIcon').textContent='✦';byId('previewCategory').textContent=`${String(item.category||'').toUpperCase()} ${isVideo?'VIDEO':'PHOTO'} PROMPT`;byId('previewName').textContent=getDisplayTitle(item);}
   const thumbnailAbout=(item.thumbnail_about_text||'').trim();
-  byId('thumbnailAboutContent').textContent=thumbnailAbout;
+  byId('thumbnailAboutContent').innerHTML=formatRichAbout(thumbnailAbout);
   byId('thumbnailAboutPanel').hidden=!thumbnailAbout;
   const mainAbout=(item.about_text||item.about||'').trim();
-  byId('aboutContent').textContent=mainAbout;
+  byId('aboutContent').innerHTML=formatRichAbout(mainAbout);
   byId('mainImageAboutPanel').hidden=!mainAbout;
   const facts=[[detailText('type'),item.type],[detailText('category'),item.category],[detailText('aspect'),item.aspect_ratio||detailText('notSpecified')]];if(isVideo&&item.duration)facts.push([detailText('duration'),item.duration]);
   byId('quickFacts').innerHTML=facts.map(([label,value])=>`<div class="fact-row"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join('');byId('quickFacts').hidden=true;

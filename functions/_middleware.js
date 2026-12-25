@@ -10,12 +10,12 @@ const PAGE_TITLES = {
   dmca: "DMCA | AI Artist Craft"
 };
 const PAGE_DESCRIPTIONS = {
-  about: "Learn more about AI Artist Craft and our free AI photo editing and Sapua video prompt library.",
-  contact: "Contact AI Artist Craft for support, feedback, suggestions, or complaints.",
-  privacy: "Read the AI Artist Craft Privacy Policy.",
-  terms: "Read the AI Artist Craft Terms and Conditions.",
-  disclaimer: "Read the AI Artist Craft Disclaimer.",
-  dmca: "Read the AI Artist Craft DMCA and copyright policy."
+  about: "Learn more about AI Artist Craft, our editorial approach, and our free AI photo editing prompts, Sapua video prompts, and guides.",
+  contact: "Contact AI Artist Craft for support, feedback, copyright inquiries, suggestions, or complaints.",
+  privacy: "Read the AI Artist Craft Privacy Policy explaining cookies, analytics, ads, and data handling.",
+  terms: "Read the AI Artist Craft Terms and Conditions for using our prompts, guides, and website.",
+  disclaimer: "Read the AI Artist Craft Disclaimer regarding AI-generated outputs and third-party tools.",
+  dmca: "Read the AI Artist Craft DMCA and copyright takedown policy."
 };
 
 function slugifyLocal(value) {
@@ -35,6 +35,21 @@ function htmlEscape(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
+}
+
+function brandClean(value) {
+  return String(value ?? "").replace(/FreePromptLibraryAI/gi, "AI Artist Craft");
+}
+
+function linkifyPolicyTerms(value) {
+  let text = htmlEscape(brandClean(value));
+  const links = [["Terms & Conditions", "terms"], ["Privacy Policy", "privacy"], ["Disclaimer", "disclaimer"]];
+  for (const [label, target] of links) {
+    const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp("(^|[^A-Za-z0-9_/-])(" + escaped + ")(?![A-Za-z0-9_])", "gi");
+    text = text.replace(re, (_match, prefix, word) => `${prefix}<a href="/page?slug=${target}">${word}</a>`);
+  }
+  return text.replace(/\r?\n/g, "<br>");
 }
 
 function replaceOrInsertHeadTag(html, pattern, tag) {
@@ -75,8 +90,43 @@ function applyCanonicalAndMeta(html, canonical, title, description) {
   return out;
 }
 
+function injectInfoPageContent(html, slug, page) {
+  const titleText = brandClean(page?.title || PAGE_TITLES[slug]?.replace(/\s*\|\s*AI Artist Craft$/, "") || "Information");
+  const introText = brandClean(page?.intro || "");
+  const sections = Array.isArray(page?.sections) ? page.sections : [];
+  let sectionsHtml = sections.map((section) => {
+    const heading = htmlEscape(brandClean(section?.heading || ""));
+    const content = linkifyPolicyTerms(section?.content || "");
+    return `<section class="content-page-section">${heading ? `<h2>${heading}</h2>` : ""}<p>${content}</p></section>`;
+  }).join("");
+
+  if (slug === "contact" && (!sectionsHtml || sectionsHtml.length < 250)) {
+    sectionsHtml += `<section class="content-page-section"><h2>Direct Support Email</h2><p>For general questions, broken prompt reports, partnership inquiries, or feedback, please write to <a href="mailto:contact@aiartistcraft.com">contact@aiartistcraft.com</a>. We typically respond within 24–48 business hours.</p></section>` +
+      `<section class="content-page-section"><h2>Copyright, Attribution &amp; DMCA</h2><p>If you believe any image, sample, or text on AI Artist Craft infringes your rights, please review our <a href="/page?slug=dmca">DMCA policy</a> and send us the exact page URL along with ownership details so we can review and address your request promptly.</p></section>` +
+      `<section class="content-page-section"><h2>Suggest a Prompt or Guide</h2><p>Looking for a specific Gemini photo editing tutorial, traditional outfit prompt, or Sapua video workflow? Submit your suggestion using the form below and our editorial team will review it.</p></section>`;
+  }
+
+  let out = html.replace(
+    /<h1 id="contentPageTitle">[\s\S]*?<\/h1>/i,
+    `<h1 id="contentPageTitle">${htmlEscape(titleText)}</h1>`
+  );
+  if (introText) {
+    out = out.replace(
+      /<p class="content-page-intro" id="contentPageIntro">[\s\S]*?<\/p>/i,
+      `<p class="content-page-intro" id="contentPageIntro">${htmlEscape(introText)}</p>`
+    );
+  }
+  if (sectionsHtml) {
+    out = out.replace(
+      /<div id="contentPageSections" class="content-page-sections">[\s\S]*?<\/div>/i,
+      `<div id="contentPageSections" class="content-page-sections">${sectionsHtml}</div>`
+    );
+  }
+  return out;
+}
+
 // Single-hop 301 redirects from legacy .html / query-string URLs to clean canonical URLs,
-// plus accurate SSR canonical tags for /page?slug=... and /all-prompts?view=celebration.
+// plus full SSR content & canonical tags for /page?slug=... and /all-prompts?view=celebration.
 export async function onRequest(context) {
   const request = context.request;
   const method = request.method.toUpperCase();
@@ -86,9 +136,15 @@ export async function onRequest(context) {
   const path = url.pathname;
   const search = url.searchParams;
 
-  // 1. Legacy homepage
+  // 1. Legacy homepage & guides .html redirects
   if (path === "/index.html") {
     return redirect301(url, "/");
+  }
+  if (path === "/guides.html") {
+    return redirect301(url, "/guides");
+  }
+  if (path.startsWith("/guides/") && path.endsWith(".html")) {
+    return redirect301(url, path.slice(0, -5));
   }
 
   // 2. Legacy /prompt and /prompt.html
@@ -189,7 +245,7 @@ export async function onRequest(context) {
     return context.next();
   }
 
-  // 6. Information pages (/page?slug=...)
+  // 6. Information & policy pages (/page?slug=...) with full SSR HTML content for crawlers & AdSense
   if (path === "/page.html" || path === "/page") {
     const rawSlug = (search.get("slug") || "about").trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
     const slug = VALID_INFO_SLUGS.has(rawSlug) ? rawSlug : "about";
@@ -200,14 +256,26 @@ export async function onRequest(context) {
     const contentType = response.headers.get("Content-Type") || "";
     if (response.status === 200 && contentType.includes("text/html") && method === "GET") {
       const canonical = `https://aiartistcraft.com/page?slug=${encodeURIComponent(slug)}`;
-      const html = applyCanonicalAndMeta(
+      let html = applyCanonicalAndMeta(
         await response.text(),
         canonical,
         PAGE_TITLES[slug] || "Information | AI Artist Craft",
         PAGE_DESCRIPTIONS[slug] || "Information and support page for AI Artist Craft."
       );
+      try {
+        const rows = await fetchRows("content_pages", `select=slug,title,intro,sections,is_published&slug=eq.${encodeURIComponent(slug)}&limit=1`);
+        const page = rows && rows[0];
+        if (page && page.is_published !== false) {
+          html = injectInfoPageContent(html, slug, page);
+        } else if (slug === "contact") {
+          html = injectInfoPageContent(html, slug, { title: "Contact Us", intro: "Get in touch with AI Artist Craft.", sections: [] });
+        }
+      } catch (error) {
+        console.warn("Middleware content_pages SSR lookup failed:", error);
+      }
       const headers = new Headers(response.headers);
       headers.set("Content-Type", "text/html; charset=utf-8");
+      headers.set("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
       headers.delete("Content-Length");
       return new Response(html, { status: 200, headers });
     }

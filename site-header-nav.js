@@ -28,82 +28,13 @@
     button.setAttribute('aria-pressed', String(next === 'dark'));
   }, true);
 
-  // Lightweight seasonal snowfall on public pages. Decorative only; never blocks interaction.
-  (function addSeasonalSnow(){
-    if (document.getElementById('fpl-seasonal-snow') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const style = document.createElement('style');
-    style.id = 'fpl-seasonal-snow-style';
-    style.textContent = `
-      #fpl-seasonal-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:40;contain:strict}
-      #fpl-seasonal-snow .fpl-snowflake{position:absolute;top:-44px;color:#d7edff;opacity:var(--snow-opacity,.78);font-size:var(--snow-size,20px);line-height:1;filter:drop-shadow(0 1px 1px rgba(255,255,255,.45));animation:fpl-snow-fall var(--snow-duration,13s) linear var(--snow-delay,0s) infinite;will-change:transform}
-      @keyframes fpl-snow-fall{0%{transform:translate3d(0,-30px,0) rotate(0deg)}100%{transform:translate3d(var(--snow-drift,35px),calc(100vh + 60px),0) rotate(300deg)}}
-      @media(max-width:600px){#fpl-seasonal-snow .fpl-snowflake{font-size:var(--snow-size,17px);opacity:var(--snow-opacity,.68)}}
-    `;
-    document.head.appendChild(style);
-    const layer = document.createElement('div');
-    layer.id = 'fpl-seasonal-snow';
-    layer.setAttribute('aria-hidden','true');
-    const count = window.matchMedia('(max-width: 600px)').matches ? 30 : 48;
-    const symbols = ['❄','❅','❆'];
-    for(let i=0;i<count;i++){
-      const flake=document.createElement('span');
-      flake.className='fpl-snowflake';
-      flake.textContent=symbols[i%symbols.length];
-      flake.style.left=(Math.random()*100)+'%';
-      flake.style.setProperty('--snow-size',(15+Math.random()*11)+'px');
-      flake.style.setProperty('--snow-opacity',(0.52+Math.random()*0.36).toFixed(2));
-      flake.style.setProperty('--snow-duration',(10+Math.random()*13)+'s');
-      flake.style.setProperty('--snow-delay',(-Math.random()*22)+'s');
-      flake.style.setProperty('--snow-drift',(-35+Math.random()*70)+'px');
-      layer.appendChild(flake);
-    }
-    document.body.appendChild(layer);
-  })();
-
-  // Uttarayan season: a small animated kite flies behind the site title.
-  (function addHeaderKiteAndLoadingKite(){
-    const style=document.createElement('style');
-    style.id='fpl-uttarayan-style';
-    style.textContent=`
-      .home-topbar-brand,.detail-brand,.content-page-brand{position:relative!important;isolation:isolate}
-      .fpl-header-kite{position:absolute;z-index:0;left:42%;top:8px;font-size:27px;line-height:1;pointer-events:none;opacity:.9;transform-origin:center;animation:fpl-kite-fly 5.8s ease-in-out infinite}
-      .home-topbar-brand>span:not(.home-brand-mark),.detail-brand>*:not(.fpl-header-kite),.content-page-brand>*:not(.fpl-header-kite){position:relative;z-index:1}
-      @keyframes fpl-kite-fly{0%{transform:translate(-18px,13px) rotate(-13deg)}25%{transform:translate(16px,-5px) rotate(8deg)}50%{transform:translate(48px,7px) rotate(-7deg)}75%{transform:translate(22px,-12px) rotate(10deg)}100%{transform:translate(-18px,13px) rotate(-13deg)}}
-      .fpl-kite-loading{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-height:76px!important;color:transparent!important;font-size:0!important}
-      .fpl-kite-loading:before{content:'🪁';display:block;font-size:38px;line-height:1;animation:fpl-loading-kite 1.8s ease-in-out infinite}
-      .fpl-kite-loading:after{content:'Loading';display:block;color:#73758a;font:600 13px/1.3 system-ui,sans-serif;letter-spacing:.2px}
-      @keyframes fpl-loading-kite{0%,100%{transform:translate(0,3px) rotate(-9deg)}50%{transform:translate(9px,-9px) rotate(10deg)}}
-      :root[data-theme="dark"] .fpl-kite-loading:after{color:#c7c3dc}
-      @media(prefers-reduced-motion:reduce){.fpl-header-kite,.fpl-kite-loading:before{animation:none}}
-      @media(max-width:600px){.fpl-header-kite{font-size:22px;top:8px;left:38%}.fpl-kite-loading:before{font-size:34px}}
-    `;
-    if(!document.getElementById('fpl-uttarayan-style')) document.head.appendChild(style);
-    const addKite=()=>{
-      document.querySelectorAll('.home-topbar-brand,.detail-brand,.content-page-brand').forEach(brand=>{
-        if(!brand.querySelector('.fpl-header-kite')){
-          const kite=document.createElement('span');kite.className='fpl-header-kite';kite.textContent='🪁';kite.setAttribute('aria-hidden','true');brand.appendChild(kite);
-        }
-      });
-    };
-    const markLoading=()=>{
-      document.querySelectorAll('body *:not(script):not(style):not(.fpl-kite-loading)').forEach(el=>{
-        if(el.children.length===0 && /^Loading(?:\\s|…|$)/i.test((el.textContent||'').trim())) el.classList.add('fpl-kite-loading');
-      });
-    };
-    addKite();markLoading();
-    const observer=new MutationObserver(()=>{addKite();markLoading();});
-    observer.observe(document.body,{childList:true,subtree:true,characterData:true});
-  })();
-
-
-
   const headers = [...document.querySelectorAll('.home-topbar,.detail-topbar,.content-page-header')];
   if (!headers.length) return;
   const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   headers.forEach(header => {
     if (header.querySelector('.sitewide-nav')) return;
     const nav=document.createElement('nav'); nav.className='sitewide-nav'; nav.setAttribute('aria-label','Main navigation');
-    const cleanPath=location.pathname.replace(/\.html$/i,''); const onTrack=cleanPath.endsWith('/track-complaint'); const onContact=cleanPath.endsWith('/page') && new URLSearchParams(location.search).get('slug')==='contact'; const lastLabel=onTrack?'Complaint Form':(onContact?'Complaint Status':'Complaint'); const lastHref=onTrack?'/page?slug=contact#complaint':(onContact?'/track-complaint':'/page?slug=contact#complaint'); nav.innerHTML='<a class="site-nav-home" href="/" aria-label="Home"><span aria-hidden="true">⌂</span> Home</a><a class="site-nav-sapua" href="/sapua">Sapua Video Prompt</a><a class="site-nav-photo" href="/all-prompts">Photo Prompt</a><div class="site-nav-category category-nav-wrap"><button type="button" class="category-nav-button" id="categoryNavButton" aria-expanded="false" aria-controls="categoryNavMenu">Category <span aria-hidden="true">⌄</span></button><div class="category-nav-menu" id="categoryNavMenu" hidden><span class="category-nav-loading">Loading categories…</span></div></div><a class="site-nav-complaint" href="'+lastHref+'">'+lastLabel+'</a><div class="site-nav-custom" aria-label="More navigation"></div>';
+    const cleanPath=location.pathname.replace(/\.html$/i,''); const onTrack=cleanPath.endsWith('/track-complaint'); const onContact=cleanPath.endsWith('/page') && new URLSearchParams(location.search).get('slug')==='contact'; const lastLabel=onTrack?'Complaint Form':(onContact?'Complaint Status':'Complaint'); const lastHref=onTrack?'/page?slug=contact#complaint':(onContact?'/track-complaint':'/page?slug=contact#complaint'); nav.innerHTML='<a class="site-nav-home" href="/" aria-label="Home"><span aria-hidden="true">⌂</span> Home</a><a class="site-nav-sapua" href="/sapua">Sapua Video Prompt</a><a class="site-nav-photo" href="/all-prompts">Photo Prompt</a><a class="site-nav-guides" href="/guides">Guides</a><div class="site-nav-category category-nav-wrap"><button type="button" class="category-nav-button" id="categoryNavButton" aria-expanded="false" aria-controls="categoryNavMenu">Category <span aria-hidden="true">⌄</span></button><div class="category-nav-menu" id="categoryNavMenu" hidden><span class="category-nav-loading">Loading categories…</span></div></div><a class="site-nav-complaint" href="'+lastHref+'">'+lastLabel+'</a><div class="site-nav-custom" aria-label="More navigation"></div>';
     const brand=header.querySelector('.home-topbar-brand,.detail-brand,.content-page-brand');
     const controls=header.querySelector('.site-controls,.back-link');
 

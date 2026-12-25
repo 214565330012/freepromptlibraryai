@@ -107,7 +107,7 @@ const SITE_UI = {
     getPrompt:'Get Prompt', newBadge:'NEW', previous:'Previous', next:'Next',
     noResults:'No prompts matched your search. Try another word.',
     subtitle:'New AI Trending Photo & Video Prompts Every Day — Copy And Paste For Gemini, ChatGPT, Flow AI And Other Creative Tools.',
-    search:'Search', latestTitle:'New Prompts on FreePromptLibraryAI',
+    search:'Search', latestTitle:'New Prompts on AI Artist Craft',
     latestSubtitle:'New copy-paste prompts added regularly – celebrations, portraits, couples and creative trends.',
     photoTitle:'Free AI Photo Editing Prompts', photoSubtitle:'Explore photo editing prompts for portraits, couples, weddings and more.',
     videoTitle:'Free AI Video Prompts', videoSubtitle:'Copy video prompts for cinematic clips, reels and photo animation.',
@@ -128,7 +128,7 @@ const SITE_UI = {
     getPrompt:'प्रॉम्प्ट देखें', newBadge:'नया', previous:'पिछला', next:'अगला',
     noResults:'आपकी खोज से कोई प्रॉम्प्ट नहीं मिला। कोई दूसरा शब्द आज़माएँ।',
     subtitle:'हर दिन नए ट्रेंडिंग AI फोटो और वीडियो प्रॉम्प्ट — Gemini, ChatGPT और अन्य क्रिएटिव टूल्स के लिए।',
-    search:'खोजें', latestTitle:'FreePromptLibraryAI पर नए प्रॉम्प्ट',
+    search:'खोजें', latestTitle:'AI Artist Craft पर नए प्रॉम्प्ट',
     latestSubtitle:'नए फोटो और वीडियो प्रॉम्प्ट नियमित रूप से जोड़े जाते हैं।',
     photoTitle:'मुफ़्त AI फोटो एडिटिंग प्रॉम्प्ट', photoSubtitle:'पोर्ट्रेट, कपल, शादी और अन्य फोटो प्रॉम्प्ट देखें।',
     videoTitle:'मुफ़्त AI वीडियो प्रॉम्प्ट', videoSubtitle:'सिनेमैटिक क्लिप, रील और फोटो एनिमेशन के लिए प्रॉम्प्ट कॉपी करें।',
@@ -177,13 +177,13 @@ function applySiteLanguage(language) {
   setText('#searchComplaintLink', text.complaint);
   setText('#footerEmailLink', text.emailUs);
   const infoLinks = $('#footerInfoLinks');
-  if (infoLinks) infoLinks.innerHTML = `<a href="/page?slug=about">${escapeText(text.footerAbout)}</a><a href="/page?slug=contact">${escapeText(text.footerContact)}</a><a href="/page?slug=privacy">${escapeText(text.footerPrivacy)}</a><a href="/page?slug=terms">${escapeText(text.footerTerms)}</a>`;
+  if (infoLinks) infoLinks.innerHTML = `<a href="/guides">Guides</a><a href="/guides">Guides</a><a href="/page?slug=about">${escapeText(text.footerAbout)}</a><a href="/page?slug=contact">${escapeText(text.footerContact)}</a><a href="/page?slug=privacy">${escapeText(text.footerPrivacy)}</a><a href="/page?slug=terms">${escapeText(text.footerTerms)}</a>`;
   const supportLinks = $('#footerSupportLinks');
   if (supportLinks) supportLinks.innerHTML = `<a href="/page?slug=disclaimer">${escapeText(text.footerDisclaimer)}</a><a href="/page?slug=dmca">${escapeText(text.footerDmca)}</a><a href="/page?slug=contact#complaint">${escapeText(text.complaint)}</a><a href="/page?slug=contact">${escapeText(text.footerContact)}</a>`;
   const copyright = $('.copyright');
   if (copyright) {
     const year = $('#year')?.textContent || new Date().getFullYear();
-    copyright.innerHTML = `© <span id="year">${escapeText(year)}</span> FreePromptLibraryAI. ${escapeText(text.footerCopyright)}`;
+    copyright.innerHTML = `© <span id="year">${escapeText(year)}</span> AI Artist Craft. ${escapeText(text.footerCopyright)}`;
   }
   const input = $('#searchInput');
   if (input) input.placeholder = currentSiteLanguage === 'hi' ? 'कपल, साड़ी, कार्टून या त्योहार के प्रॉम्प्ट खोजें…' : 'Search Couple, Saree, Cartoon, Festival Prompts...';

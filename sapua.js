@@ -91,7 +91,8 @@ HINDI
      const photo=$('#sapuaDetailPhoto');photo.loading='eager';photo.decoding='async';photo.src=item.image_url;photo.alt=item.title+' character photo';
      const download=$('#sapuaDownloadPhoto');download.href=item.image_url;download.setAttribute('download',(String(item.title||'sapua-character').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'sapua-character')+'.webp');
      $('#sapuaVideoHost').innerHTML=videoMarkup(item.video_url,item.thumbnail_url||item.image_url);
-     $('#sapuaAboutText').textContent=DEFAULT_SAPUA_ABOUT;
+     const aboutSource = String(item.about_text || '').trim() || DEFAULT_SAPUA_ABOUT;
+     $('#sapuaAboutText').innerHTML = esc(aboutSource.replace(/FreePromptLibraryAI/gi,'AI Artist Craft')).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/\r?\n/g,'<br>');
      const prompt=item.prompt_text||DEFAULT_SAPUA_PROMPT;
      $('#sapuaPromptText').textContent=prompt;
      renderHowTo('#sapuaHowToTitle','#sapuaHowToIntro','#sapuaHowToUse');

@@ -28,6 +28,8 @@ export function sapuaPath(item) {
 export function plainText(value) {
   return String(value ?? "")
     .replace(/<[^>]*>/g, " ")
+    .replace(/\*\*+/g, "")
+    .replace(/\b(ENGLISH ABOUT|ENGLISH|HINDI ABOUT|HINDI)\s*:?\s*/gi, "")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
     .replace(/&#39;|&apos;/gi, "'")
@@ -36,6 +38,12 @@ export function plainText(value) {
     .replace(/&gt;/gi, ">")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+export function formatRichTextHtml(value) {
+  return htmlEscape(String(value ?? "").replace(/FreePromptLibraryAI/gi, "AI Artist Craft"))
+    .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\r?\n/g, "<br>");
 }
 
 export function makeDescription(value, fallback, max = 155) {
@@ -186,8 +194,8 @@ function renderPromptDetailHtml(html, sourceItem) {
   html = setPromptElementContent(html, "detailTitle", htmlEscape(title));
   html = setPromptElementContent(html, "crumbTitle", htmlEscape(title));
   html = setPromptElementContent(html, "detailTags", tags);
-  html = setPromptElementContent(html, "aboutContent", htmlEscape(about));
-  html = setPromptElementContent(html, "thumbnailAboutContent", htmlEscape(thumbnailAbout));
+  html = setPromptElementContent(html, "aboutContent", formatRichTextHtml(about));
+  html = setPromptElementContent(html, "thumbnailAboutContent", formatRichTextHtml(thumbnailAbout));
   html = setPromptElementContent(html, "promptText", htmlEscape(prompt));
   html = setPromptElementContent(html, "howToUseContent", htmlEscape(how));
   const variantsHtml = (Array.isArray(item.prompt_variants) ? item.prompt_variants : []).map(function (variant) {
@@ -277,12 +285,27 @@ export async function serveSeoPage(context, assetPath, seo, options = {}) {
   if (!/<base\b/i.test(html)) html = html.replace(/<head\b[^>]*>/i, match => `${match}\n<base href="/">`);
   if (options.promptDetail) html = renderPromptDetailHtml(html, options.promptDetail);
   if (options.sapuaDetail) {
+    const s = options.sapuaDetail;
     html = html
       .replace('<section id="sapuaCollectionView">', '<section id="sapuaCollectionView" hidden>')
       .replace('<section id="sapuaDetailView" hidden>', '<section id="sapuaDetailView">')
-      .replace(/<h1 id="sapuaDetailTitle" class="sapua-detail-title">[\s\S]*?<\/h1>/i, `<h1 id="sapuaDetailTitle" class="sapua-detail-title">${htmlEscape(options.sapuaDetail.title)}</h1>`)
-      .replace(/<p id="sapuaDetailDescription" class="sapua-detail-description">[\s\S]*?<\/p>/i, `<p id="sapuaDetailDescription" class="sapua-detail-description">${htmlEscape(options.sapuaDetail.description || "")}</p>`)
-      .replace(/<img id="sapuaDetailPhoto"[^>]*>/i, `<img id="sapuaDetailPhoto" class="sapua-detail-photo" src="${htmlEscape(options.sapuaDetail.image || "")}" alt="${htmlEscape(options.sapuaDetail.title)}" loading="eager" fetchpriority="high" decoding="async">`);
+      .replace(/<h1 id="sapuaDetailTitle" class="sapua-detail-title">[\s\S]*?<\/h1>/i, `<h1 id="sapuaDetailTitle" class="sapua-detail-title">${htmlEscape(s.title)}</h1>`)
+      .replace(/<p id="sapuaDetailDescription" class="sapua-detail-description">[\s\S]*?<\/p>/i, `<p id="sapuaDetailDescription" class="sapua-detail-description">${htmlEscape(s.description || "")}</p>`)
+      .replace(/<img id="sapuaDetailPhoto"[^>]*>/i, `<img id="sapuaDetailPhoto" class="sapua-detail-photo" src="${htmlEscape(s.image || "")}" alt="${htmlEscape(s.title)}" loading="eager" fetchpriority="high" decoding="async">`);
+    if (s.about) {
+      html = html.replace(/<div id="sapuaAboutText">[\s\S]*?<\/div>/i, `<div id="sapuaAboutText">${formatRichTextHtml(s.about)}</div>`);
+    }
+    if (s.prompt) {
+      html = html.replace(/<pre id="sapuaPromptText">[\s\S]*?<\/pre>/i, `<pre id="sapuaPromptText">${htmlEscape(s.prompt)}</pre>`);
+    }
+    if (Array.isArray(s.sections) && s.sections.length) {
+      const extraHtml = s.sections.map((sec) => {
+        const h = htmlEscape(sec?.heading || "");
+        const d = formatRichTextHtml(sec?.description || "");
+        return `<section class="sapua-content-box sapua-extra-content-box">${h ? `<h2>${h}</h2>` : ""}${d ? `<div class="sapua-extra-description">${d}</div>` : ""}</section>`;
+      }).join("");
+      html = html.replace(/<section id="sapuaExtraSections"[^>]*>[\s\S]*?<\/section>/i, `<section id="sapuaExtraSections" class="sapua-extra-sections" aria-label="Additional Sapua information">${extraHtml}</section>`);
+    }
   }
   if (options.fallbackHtml) html = html.replace(/<body\b[^>]*>/i, match => `${match}\n<noscript>${options.fallbackHtml}</noscript>`);
   const headers = new Headers(asset.headers);

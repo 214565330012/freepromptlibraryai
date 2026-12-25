@@ -5,7 +5,7 @@
   const params = new URLSearchParams(location.search);
   const slug = (params.get('slug') || 'about').toLowerCase().replace(/[^a-z0-9-]/g, '');
   const pageTitles = {about:'About Us',contact:'Contact Us',privacy:'Privacy Policy',terms:'Terms & Conditions',disclaimer:'Disclaimer',dmca:'DMCA'};
-  const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const esc = (value) => String(value ?? '').replace(/FreePromptLibraryAI/gi, 'AI Artist Craft').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function linkifyPolicyTerms(value){
     let text=esc(value);
     const links=[['Terms & Conditions','terms'],['Privacy Policy','privacy'],['Disclaimer','disclaimer']];
@@ -23,7 +23,7 @@
     document.querySelectorAll('[data-language]').forEach(b=>{const active=b.dataset.language===(localStorage.getItem('fpl-language')||'en');b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));b.addEventListener('click',()=>{localStorage.setItem('fpl-language',b.dataset.language);document.querySelectorAll('[data-language]').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});});});
   }
   async function loadPage(){
-    document.title=`${pageTitles[slug]||'Information'} | FreePromptLibraryAI`;
+    document.title=`${pageTitles[slug]||'Information'} | AI Artist Craft`;
     $('#pageYear').textContent=new Date().getFullYear();
     if(!client){throw new Error('Supabase client did not load. Refresh the page and check the network connection.');}
     const pageResult=await client.from('content_pages').select('*').eq('slug',slug).maybeSingle();
@@ -35,7 +35,11 @@
     if(page.is_published===false){$('#contentPageTitle').textContent=page.title||pageTitles[slug]||'Information';$('#contentPageIntro').textContent=page.intro||'';$('#contentPageSections').innerHTML='<p>This page is currently saved as a draft. Publish it from the admin panel to make it visible.</p>';return;}
     $('#contentPageTitle').textContent=page.title||pageTitles[slug]||'Information';
     $('#contentPageIntro').textContent=page.intro||'';
-    $('#contentPageSections').innerHTML=(Array.isArray(page.sections)?page.sections:[]).map(section=>`<section class="content-page-section"><h2>${esc(section.heading||'')}</h2><p>${linkifyPolicyTerms(section.content||'')}</p></section>`).join('')||'<p>Information will be updated soon.</p>';
+    let sectionsHtml=(Array.isArray(page.sections)?page.sections:[]).map(section=>`<section class="content-page-section"><h2>${esc(section.heading||'')}</h2><p>${linkifyPolicyTerms(section.content||'').replace(/\r?\n/g,'<br>')}</p></section>`).join('');
+    if(slug==='contact' && sectionsHtml.length<250){
+      sectionsHtml+=`<section class="content-page-section"><h2>Direct Support Email</h2><p>For general questions, broken prompt reports, partnership inquiries, or feedback, please write to <a href="mailto:contact@aiartistcraft.com">contact@aiartistcraft.com</a>. We typically respond within 24–48 business hours.</p></section><section class="content-page-section"><h2>Copyright, Attribution &amp; DMCA</h2><p>If you believe any image, sample, or text on AI Artist Craft infringes your rights, please review our <a href="/page?slug=dmca">DMCA policy</a> and send us the exact page URL along with ownership details.</p></section><section class="content-page-section"><h2>Suggest a Prompt or Guide</h2><p>Looking for a specific Gemini photo editing tutorial, traditional outfit prompt, or Sapua video workflow? Submit your suggestion using the form below.</p></section>`;
+    }
+    $('#contentPageSections').innerHTML=sectionsHtml||'<p>Information will be updated soon.</p>';
     if(slug==='contact'){
       const email=settingsResult.data?.settings?.contactEmail||'';
       $('#contactDetails').hidden=false;

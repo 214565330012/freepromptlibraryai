@@ -1,5 +1,18 @@
 import { categoryPath, fetchRows, promptPath, sapuaPath, SITE_ORIGIN } from "./_shared/seo.js";
 
+const GUIDE_SLUGS = [
+  "gemini-photo-editing-guide",
+  "preserve-exact-face-identity",
+  "lighting-and-camera-keywords",
+  "aspect-ratios-guide",
+  "fix-ai-face-distortion",
+  "sapua-google-flow-video-tutorial",
+  "indian-traditional-saree-portrait-tips",
+  "double-exposure-portrait-guide",
+  "couple-and-wedding-photo-prompts-guide",
+  "responsible-ai-photo-editing-checklist"
+];
+
 function xmlEscape(value) {
   return String(value ?? "").replace(/[<>&'"]/g, char => ({
     "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;"
@@ -48,6 +61,10 @@ export async function onRequestGet() {
     add("/all-prompts?view=celebration");
     add("/category");
     add("/sapua");
+    add("/guides", "2026-12-25");
+    for (const slug of GUIDE_SLUGS) {
+      add(`/guides/${slug}`, "2026-12-25");
+    }
     for (const slug of ["about", "contact", "privacy", "terms", "disclaimer", "dmca"]) {
       add(`/page?slug=${slug}`);
     }
