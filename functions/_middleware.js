@@ -122,6 +122,9 @@ function injectInfoPageContent(html, slug, page) {
       `<div id="contentPageSections" class="content-page-sections">${sectionsHtml}</div>`
     );
   }
+  if (slug !== "contact") {
+    out = out.replace(/<section class="content-card complaint-track-link">[\\s\\S]*?<\\/section>/i, "");
+  }
   return out;
 }
 
