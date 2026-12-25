@@ -1,87 +1,333 @@
-/* Unified Frosted Glass Color Gradient + Equal-Height Balanced Design for Prompt Detail Pages */
+/* Unified Frosted Glass Color Gradient + Balanced Card Architecture for Every Prompt Detail Page */
+.detail-main {
+  max-width: 980px !important;
+  margin: 0 auto !important;
+  padding: 18px 16px 48px !important;
+}
+
+.detail-main #detailContent {
+  display: grid !important;
+  gap: 20px !important;
+}
+
+/* Shared Glass Surface */
 .detail-main .detail-heading,
+.detail-main .detail-thumbnail-panel,
 .detail-main .info-panel,
 .detail-main .prompt-panel,
 .detail-main .how-to-panel,
 .detail-main .extra-section-card,
 .detail-main .format-variant-card,
 .detail-main .content-block-card,
-.detail-main .related-section {
+.detail-main .related-section,
+.detail-main .preview-art {
   border-radius: 22px !important;
-  border: 1px solid rgba(255, 255, 255, 0.86) !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
   box-shadow:
     0 14px 36px rgba(72, 56, 152, 0.10),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.94) !important;
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
 
+/* 1. Top Hero Heading */
 .detail-main .detail-heading {
-  background:
-    radial-gradient(circle at 12% 20%, rgba(167, 139, 250, 0.28), transparent 48%),
-    radial-gradient(circle at 90% 80%, rgba(244, 114, 182, 0.22), transparent 50%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(242, 237, 255, 0.80) 100%) !important;
+  margin: 0 !important;
   padding: clamp(20px, 3vw, 28px) !important;
+  background:
+    radial-gradient(circle at 12% 20%, rgba(167, 139, 250, 0.30), transparent 48%),
+    radial-gradient(circle at 90% 80%, rgba(244, 114, 182, 0.24), transparent 50%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(242, 237, 255, 0.82) 100%) !important;
 }
 
-.detail-main .info-panel {
+/* 2. Landscape Thumbnail Banner — Clean Rounded Glass Frame (No raw box) */
+.detail-main .detail-thumbnail-panel {
+  margin: 0 !important;
+  padding: 12px !important;
+  overflow: hidden !important;
   background:
-    radial-gradient(circle at 8% 12%, rgba(167, 139, 250, 0.22), transparent 50%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 240, 255, 0.80) 100%) !important;
-  padding: clamp(18px, 2.5vw, 24px) !important;
+    radial-gradient(circle at 86% 14%, rgba(167, 139, 250, 0.22), transparent 50%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(244, 240, 255, 0.78)) !important;
+}
+
+.detail-main .detail-thumbnail-panel img {
+  display: block !important;
+  width: 100% !important;
+  max-height: 460px !important;
+  object-fit: contain !important;
+  border-radius: 16px !important;
+  margin: 0 auto !important;
+}
+
+/* 3. Main Image + Content Balanced 2-Column Layout */
+.detail-main .detail-layout {
+  display: grid !important;
+  grid-template-columns: minmax(250px, 320px) minmax(0, 1fr) !important;
+  gap: 20px !important;
+  align-items: start !important;
+  margin: 0 !important;
+}
+
+.detail-main .preview-column {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.detail-main .preview-art {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 0 !important;
+  padding: 10px !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(196, 181, 253, 0.26), transparent 56%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(245, 241, 255, 0.80)) !important;
+}
+
+.detail-main .preview-art .sample-image {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: 480px !important;
+  object-fit: cover !important;
+  object-position: center top !important;
+  border-radius: 15px !important;
+  margin: 0 auto !important;
+}
+
+.detail-main .detail-content-column {
+  display: grid !important;
+  gap: 16px !important;
+  min-width: 0 !important;
+}
+
+/* 4. Individual Panels (About, Prompt, How to Use) */
+.detail-main .info-panel {
+  margin: 0 !important;
+  padding: clamp(18px, 2.4vw, 24px) !important;
+  background:
+    radial-gradient(circle at 8% 12%, rgba(167, 139, 250, 0.24), transparent 50%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 240, 255, 0.82) 100%) !important;
 }
 
 .detail-main .prompt-panel {
+  margin: 0 !important;
+  padding: clamp(18px, 2.4vw, 24px) !important;
   background:
-    radial-gradient(circle at 92% 14%, rgba(96, 165, 250, 0.22), transparent 50%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(235, 244, 255, 0.80) 100%) !important;
-  padding: clamp(18px, 2.5vw, 24px) !important;
+    radial-gradient(circle at 92% 14%, rgba(96, 165, 250, 0.24), transparent 50%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(235, 244, 255, 0.82) 100%) !important;
 }
 
 .detail-main .how-to-panel {
+  margin: 0 !important;
+  padding: clamp(18px, 2.4vw, 24px) !important;
   background:
-    radial-gradient(circle at 14% 86%, rgba(52, 211, 153, 0.16), transparent 48%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(236, 253, 245, 0.78) 100%) !important;
-  padding: clamp(18px, 2.5vw, 24px) !important;
+    radial-gradient(circle at 14% 86%, rgba(52, 211, 153, 0.20), transparent 50%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(236, 253, 245, 0.80) 100%) !important;
 }
 
-.detail-main .format-variant-card,
-.detail-main .content-block-card,
-.detail-main .extra-section-card {
-  background:
-    radial-gradient(circle at 88% 14%, rgba(196, 181, 253, 0.24), transparent 48%),
-    radial-gradient(circle at 10% 88%, rgba(244, 114, 182, 0.16), transparent 50%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(247, 243, 255, 0.80) 100%) !important;
-  padding: clamp(18px, 2.5vw, 24px) !important;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
+/* Clean inner text containers (no harsh double-white boxes) */
+.detail-main .single-info-box {
+  background: rgba(255, 255, 255, 0.62) !important;
+  border: 1px solid rgba(105, 89, 203, 0.14) !important;
+  border-radius: 14px !important;
+  padding: 14px 16px !important;
+  line-height: 1.75 !important;
+  font-size: 14.5px !important;
+  color: #2c2746 !important;
 }
 
-/* Uniform balanced grids so cards never look unevenly tall or jagged */
-.detail-main .detail-layout {
-  align-items: stretch !important;
+.detail-main .prompt-text,
+.detail-main .format-variant-prompt-text,
+.detail-main .content-block-prompt-text {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid rgba(59, 130, 246, 0.16) !important;
+  border-radius: 14px !important;
+  padding: 14px 16px !important;
+  font-size: 13.5px !important;
+  line-height: 1.65 !important;
+  color: #23203d !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  margin: 0 !important;
 }
 
+/* Compact collapsed height so left image & right prompt balance cleanly */
+.detail-main pre.prompt-is-collapsed {
+  max-height: 250px !important;
+  overflow: hidden !important;
+  position: relative !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+}
+
+.detail-main pre.prompt-is-expanded {
+  max-height: none !important;
+  overflow: visible !important;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.detail-main .prompt-see-more {
+  margin-top: 10px !important;
+  border-radius: 999px !important;
+  padding: 7px 18px !important;
+  background: linear-gradient(120deg, #2b254a, #5a48bd) !important;
+  color: #fff !important;
+  border: none !important;
+  font-weight: 700 !important;
+  font-size: 12.5px !important;
+  cursor: pointer !important;
+}
+
+/* 5. Portrait / Story & Instagram Post Variant Cards — Single Unified Glass Card */
 .detail-main .format-variants,
 .detail-main .extra-sections,
 .detail-main .content-blocks {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 20px;
-  align-items: stretch;
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 20px !important;
+  margin: 0 !important;
 }
 
-.detail-main .related-section {
+.detail-main .format-variant-card {
+  display: grid !important;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) !important;
+  grid-template-areas:
+    "head head"
+    "img prompt"
+    "about about" !important;
+  gap: 16px 20px !important;
+  align-items: start !important;
+  padding: clamp(18px, 2.6vw, 26px) !important;
+  margin: 0 !important;
   background:
-    radial-gradient(circle at 12% 18%, rgba(167, 139, 250, 0.20), transparent 50%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(245, 241, 255, 0.78) 100%) !important;
+    radial-gradient(circle at 8% 14%, rgba(167, 139, 250, 0.24), transparent 46%),
+    radial-gradient(circle at 92% 84%, rgba(244, 114, 182, 0.20), transparent 48%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(246, 242, 255, 0.82) 100%) !important;
+}
+
+.detail-main .format-variant-heading {
+  grid-area: head !important;
+  margin: 0 !important;
+  padding: 0 0 12px !important;
+  border-bottom: 1px solid rgba(105, 89, 203, 0.14) !important;
+  background: transparent !important;
+}
+
+.detail-main .format-variant-heading h2 {
+  margin: 4px 0 6px !important;
+  font-size: clamp(17px, 2.2vw, 21px) !important;
+  line-height: 1.3 !important;
+}
+
+.detail-main .format-variant-image {
+  grid-area: img !important;
+  width: 100% !important;
+  padding: 8px !important;
+  border-radius: 16px !important;
+  background: rgba(255, 255, 255, 0.65) !important;
+  border: 1px solid rgba(105, 89, 203, 0.14) !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+}
+
+.detail-main .format-variant-image img {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: 400px !important;
+  object-fit: cover !important;
+  object-position: center top !important;
+  border-radius: 12px !important;
+}
+
+.detail-main .format-variant-prompt {
+  grid-area: prompt !important;
+  min-width: 0 !important;
+  padding: 14px 16px !important;
+  border-radius: 16px !important;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(96, 165, 250, 0.16), transparent 55%),
+    rgba(255, 255, 255, 0.62) !important;
+  border: 1px solid rgba(59, 130, 246, 0.16) !important;
+  margin: 0 !important;
+}
+
+.detail-main .format-variant-prompt-heading {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin-bottom: 10px !important;
+}
+
+.detail-main .format-variant-about {
+  grid-area: about !important;
+  padding: 14px 16px !important;
+  border-radius: 16px !important;
+  background: rgba(255, 255, 255, 0.62) !important;
+  border: 1px solid rgba(105, 89, 203, 0.14) !important;
+  margin: 0 !important;
+}
+
+.detail-main .format-variant-about-copy {
+  line-height: 1.75 !important;
+  font-size: 14.5px !important;
+  color: #2f2a4a !important;
+}
+
+/* Content Block Cards */
+.detail-main .content-block-card,
+.detail-main .extra-section-card {
   padding: clamp(18px, 2.5vw, 24px) !important;
+  margin: 0 !important;
+  background:
+    radial-gradient(circle at 88% 14%, rgba(196, 181, 253, 0.24), transparent 48%),
+    radial-gradient(circle at 10% 88%, rgba(244, 114, 182, 0.16), transparent 50%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(247, 243, 255, 0.82) 100%) !important;
+}
+
+.detail-main .content-block-image img,
+.detail-main .extra-section-image {
+  border-radius: 16px !important;
+  max-height: 420px !important;
+  object-fit: contain !important;
+  margin: 0 auto 14px !important;
+  display: block !important;
+}
+
+.detail-main .content-block-about-copy div {
+  line-height: 1.75 !important;
+  font-size: 14.5px !important;
+}
+
+/* Hard-hide any legacy repeated How-to-Use inside variant/content blocks */
+.detail-main .format-variant-how,
+.detail-main .content-block-how {
+  display: none !important;
+}
+
+/* 6. Bottom 4-Part Guide Spacing Match */
+.detail-main .pg-article-wrap {
+  margin: 0 !important;
+}
+
+/* 7. Related Prompts — Clean Equal-Height 4-Column Glass Grid */
+.detail-main .related-section {
+  margin: 0 !important;
+  padding: clamp(18px, 2.5vw, 26px) !important;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(167, 139, 250, 0.22), transparent 50%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(245, 241, 255, 0.80) 100%) !important;
 }
 
 .detail-main .related-grid {
   display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
   gap: 16px !important;
   align-items: stretch !important;
 }
@@ -90,23 +336,28 @@
   display: flex !important;
   flex-direction: column !important;
   height: 100% !important;
+  padding: 0 0 12px !important;
   border-radius: 16px !important;
   border: 1px solid rgba(105, 89, 203, 0.16) !important;
   background: rgba(255, 255, 255, 0.78) !important;
-  overflow: hidden;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  overflow: hidden !important;
+  text-decoration: none !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease !important;
 }
 
 .detail-main .related-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-3px) !important;
   box-shadow: 0 12px 26px rgba(84, 63, 173, 0.16) !important;
 }
 
 .detail-main .related-card .related-art {
   aspect-ratio: 16 / 10 !important;
   width: 100% !important;
+  height: auto !important;
+  border-radius: 0 !important;
   overflow: hidden !important;
   display: block !important;
+  margin: 0 0 10px !important;
 }
 
 .detail-main .related-card .related-art img {
@@ -114,42 +365,60 @@
   height: 100% !important;
   object-fit: cover !important;
   object-position: center top !important;
+  display: block !important;
+}
+
+.detail-main .related-card .related-type {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 0 12px !important;
+  margin-bottom: 4px !important;
+  color: #6250bf !important;
+}
+
+.detail-main .related-card strong {
+  font-size: 14px !important;
+  line-height: 1.38 !important;
+  padding: 0 12px !important;
+  margin-bottom: 8px !important;
+  color: #211c3a !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
 }
 
 .detail-main .related-card .related-open {
   margin-top: auto !important;
-}
-
-.detail-main .format-variant-how,
-.detail-main .content-block-how {
-  display: none !important;
-}
-
-.detail-main .single-info-box,
-.detail-main .format-variant-about-copy,
-.detail-main .content-block-about-copy div {
-  line-height: 1.75;
+  padding: 0 12px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: #5b48be !important;
 }
 
 /* Dark Mode Glass Gradients */
 [data-theme="dark"] .detail-main .detail-heading,
+[data-theme="dark"] .detail-main .detail-thumbnail-panel,
 [data-theme="dark"] .detail-main .info-panel,
 [data-theme="dark"] .detail-main .prompt-panel,
 [data-theme="dark"] .detail-main .how-to-panel,
 [data-theme="dark"] .detail-main .extra-section-card,
 [data-theme="dark"] .detail-main .format-variant-card,
 [data-theme="dark"] .detail-main .content-block-card,
-[data-theme="dark"] .detail-main .related-section {
+[data-theme="dark"] .detail-main .related-section,
+[data-theme="dark"] .detail-main .preview-art {
   border-color: rgba(185, 168, 255, 0.20) !important;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36) !important;
 }
 
-[data-theme="dark"] .detail-main .detail-heading {
+[data-theme="dark"] .detail-main .detail-heading,
+[data-theme="dark"] .detail-main .format-variant-card {
   background: linear-gradient(135deg, rgba(31, 26, 56, 0.90), rgba(45, 29, 64, 0.86)) !important;
 }
 
+[data-theme="dark"] .detail-main .detail-thumbnail-panel,
 [data-theme="dark"] .detail-main .info-panel,
-[data-theme="dark"] .detail-main .format-variant-card,
+[data-theme="dark"] .detail-main .preview-art,
 [data-theme="dark"] .detail-main .content-block-card,
 [data-theme="dark"] .detail-main .extra-section-card,
 [data-theme="dark"] .detail-main .related-section {
@@ -164,7 +433,34 @@
   background: linear-gradient(135deg, rgba(21, 36, 42, 0.90), rgba(24, 44, 44, 0.86)) !important;
 }
 
+[data-theme="dark"] .detail-main .single-info-box,
+[data-theme="dark"] .detail-main .prompt-text,
+[data-theme="dark"] .detail-main .format-variant-prompt-text,
+[data-theme="dark"] .detail-main .content-block-prompt-text,
+[data-theme="dark"] .detail-main .format-variant-image,
+[data-theme="dark"] .detail-main .format-variant-prompt,
+[data-theme="dark"] .detail-main .format-variant-about,
 [data-theme="dark"] .detail-main .related-card {
   background: rgba(255, 255, 255, 0.06) !important;
-  border-color: rgba(196, 181, 253, 0.18) !important;
+  border-color: rgba(196, 181, 253, 0.16) !important;
+  color: #e4e0f7 !important;
+}
+
+[data-theme="dark"] .detail-main .related-card strong {
+  color: #f4f2ff !important;
+}
+
+/* Mobile Stack */
+@media (max-width: 760px) {
+  .detail-main .detail-layout {
+    grid-template-columns: 1fr !important;
+  }
+  .detail-main .format-variant-card {
+    grid-template-columns: 1fr !important;
+    grid-template-areas:
+      "head"
+      "img"
+      "prompt"
+      "about" !important;
+  }
 }
