@@ -19,6 +19,7 @@ footer#footer.site-unified-footer{margin-top:24px;padding:58px max(5%,calc((100%
 @media(max-width:760px){footer#footer.site-unified-footer{padding:38px 22px 0}.site-unified-footer .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.site-unified-footer .footer-grid>div:first-child{grid-column:1/-1}.site-unified-footer .footer-grid h3{margin-bottom:10px}.site-unified-footer .footer-grid a:not(.footer-logo){margin:8px 0}}
 @media(max-width:360px){.site-unified-footer .footer-grid{gap:14px}.site-unified-footer .footer-grid a:not(.footer-logo){overflow-wrap:anywhere}}`;
 document.head.appendChild(css);
+document.querySelectorAll('.content-page-footer, #detailFooter').forEach(legacyFooter=>legacyFooter.remove());
 const old=document.getElementById('footer');if(old)old.outerHTML=markup;else document.body.insertAdjacentHTML('beforeend',markup);
 const year=document.getElementById('siteFooterYear');if(year)year.textContent=new Date().getFullYear();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
