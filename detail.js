@@ -45,7 +45,9 @@ function attachPromptSeeMore(preNode, limit=250){
   // Measure the full natural content before applying the collapsed height.
   preNode.style.maxHeight='none';
   preNode.style.overflow='visible';
-  if(preNode.scrollHeight<=limit+8)return;
+  if(preNode.scrollHeight<=limit+8){preNode.style.maxHeight='';preNode.style.overflow='';return;}
+  preNode.style.maxHeight='';
+  preNode.style.overflow='';
   preNode.classList.add('prompt-is-collapsed');
   const button=document.createElement('button');
   button.type='button';
