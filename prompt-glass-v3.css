@@ -1,21 +1,30 @@
-/* V4 BULLETPROOF Glass Color Gradient & Balanced Layout for Prompt Detail Pages.
-   Uses `html body #detailMain #detailContent` specificity to cleanly override legacy v12-v21 CSS. */
+/* V5 — Full-Width Editorial Frosted Glass Gradient Layout for Prompt Detail Pages.
+   - Clean vertical stack ("photo -> box -> box"), zero skinny columns!
+   - Direct colorful frosted glass gradients with NO nested white inner boxes.
+   - Rich dark high-contrast typography for effortless readability & AdSense quality.
+   - Large, crisp, centered thumbnail & sample images. */
 
 html body #detailMain {
-  max-width: 980px !important;
+  max-width: 960px !important;
+  width: 100% !important;
   margin: 0 auto !important;
-  padding: 18px 16px 52px !important;
+  padding: 18px 18px 56px !important;
+  box-sizing: border-box !important;
 }
 
 html body #detailMain #detailContent {
-  display: grid !important;
-  gap: 20px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 22px !important;
   width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
 }
 
-/* Shared Frosted Glass Surface */
+/* =========================================================
+   SHARED DIRECT FROSTED GLASS CARD SURFACE
+   ========================================================= */
 html body #detailMain #detailContent .detail-heading,
-html body #detailMain #detailContent .detail-thumbnail-panel,
 html body #detailMain #detailContent .info-panel,
 html body #detailMain #detailContent .prompt-panel,
 html body #detailMain #detailContent .how-to-panel,
@@ -23,147 +32,426 @@ html body #detailMain #detailContent .extra-section-card,
 html body #detailMain #detailContent .format-variant-card,
 html body #detailMain #detailContent .content-block-card,
 html body #detailMain #detailContent .related-section,
-html body #detailMain #detailContent .preview-art {
+html body #detailMain #detailContent .related-collection {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
   border-radius: 22px !important;
-  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
   box-shadow:
-    0 14px 36px rgba(72, 56, 152, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.94) !important;
+    0 14px 36px rgba(62, 46, 138, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
   backdrop-filter: blur(18px) !important;
   -webkit-backdrop-filter: blur(18px) !important;
   margin: 0 !important;
+  padding: clamp(20px, 3vw, 30px) !important;
+  color: #16112c !important;
 }
 
-/* 1. Top Hero Heading — Vivid Lavender/Pink Glass */
-html body #detailMain #detailContent .detail-heading {
-  padding: clamp(20px, 3vw, 28px) !important;
-  background:
-    radial-gradient(circle at 12% 20%, rgba(167, 139, 250, 0.36), transparent 50%),
-    radial-gradient(circle at 90% 80%, rgba(244, 114, 182, 0.28), transparent 52%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(235, 227, 255, 0.74) 52%, rgba(252, 234, 245, 0.78) 100%) !important;
-}
-
-/* 2. Thumbnail Banner — Rounded Frosted Glass Frame */
-html body #detailMain #detailContent .detail-thumbnail-panel {
-  padding: 12px !important;
-  overflow: hidden !important;
-  background:
-    radial-gradient(circle at 86% 14%, rgba(167, 139, 250, 0.28), transparent 50%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.76) 0%, rgba(238, 232, 255, 0.72) 100%) !important;
-}
-
-html body #detailMain #detailContent .detail-thumbnail-panel img {
-  display: block !important;
-  width: 100% !important;
-  max-height: 440px !important;
-  object-fit: contain !important;
-  border-radius: 16px !important;
-  margin: 0 auto !important;
-}
-
-/* 3. Main Sample Image + Right Column — Balanced 2-Col */
-html body #detailMain #detailContent .detail-layout {
-  display: grid !important;
-  grid-template-columns: minmax(250px, 320px) minmax(0, 1fr) !important;
-  gap: 20px !important;
-  align-items: start !important;
-  margin: 0 !important;
-  width: 100% !important;
-}
-
-html body #detailMain #detailContent .preview-column {
-  margin: 0 !important;
+/* Remove ALL nested white boxes inside gradient cards! */
+html body #detailMain #detailContent .info-panel .single-info-box,
+html body #detailMain #detailContent .how-to-panel .single-info-box,
+html body #detailMain #detailContent .prompt-panel .prompt-text,
+html body #detailMain #detailContent .format-variant-prompt,
+html body #detailMain #detailContent .format-variant-about,
+html body #detailMain #detailContent .format-variant-prompt-text,
+html body #detailMain #detailContent .content-block-about-copy,
+html body #detailMain #detailContent .content-block-prompt-section,
+html body #detailMain #detailContent .content-block-prompt-text,
+html body #detailMain #detailContent .format-variant-image,
+html body #detailMain #detailContent .format-variant-heading {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
   padding: 0 !important;
-  width: 100% !important;
-  max-width: 100% !important;
+  margin: 0 !important;
 }
 
-html body #detailMain #detailContent .preview-art {
-  width: 100% !important;
-  max-width: 100% !important;
-  min-height: 0 !important;
-  padding: 10px !important;
-  overflow: hidden !important;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(167, 139, 250, 0.30), transparent 58%),
-    linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(236, 229, 255, 0.74)) !important;
+/* =========================================================
+   HIGH-CONTRAST DARK TYPOGRAPHY ON ALL GRADIENTS
+   ========================================================= */
+html body #detailMain #detailContent .detail-heading h1 {
+  color: #100b26 !important;
+  font-weight: 800 !important;
+  font-size: clamp(24px, 3.4vw, 34px) !important;
+  line-height: 1.24 !important;
+  margin: 6px 0 12px !important;
 }
 
-html body #detailMain #detailContent .preview-art .sample-image {
-  display: block !important;
-  width: 100% !important;
-  height: auto !important;
-  max-height: 460px !important;
-  object-fit: cover !important;
-  object-position: center top !important;
-  border-radius: 15px !important;
-  margin: 0 auto !important;
+html body #detailMain #detailContent .detail-kicker,
+html body #detailMain #detailContent .section-eyebrow,
+html body #detailMain #detailContent .format-variant-kicker,
+html body #detailMain #detailContent .content-block-kicker {
+  color: #3c2694 !important;
+  font-weight: 800 !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.11em !important;
+  text-transform: uppercase !important;
 }
 
-html body #detailMain #detailContent .detail-content-column {
-  display: grid !important;
-  gap: 16px !important;
-  min-width: 0 !important;
-  width: 100% !important;
+html body #detailMain #detailContent .detail-tags {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
 }
 
-/* 4. About / Prompt / How to Use — Rich Tinted Glass Gradients */
-html body #detailMain #detailContent .info-panel {
-  padding: clamp(18px, 2.4vw, 24px) !important;
-  background:
-    radial-gradient(circle at 8% 12%, rgba(167, 139, 250, 0.30), transparent 52%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(237, 230, 255, 0.74) 100%) !important;
+html body #detailMain #detailContent .detail-tags span,
+html body #detailMain #detailContent .format-variant-meta span,
+html body #detailMain #detailContent .content-block-meta span {
+  background: rgba(255, 255, 255, 0.45) !important;
+  border: 1px solid rgba(60, 38, 148, 0.22) !important;
+  color: #1a1238 !important;
+  font-weight: 700 !important;
+  font-size: 12px !important;
+  padding: 4px 12px !important;
+  border-radius: 999px !important;
 }
 
-html body #detailMain #detailContent .prompt-panel {
-  padding: clamp(18px, 2.4vw, 24px) !important;
-  background:
-    radial-gradient(circle at 92% 14%, rgba(96, 165, 250, 0.30), transparent 52%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(226, 239, 255, 0.74) 100%) !important;
+html body #detailMain #detailContent .panel-heading h2,
+html body #detailMain #detailContent .format-variant-heading h2,
+html body #detailMain #detailContent .content-block-card h2,
+html body #detailMain #detailContent .extra-section-card h2,
+html body #detailMain #detailContent .format-variant-prompt h3,
+html body #detailMain #detailContent .format-variant-about h3,
+html body #detailMain #detailContent .content-block-about-copy h3,
+html body #detailMain #detailContent .content-block-prompt-heading h3,
+html body #detailMain #detailContent .related-section h2 {
+  color: #110c26 !important;
+  font-weight: 800 !important;
+  line-height: 1.28 !important;
 }
 
-html body #detailMain #detailContent .how-to-panel {
-  padding: clamp(18px, 2.4vw, 24px) !important;
-  background:
-    radial-gradient(circle at 14% 86%, rgba(52, 211, 153, 0.24), transparent 52%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(224, 249, 238, 0.74) 100%) !important;
+html body #detailMain #detailContent .info-panel .single-info-box p,
+html body #detailMain #detailContent .how-to-panel .single-info-box p,
+html body #detailMain #detailContent .format-variant-about-copy,
+html body #detailMain #detailContent .content-block-about-copy,
+html body #detailMain #detailContent .content-block-about-copy p,
+html body #detailMain #detailContent .content-block-card p,
+html body #detailMain #detailContent .extra-section-card p {
+  color: #16112c !important;
+  font-size: 15.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.82 !important;
+  margin: 0 !important;
 }
 
-/* Inner frosted boxes */
-html body #detailMain #detailContent .single-info-box {
-  background: rgba(255, 255, 255, 0.62) !important;
-  border: 1px solid rgba(105, 89, 203, 0.14) !important;
-  border-radius: 14px !important;
-  padding: 14px 16px !important;
-  line-height: 1.75 !important;
-  font-size: 14.5px !important;
-  color: #2c2746 !important;
+html body #detailMain #detailContent .info-panel strong,
+html body #detailMain #detailContent .format-variant-about-copy strong,
+html body #detailMain #detailContent .content-block-about-copy strong {
+  color: #0e0920 !important;
+  font-weight: 800 !important;
 }
 
+/* Direct prompt text on colored gradient — crisp, dark, legible */
+html body #detailMain #detailContent #promptText,
 html body #detailMain #detailContent .prompt-panel .prompt-text,
 html body #detailMain #detailContent .format-variant-prompt-text,
 html body #detailMain #detailContent .content-block-prompt-text {
   display: block !important;
   width: 100% !important;
-  background: rgba(255, 255, 255, 0.70) !important;
-  border: 1px solid rgba(59, 130, 246, 0.18) !important;
-  border-radius: 14px !important;
-  padding: 14px 16px !important;
-  font-size: 13.5px !important;
-  line-height: 1.65 !important;
-  color: #211d3a !important;
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  line-height: 1.8 !important;
+  color: #110d24 !important;
   white-space: pre-wrap !important;
   word-break: break-word !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
   margin: 0 !important;
 }
 
-/* Bulletproof Collapsed Prompt Height (balances left image cleanly!) */
+/* =========================================================
+   RICH DIRECT GLASS GRADIENTS (NO INNER WHITE BOXES)
+   ========================================================= */
+/* Hero Title — Vivid Lavender-Pink */
+html body #detailMain #detailContent .detail-heading {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(167, 139, 250, 0.44), transparent 52%),
+    radial-gradient(circle at 88% 82%, rgba(244, 114, 182, 0.36), transparent 52%),
+    linear-gradient(135deg, rgba(236, 228, 255, 0.90) 0%, rgba(252, 232, 245, 0.88) 100%) !important;
+}
+
+/* About / Thumbnail About — Lavender-Violet */
+html body #detailMain #detailContent .info-panel {
+  background:
+    radial-gradient(circle at 10% 14%, rgba(167, 139, 250, 0.40), transparent 54%),
+    radial-gradient(circle at 90% 88%, rgba(196, 181, 253, 0.34), transparent 52%),
+    linear-gradient(135deg, rgba(238, 232, 255, 0.92) 0%, rgba(226, 218, 255, 0.88) 100%) !important;
+}
+
+/* Prompt Card — Sky Blue / Periwinkle */
+html body #detailMain #detailContent .prompt-panel {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(96, 165, 250, 0.42), transparent 52%),
+    radial-gradient(circle at 12% 90%, rgba(129, 140, 248, 0.30), transparent 54%),
+    linear-gradient(135deg, rgba(222, 236, 255, 0.92) 0%, rgba(226, 228, 255, 0.90) 100%) !important;
+}
+
+/* How to Use — Soft Mint / Emerald */
+html body #detailMain #detailContent .how-to-panel {
+  background:
+    radial-gradient(circle at 14% 84%, rgba(52, 211, 153, 0.34), transparent 52%),
+    radial-gradient(circle at 88% 16%, rgba(110, 231, 183, 0.28), transparent 50%),
+    linear-gradient(135deg, rgba(218, 249, 236, 0.92) 0%, rgba(225, 245, 252, 0.90) 100%) !important;
+}
+
+/* Variant Cards (Portrait/Story, Instagram) — Soft Rose-Lavender */
+html body #detailMain #detailContent .format-variant-card {
+  background:
+    radial-gradient(circle at 8% 10%, rgba(167, 139, 250, 0.38), transparent 50%),
+    radial-gradient(circle at 92% 90%, rgba(244, 114, 182, 0.32), transparent 52%),
+    linear-gradient(135deg, rgba(238, 232, 255, 0.92) 0%, rgba(252, 233, 245, 0.90) 100%) !important;
+}
+
+/* Extra / Content Blocks — Soft Peach-Violet */
+html body #detailMain #detailContent .content-block-card,
+html body #detailMain #detailContent .extra-section-card {
+  background:
+    radial-gradient(circle at 88% 14%, rgba(196, 181, 253, 0.38), transparent 50%),
+    radial-gradient(circle at 10% 88%, rgba(251, 191, 36, 0.20), transparent 50%),
+    linear-gradient(135deg, rgba(242, 236, 255, 0.92) 0%, rgba(254, 240, 245, 0.88) 100%) !important;
+}
+
+/* Related Section — Cool Soft Lavender */
+html body #detailMain #detailContent .related-section,
+html body #detailMain #detailContent .related-collection {
+  background:
+    radial-gradient(circle at 14% 18%, rgba(139, 92, 246, 0.30), transparent 52%),
+    radial-gradient(circle at 86% 84%, rgba(96, 165, 250, 0.26), transparent 52%),
+    linear-gradient(135deg, rgba(237, 233, 254, 0.92) 0%, rgba(226, 236, 255, 0.90) 100%) !important;
+}
+
+/* =========================================================
+   TOP LANDSCAPE THUMBNAIL — Keep Exact Centered Size
+   ========================================================= */
+html body #detailMain #detailContent > #detailThumbnailPanel {
+  display: block !important;
+  width: var(--prompt-detail-image-width, 80%) !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  aspect-ratio: 16 / 9 !important;
+  height: auto !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  border-radius: 18px !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow: 0 16px 40px rgba(62, 46, 138, 0.16) !important;
+  background: #120f24 !important;
+}
+
+html body #detailMain #detailContent > #detailThumbnailPanel > #detailThumbnailImage {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  margin: 0 auto !important;
+  border-radius: 0 !important;
+}
+
+/* =========================================================
+   MAIN SAMPLE IMAGE + CONTENT — FULL-WIDTH VERTICAL STACK
+   (Kills the broken 250px skinny tower completely!)
+   ========================================================= */
+html body #detailMain #detailContent .detail-layout {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-areas: "preview" "content" !important;
+  gap: 22px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  align-items: stretch !important;
+}
+
+html body #detailMain #detailContent .detail-layout > aside.preview-column {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Large, crisp, clearly visible centered Sample Photo */
+html body #detailMain #detailContent .detail-layout > aside.preview-column > #previewArt {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: var(--prompt-detail-image-width, 80%) !important;
+  max-width: 780px !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  margin: 0 auto !important;
+  padding: 12px !important;
+  border-radius: 20px !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(167, 139, 250, 0.34), transparent 60%),
+    linear-gradient(145deg, rgba(235, 228, 255, 0.88), rgba(248, 232, 246, 0.86)) !important;
+  box-shadow: 0 16px 40px rgba(62, 46, 138, 0.16) !important;
+}
+
+html body #detailMain #detailContent .detail-layout > aside.preview-column > #previewArt > #sampleImage {
+  position: relative !important;
+  inset: auto !important;
+  display: block !important;
+  width: auto !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: 620px !important;
+  min-height: 220px !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  border-radius: 14px !important;
+  margin: 0 auto !important;
+  background: transparent !important;
+}
+
+html body #detailMain #detailContent .detail-layout > div.detail-content-column {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 20px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* =========================================================
+   VARIANT CARDS (Portrait / Story & Instagram Post)
+   Clean Vertical Stack: Heading -> BIG Photo -> Prompt -> About
+   ========================================================= */
+html body #detailMain #detailContent .format-variants,
+html body #detailMain #detailContent .extra-sections,
+html body #detailMain #detailContent .content-blocks {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 22px !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+html body #detailMain #detailContent .format-variant-card {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 20px !important;
+}
+
+html body #detailMain #detailContent .format-variant-heading {
+  padding-bottom: 14px !important;
+  border-bottom: 1px solid rgba(35, 25, 78, 0.14) !important;
+}
+
+html body #detailMain #detailContent .format-variant-heading h2 {
+  font-size: clamp(19px, 2.5vw, 24px) !important;
+  margin: 6px 0 8px !important;
+}
+
+html body #detailMain #detailContent .format-variant-meta {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+html body #detailMain #detailContent .format-variant-image {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+}
+
+html body #detailMain #detailContent .format-variant-image img {
+  display: block !important;
+  width: auto !important;
+  max-width: min(100%, 460px) !important;
+  height: auto !important;
+  max-height: 580px !important;
+  object-fit: contain !important;
+  border-radius: 16px !important;
+  margin: 0 auto !important;
+  box-shadow: 0 12px 30px rgba(42, 30, 96, 0.18) !important;
+}
+
+html body #detailMain #detailContent .format-variant-prompt {
+  padding-top: 18px !important;
+  border-top: 1px solid rgba(35, 25, 78, 0.14) !important;
+}
+
+html body #detailMain #detailContent .format-variant-about {
+  padding-top: 18px !important;
+  border-top: 1px solid rgba(35, 25, 78, 0.14) !important;
+}
+
+html body #detailMain #detailContent .format-variant-about h3 {
+  margin: 4px 0 10px !important;
+  font-size: 19px !important;
+}
+
+/* Content Block Images */
+html body #detailMain #detailContent .content-block-image img,
+html body #detailMain #detailContent .extra-section-image {
+  display: block !important;
+  width: auto !important;
+  max-width: min(100%, 560px) !important;
+  height: auto !important;
+  max-height: 560px !important;
+  object-fit: contain !important;
+  border-radius: 16px !important;
+  margin: 0 auto 18px !important;
+  box-shadow: 0 12px 30px rgba(42, 30, 96, 0.16) !important;
+}
+
+html body #detailMain #detailContent .content-block-about-copy,
+html body #detailMain #detailContent .content-block-prompt-section {
+  margin-top: 18px !important;
+  padding-top: 18px !important;
+  border-top: 1px solid rgba(35, 25, 78, 0.14) !important;
+}
+
+/* Hard-hide any legacy repeated How-to-Use inside variant/content blocks */
+html body #detailMain #detailContent .format-variant-how,
+html body #detailMain #detailContent .content-block-how {
+  display: none !important;
+}
+
+/* =========================================================
+   COPY BUTTON & COLLAPSED PROMPT "SEE MORE"
+   ========================================================= */
+html body #detailMain #detailContent .copy-action,
+html body #detailMain #detailContent .copy-format-prompt,
+html body #detailMain #detailContent .copy-content-block {
+  border-radius: 999px !important;
+  background: linear-gradient(120deg, #3c2694, #6344d4) !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  padding: 9px 18px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  box-shadow: 0 8px 18px rgba(72, 48, 168, 0.28) !important;
+}
+
 html body #detailMain #detailContent pre.prompt-is-collapsed {
-  max-height: 240px !important;
+  max-height: 290px !important;
   overflow: hidden !important;
   position: relative !important;
-  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%) !important;
-  mask-image: linear-gradient(180deg, #000 70%, transparent 100%) !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%) !important;
+  mask-image: linear-gradient(180deg, #000 72%, transparent 100%) !important;
 }
 
 html body #detailMain #detailContent pre.prompt-is-expanded {
@@ -174,196 +462,90 @@ html body #detailMain #detailContent pre.prompt-is-expanded {
 }
 
 html body #detailMain #detailContent .prompt-see-more {
-  margin-top: 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-top: 12px !important;
   border-radius: 999px !important;
-  padding: 7px 20px !important;
-  background: linear-gradient(120deg, #2b254a, #5d46c4) !important;
-  color: #fff !important;
-  border: none !important;
+  padding: 8px 22px !important;
+  background: linear-gradient(120deg, #1f1740, #4d35b8) !important;
+  color: #ffffff !important;
+  border: 0 !important;
   font-weight: 700 !important;
-  font-size: 12.5px !important;
+  font-size: 13px !important;
   cursor: pointer !important;
-  box-shadow: 0 6px 16px rgba(93, 70, 196, 0.24) !important;
+  box-shadow: 0 6px 16px rgba(48, 34, 118, 0.28) !important;
 }
 
-/* 5. Portrait / Story & Instagram Post Variant Cards — Single Unified Glass Card */
-html body #detailMain #detailContent .format-variants,
-html body #detailMain #detailContent .extra-sections,
-html body #detailMain #detailContent .content-blocks {
-  display: grid !important;
-  grid-template-columns: 1fr !important;
-  gap: 20px !important;
-  margin: 0 !important;
-  width: 100% !important;
-}
-
-html body #detailMain #detailContent .format-variant-card {
-  display: grid !important;
-  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) !important;
-  grid-template-areas:
-    "head head"
-    "img prompt"
-    "about about" !important;
-  gap: 16px 20px !important;
-  align-items: start !important;
-  padding: clamp(18px, 2.6vw, 26px) !important;
-  background:
-    radial-gradient(circle at 8% 14%, rgba(167, 139, 250, 0.30), transparent 48%),
-    radial-gradient(circle at 92% 84%, rgba(244, 114, 182, 0.24), transparent 50%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(238, 232, 255, 0.74) 55%, rgba(252, 236, 245, 0.76) 100%) !important;
-}
-
-html body #detailMain #detailContent .format-variant-heading {
-  grid-area: head !important;
-  margin: 0 !important;
-  padding: 0 0 12px !important;
-  border-bottom: 1px solid rgba(105, 89, 203, 0.16) !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-html body #detailMain #detailContent .format-variant-heading h2 {
-  margin: 4px 0 6px !important;
-  font-size: clamp(17px, 2.2vw, 21px) !important;
-  line-height: 1.3 !important;
-  color: #1f1a38 !important;
-}
-
-html body #detailMain #detailContent .format-variant-image {
-  grid-area: img !important;
-  width: 100% !important;
-  padding: 8px !important;
-  border-radius: 16px !important;
-  background: rgba(255, 255, 255, 0.68) !important;
-  border: 1px solid rgba(105, 89, 203, 0.16) !important;
-  overflow: hidden !important;
-  margin: 0 !important;
-  box-shadow: none !important;
-}
-
-html body #detailMain #detailContent .format-variant-image img {
-  display: block !important;
-  width: 100% !important;
-  height: auto !important;
-  max-height: 360px !important;
-  object-fit: cover !important;
-  object-position: center top !important;
-  border-radius: 12px !important;
-}
-
-html body #detailMain #detailContent .format-variant-prompt {
-  grid-area: prompt !important;
-  min-width: 0 !important;
-  padding: 14px 16px !important;
-  border-radius: 16px !important;
-  background:
-    radial-gradient(circle at 90% 10%, rgba(96, 165, 250, 0.22), transparent 56%),
-    rgba(255, 255, 255, 0.62) !important;
-  border: 1px solid rgba(59, 130, 246, 0.18) !important;
-  margin: 0 !important;
-  box-shadow: none !important;
-}
-
-html body #detailMain #detailContent .format-variant-about {
-  grid-area: about !important;
-  padding: 14px 16px !important;
-  border-radius: 16px !important;
-  background: rgba(255, 255, 255, 0.62) !important;
-  border: 1px solid rgba(105, 89, 203, 0.14) !important;
-  margin: 0 !important;
-  box-shadow: none !important;
-}
-
-html body #detailMain #detailContent .format-variant-about-copy {
-  line-height: 1.75 !important;
-  font-size: 14.5px !important;
-  color: #2f2a4a !important;
-}
-
-/* Content Block Cards */
-html body #detailMain #detailContent .content-block-card,
-html body #detailMain #detailContent .extra-section-card {
-  padding: clamp(18px, 2.5vw, 24px) !important;
-  background:
-    radial-gradient(circle at 88% 14%, rgba(196, 181, 253, 0.30), transparent 48%),
-    radial-gradient(circle at 10% 88%, rgba(244, 114, 182, 0.22), transparent 50%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(242, 236, 255, 0.74) 100%) !important;
-}
-
-html body #detailMain #detailContent .content-block-image img,
-html body #detailMain #detailContent .extra-section-image {
-  border-radius: 16px !important;
-  max-height: 400px !important;
-  object-fit: contain !important;
-  margin: 0 auto 14px !important;
-  display: block !important;
-}
-
-/* Hard-hide any legacy repeated How-to-Use inside variant/content blocks */
-html body #detailMain #detailContent .format-variant-how,
-html body #detailMain #detailContent .content-block-how {
-  display: none !important;
-}
-
-/* 6. Related Prompts — Clean Equal-Height 4-Column Glass Grid */
-html body #detailMain #detailContent .related-section {
-  padding: clamp(18px, 2.5vw, 26px) !important;
-  background:
-    radial-gradient(circle at 12% 18%, rgba(167, 139, 250, 0.28), transparent 50%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(239, 234, 255, 0.74) 100%) !important;
-}
-
+/* =========================================================
+   RELATED PROMPTS — Balanced Equal-Height Glass Grid
+   ========================================================= */
 html body #detailMain #detailContent .related-grid {
   display: grid !important;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
   gap: 16px !important;
   align-items: stretch !important;
+  margin-top: 14px !important;
 }
 
 html body #detailMain #detailContent .related-card {
   display: flex !important;
   flex-direction: column !important;
   height: 100% !important;
-  padding: 0 0 12px !important;
+  padding: 0 0 14px !important;
   border-radius: 16px !important;
-  border: 1px solid rgba(105, 89, 203, 0.16) !important;
-  background: rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  background: rgba(255, 255, 255, 0.34) !important;
   overflow: hidden !important;
   text-decoration: none !important;
+  box-shadow: 0 8px 22px rgba(62, 46, 138, 0.10) !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+html body #detailMain #detailContent .related-card:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 12px 28px rgba(62, 46, 138, 0.16) !important;
 }
 
 html body #detailMain #detailContent .related-card .related-art {
-  aspect-ratio: 16 / 10 !important;
+  position: relative !important;
+  aspect-ratio: 4 / 3 !important;
   width: 100% !important;
   height: auto !important;
   border-radius: 0 !important;
   overflow: hidden !important;
   display: block !important;
   margin: 0 0 10px !important;
+  background: rgba(255, 255, 255, 0.25) !important;
 }
 
 html body #detailMain #detailContent .related-card .related-art img {
+  position: static !important;
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
   object-position: center top !important;
   display: block !important;
+  background: transparent !important;
 }
 
 html body #detailMain #detailContent .related-card .related-type {
   font-size: 11px !important;
-  font-weight: 700 !important;
+  font-weight: 800 !important;
   padding: 0 12px !important;
-  margin-bottom: 4px !important;
-  color: #6250bf !important;
+  margin-bottom: 5px !important;
+  color: #3c2694 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
 }
 
 html body #detailMain #detailContent .related-card strong {
-  font-size: 14px !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
   line-height: 1.38 !important;
   padding: 0 12px !important;
-  margin-bottom: 8px !important;
-  color: #211c3a !important;
+  margin-bottom: 10px !important;
+  color: #130e2b !important;
   display: -webkit-box !important;
   -webkit-line-clamp: 2 !important;
   -webkit-box-orient: vertical !important;
@@ -374,13 +556,19 @@ html body #detailMain #detailContent .related-card .related-open {
   margin-top: auto !important;
   padding: 0 12px !important;
   font-size: 12.5px !important;
-  font-weight: 700 !important;
-  color: #5b48be !important;
+  font-weight: 800 !important;
+  color: #3c2694 !important;
 }
 
-/* Dark Mode */
+html body #detailMain #detailContent .view-all {
+  color: #3c2694 !important;
+  font-weight: 800 !important;
+}
+
+/* =========================================================
+   DARK MODE — Rich Deep Gradients + Crisp High-Contrast Text
+   ========================================================= */
 html[data-theme="dark"] body #detailMain #detailContent .detail-heading,
-html[data-theme="dark"] body #detailMain #detailContent .detail-thumbnail-panel,
 html[data-theme="dark"] body #detailMain #detailContent .info-panel,
 html[data-theme="dark"] body #detailMain #detailContent .prompt-panel,
 html[data-theme="dark"] body #detailMain #detailContent .how-to-panel,
@@ -388,61 +576,121 @@ html[data-theme="dark"] body #detailMain #detailContent .extra-section-card,
 html[data-theme="dark"] body #detailMain #detailContent .format-variant-card,
 html[data-theme="dark"] body #detailMain #detailContent .content-block-card,
 html[data-theme="dark"] body #detailMain #detailContent .related-section,
-html[data-theme="dark"] body #detailMain #detailContent .preview-art {
-  border-color: rgba(185, 168, 255, 0.22) !important;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36) !important;
+html[data-theme="dark"] body #detailMain #detailContent .related-collection {
+  border-color: rgba(185, 168, 255, 0.24) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.40) !important;
+  color: #f3f0ff !important;
 }
 
 html[data-theme="dark"] body #detailMain #detailContent .detail-heading,
 html[data-theme="dark"] body #detailMain #detailContent .format-variant-card {
-  background: linear-gradient(135deg, rgba(31, 26, 56, 0.90), rgba(45, 29, 64, 0.86)) !important;
+  background: linear-gradient(135deg, rgba(42, 30, 78, 0.94), rgba(66, 30, 74, 0.92)) !important;
 }
 
-html[data-theme="dark"] body #detailMain #detailContent .detail-thumbnail-panel,
 html[data-theme="dark"] body #detailMain #detailContent .info-panel,
-html[data-theme="dark"] body #detailMain #detailContent .preview-art,
 html[data-theme="dark"] body #detailMain #detailContent .content-block-card,
 html[data-theme="dark"] body #detailMain #detailContent .extra-section-card,
-html[data-theme="dark"] body #detailMain #detailContent .related-section {
-  background: linear-gradient(135deg, rgba(28, 24, 50, 0.90), rgba(36, 30, 66, 0.86)) !important;
+html[data-theme="dark"] body #detailMain #detailContent .related-section,
+html[data-theme="dark"] body #detailMain #detailContent .related-collection {
+  background: linear-gradient(135deg, rgba(32, 26, 62, 0.94), rgba(46, 34, 84, 0.92)) !important;
 }
 
 html[data-theme="dark"] body #detailMain #detailContent .prompt-panel {
-  background: linear-gradient(135deg, rgba(23, 28, 52, 0.90), rgba(26, 39, 68, 0.86)) !important;
+  background: linear-gradient(135deg, rgba(24, 34, 68, 0.94), rgba(32, 42, 92, 0.92)) !important;
 }
 
 html[data-theme="dark"] body #detailMain #detailContent .how-to-panel {
-  background: linear-gradient(135deg, rgba(21, 36, 42, 0.90), rgba(24, 44, 44, 0.86)) !important;
+  background: linear-gradient(135deg, rgba(18, 44, 48, 0.94), rgba(22, 54, 62, 0.92)) !important;
 }
 
-html[data-theme="dark"] body #detailMain #detailContent .single-info-box,
-html[data-theme="dark"] body #detailMain #detailContent .prompt-text,
+html[data-theme="dark"] body #detailMain #detailContent .detail-layout > aside.preview-column > #previewArt {
+  background: linear-gradient(145deg, rgba(36, 30, 68, 0.92), rgba(50, 32, 72, 0.90)) !important;
+  border-color: rgba(185, 168, 255, 0.24) !important;
+}
+
+html[data-theme="dark"] body #detailMain #detailContent .detail-heading h1,
+html[data-theme="dark"] body #detailMain #detailContent .panel-heading h2,
+html[data-theme="dark"] body #detailMain #detailContent .format-variant-heading h2,
+html[data-theme="dark"] body #detailMain #detailContent .content-block-card h2,
+html[data-theme="dark"] body #detailMain #detailContent .extra-section-card h2,
+html[data-theme="dark"] body #detailMain #detailContent .format-variant-prompt h3,
+html[data-theme="dark"] body #detailMain #detailContent .format-variant-about h3,
+html[data-theme="dark"] body #detailMain #detailContent .related-card strong,
+html[data-theme="dark"] body #detailMain #detailContent .info-panel strong,
+html[data-theme="dark"] body #detailMain #detailContent .format-variant-about-copy strong {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] body #detailMain #detailContent .info-panel .single-info-box p,
+html[data-theme="dark"] body #detailMain #detailContent .how-to-panel .single-info-box p,
+html[data-theme="dark"] body #detailMain #detailContent #promptText,
+html[data-theme="dark"] body #detailMain #detailContent .prompt-panel .prompt-text,
 html[data-theme="dark"] body #detailMain #detailContent .format-variant-prompt-text,
 html[data-theme="dark"] body #detailMain #detailContent .content-block-prompt-text,
-html[data-theme="dark"] body #detailMain #detailContent .format-variant-image,
+html[data-theme="dark"] body #detailMain #detailContent .format-variant-about-copy,
+html[data-theme="dark"] body #detailMain #detailContent .content-block-about-copy,
+html[data-theme="dark"] body #detailMain #detailContent .content-block-about-copy p {
+  color: #edeaff !important;
+}
+
+html[data-theme="dark"] body #detailMain #detailContent .detail-kicker,
+html[data-theme="dark"] body #detailMain #detailContent .section-eyebrow,
+html[data-theme="dark"] body #detailMain #detailContent .format-variant-kicker,
+html[data-theme="dark"] body #detailMain #detailContent .content-block-kicker,
+html[data-theme="dark"] body #detailMain #detailContent .related-card .related-type,
+html[data-theme="dark"] body #detailMain #detailContent .related-card .related-open,
+html[data-theme="dark"] body #detailMain #detailContent .view-all {
+  color: #c9bcff !important;
+}
+
+html[data-theme="dark"] body #detailMain #detailContent .detail-tags span,
+html[data-theme="dark"] body #detailMain #detailContent .format-variant-meta span,
+html[data-theme="dark"] body #detailMain #detailContent .content-block-meta span {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(196, 181, 253, 0.28) !important;
+  color: #f3f0ff !important;
+}
+
+html[data-theme="dark"] body #detailMain #detailContent .related-card {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(196, 181, 253, 0.20) !important;
+}
+
+html[data-theme="dark"] body #detailMain #detailContent .format-variant-heading,
 html[data-theme="dark"] body #detailMain #detailContent .format-variant-prompt,
 html[data-theme="dark"] body #detailMain #detailContent .format-variant-about,
-html[data-theme="dark"] body #detailMain #detailContent .related-card {
-  background: rgba(255, 255, 255, 0.06) !important;
-  border-color: rgba(196, 181, 253, 0.18) !important;
-  color: #e4e0f7 !important;
+html[data-theme="dark"] body #detailMain #detailContent .content-block-about-copy,
+html[data-theme="dark"] body #detailMain #detailContent .content-block-prompt-section {
+  border-color: rgba(196, 181, 253, 0.20) !important;
 }
 
-html[data-theme="dark"] body #detailMain #detailContent .format-variant-heading h2,
-html[data-theme="dark"] body #detailMain #detailContent .related-card strong {
-  color: #f4f2ff !important;
-}
-
+/* =========================================================
+   MOBILE POLISH
+   ========================================================= */
 @media (max-width: 760px) {
-  html body #detailMain #detailContent .detail-layout {
-    grid-template-columns: 1fr !important;
+  html body #detailMain {
+    padding: 12px 12px 44px !important;
   }
-  html body #detailMain #detailContent .format-variant-card {
+  html body #detailMain #detailContent > #detailThumbnailPanel,
+  html body #detailMain #detailContent .detail-layout > aside.preview-column > #previewArt {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  html body #detailMain #detailContent .detail-layout > aside.preview-column > #previewArt > #sampleImage {
+    min-height: 180px !important;
+    max-height: 520px !important;
+  }
+  html body #detailMain #detailContent .format-variant-image img {
+    max-width: 100% !important;
+  }
+  html body #detailMain #detailContent .related-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+}
+
+@media (max-width: 460px) {
+  html body #detailMain #detailContent .related-grid {
     grid-template-columns: 1fr !important;
-    grid-template-areas:
-      "head"
-      "img"
-      "prompt"
-      "about" !important;
   }
 }

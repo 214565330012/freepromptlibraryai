@@ -1,45 +1,53 @@
-/* Professional Frosted Glass Gradient 4-Part Prompt Guide (Introduction · How to Create · Editing Ideas · FAQ) */
+/* V2 — Direct Frosted Glass Gradient 4-Part Prompt Guide (NO inner white boxes, 2x2 Ideas Grid, Dark High-Contrast Text) */
 .pg-article-wrap {
-  margin: 28px 0 24px;
-  display: grid;
-  gap: 18px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
 }
 
 .pg-glass-card {
   position: relative;
   border-radius: 22px;
-  padding: clamp(20px, 3vw, 28px);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  padding: clamp(20px, 3vw, 30px);
+  border: 1px solid rgba(255, 255, 255, 0.72);
   box-shadow:
-    0 14px 36px rgba(72, 56, 152, 0.10),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    0 14px 36px rgba(62, 46, 138, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  color: #241f40;
+  color: #16112c;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .pg-intro {
   background:
-    radial-gradient(circle at 8% 12%, rgba(167, 139, 250, 0.28), transparent 48%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(241, 236, 255, 0.78) 100%);
+    radial-gradient(circle at 8% 12%, rgba(167, 139, 250, 0.42), transparent 52%),
+    radial-gradient(circle at 92% 88%, rgba(196, 181, 253, 0.30), transparent 50%),
+    linear-gradient(135deg, rgba(238, 232, 255, 0.92) 0%, rgba(226, 218, 255, 0.88) 100%);
 }
 
 .pg-steps {
   background:
-    radial-gradient(circle at 92% 16%, rgba(96, 165, 250, 0.24), transparent 48%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(235, 244, 255, 0.78) 100%);
+    radial-gradient(circle at 92% 16%, rgba(96, 165, 250, 0.40), transparent 52%),
+    radial-gradient(circle at 12% 86%, rgba(129, 140, 248, 0.26), transparent 50%),
+    linear-gradient(135deg, rgba(222, 237, 255, 0.92) 0%, rgba(227, 229, 255, 0.90) 100%);
 }
 
 .pg-ideas {
   background:
-    radial-gradient(circle at 86% 84%, rgba(244, 114, 182, 0.22), transparent 50%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(253, 242, 248, 0.78) 100%);
+    radial-gradient(circle at 86% 84%, rgba(244, 114, 182, 0.36), transparent 52%),
+    radial-gradient(circle at 12% 16%, rgba(196, 181, 253, 0.28), transparent 50%),
+    linear-gradient(135deg, rgba(253, 232, 244, 0.92) 0%, rgba(241, 232, 255, 0.90) 100%);
 }
 
 .pg-faq {
   background:
-    radial-gradient(circle at 12% 88%, rgba(139, 92, 246, 0.22), transparent 48%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(245, 240, 255, 0.78) 100%);
+    radial-gradient(circle at 12% 88%, rgba(139, 92, 246, 0.36), transparent 52%),
+    radial-gradient(circle at 88% 12%, rgba(96, 165, 250, 0.24), transparent 50%),
+    linear-gradient(135deg, rgba(236, 229, 255, 0.92) 0%, rgba(227, 236, 255, 0.90) 100%);
 }
 
 .pg-badge {
@@ -53,27 +61,28 @@
   padding: 5px 12px;
   border-radius: 999px;
   margin-bottom: 10px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(105, 89, 203, 0.18);
-  color: #5d45be;
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(60, 38, 148, 0.22);
+  color: #3c2694;
 }
 
-.pg-steps .pg-badge { color: #2b5cb8; border-color: rgba(59, 130, 246, 0.2); }
-.pg-ideas .pg-badge { color: #b53471; border-color: rgba(236, 72, 153, 0.2); }
+.pg-steps .pg-badge { color: #1d4ed8; border-color: rgba(29, 78, 216, 0.24); }
+.pg-ideas .pg-badge { color: #9d174d; border-color: rgba(157, 23, 77, 0.24); }
 
 .pg-glass-card h2 {
   margin: 0 0 12px;
-  font-size: clamp(18px, 2.4vw, 22px);
-  line-height: 1.3;
+  font-size: clamp(19px, 2.5vw, 23px);
+  line-height: 1.28;
   font-weight: 800;
-  color: #1f1a38;
+  color: #110c26;
 }
 
 .pg-glass-card p {
   margin: 0 0 10px;
-  font-size: 15px;
-  line-height: 1.75;
-  color: #363052;
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.78;
+  color: #16112c;
 }
 
 .pg-glass-card p:last-child {
@@ -81,14 +90,16 @@
 }
 
 .pg-hi-note {
-  margin-top: 12px;
-  padding-top: 11px;
-  border-top: 1px dashed rgba(105, 89, 203, 0.22);
-  font-size: 14.5px;
-  line-height: 1.72;
-  color: #463f68;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(35, 25, 78, 0.22);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.75;
+  color: #1c1636;
 }
 
+/* Direct gradient rows — NO harsh inner white boxes */
 .pg-step-list {
   margin: 0;
   padding: 0;
@@ -101,54 +112,59 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 11px 14px;
+  padding: 12px 14px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.66);
-  border: 1px solid rgba(59, 130, 246, 0.14);
-  font-size: 14.5px;
-  line-height: 1.6;
-  color: #262242;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(29, 78, 216, 0.16);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.65;
+  color: #14102a;
 }
 
 .pg-step-num {
   flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #4e6ef2, #7c56d9);
+  background: linear-gradient(135deg, #2b5cb8, #5b3ec4);
   color: #fff;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 800;
   display: grid;
   place-items: center;
   margin-top: 1px;
 }
 
+/* Balanced 2x2 grid on desktop (eliminates 3+1 orphan empty gap!) */
 .pg-idea-list {
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
 }
 
 .pg-idea-list li {
-  padding: 12px 14px;
+  padding: 14px 16px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.68);
-  border: 1px solid rgba(236, 72, 153, 0.15);
-  font-size: 14px;
-  line-height: 1.6;
-  color: #342947;
+  background: rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba(157, 23, 77, 0.18);
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.65;
+  color: #1d122c;
 }
 
 .pg-idea-list li::before {
   content: "✦ ";
-  color: #d6498b;
+  color: #be185d;
   font-weight: 800;
 }
 
+/* FAQ directly on purple glass gradient */
 .pg-faq-list {
   display: grid;
   gap: 10px;
@@ -156,16 +172,16 @@
 
 .pg-faq-item {
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(105, 89, 203, 0.18);
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(60, 38, 148, 0.20);
   padding: 0 16px;
   overflow: hidden;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: border-color 0.18s ease, background 0.18s ease;
 }
 
 .pg-faq-item[open] {
-  border-color: rgba(105, 89, 203, 0.42);
-  box-shadow: 0 8px 20px rgba(84, 63, 173, 0.10);
+  border-color: rgba(60, 38, 148, 0.42);
+  background: rgba(255, 255, 255, 0.30);
 }
 
 .pg-faq-item summary {
@@ -176,9 +192,9 @@
   align-items: center;
   gap: 12px;
   padding: 14px 0;
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 700;
-  color: #221d3c;
+  color: #110c26;
 }
 
 .pg-faq-item summary::-webkit-details-marker { display: none; }
@@ -186,38 +202,39 @@
 .pg-faq-item summary::after {
   content: "+";
   flex: 0 0 auto;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: rgba(105, 89, 203, 0.12);
-  color: #5d45be;
+  background: rgba(60, 38, 148, 0.16);
+  color: #3c2694;
   display: grid;
   place-items: center;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .pg-faq-item[open] summary::after {
   content: "−";
-  background: #6959cb;
+  background: #3c2694;
   color: #fff;
 }
 
 .pg-faq-item p {
   margin: 0 0 14px;
-  font-size: 14.5px;
-  line-height: 1.7;
-  color: #3f395f;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.72;
+  color: #181233;
 }
 
 .pg-guide-cta {
   margin-top: 14px;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .pg-guide-cta a {
-  color: #5a42c1;
-  font-weight: 700;
+  color: #3c2694;
+  font-weight: 800;
   text-decoration: none;
 }
 
@@ -227,44 +244,36 @@
 
 /* Dark Mode */
 [data-theme="dark"] .pg-glass-card {
-  border-color: rgba(185, 168, 255, 0.20);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
-  color: #f2efff;
+  border-color: rgba(185, 168, 255, 0.24);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.40);
+  color: #f3f0ff;
 }
 
 [data-theme="dark"] .pg-intro {
-  background:
-    radial-gradient(circle at 8% 12%, rgba(124, 96, 232, 0.26), transparent 48%),
-    linear-gradient(135deg, rgba(28, 24, 50, 0.90), rgba(37, 30, 68, 0.86));
+  background: linear-gradient(135deg, rgba(36, 28, 72, 0.94), rgba(50, 36, 94, 0.92));
 }
 
 [data-theme="dark"] .pg-steps {
-  background:
-    radial-gradient(circle at 92% 16%, rgba(59, 130, 246, 0.24), transparent 48%),
-    linear-gradient(135deg, rgba(24, 28, 52, 0.90), rgba(26, 39, 68, 0.86));
+  background: linear-gradient(135deg, rgba(22, 34, 68, 0.94), rgba(28, 44, 88, 0.92));
 }
 
 [data-theme="dark"] .pg-ideas {
-  background:
-    radial-gradient(circle at 86% 84%, rgba(219, 39, 119, 0.20), transparent 50%),
-    linear-gradient(135deg, rgba(36, 24, 48, 0.90), rgba(46, 27, 56, 0.86));
+  background: linear-gradient(135deg, rgba(58, 24, 58, 0.94), rgba(46, 28, 78, 0.92));
 }
 
 [data-theme="dark"] .pg-faq {
-  background:
-    radial-gradient(circle at 12% 88%, rgba(124, 58, 237, 0.22), transparent 48%),
-    linear-gradient(135deg, rgba(28, 24, 50, 0.90), rgba(35, 29, 62, 0.86));
+  background: linear-gradient(135deg, rgba(34, 26, 68, 0.94), rgba(28, 38, 76, 0.92));
 }
 
 [data-theme="dark"] .pg-badge {
-  background: rgba(124, 96, 232, 0.24);
-  border-color: rgba(196, 181, 253, 0.26);
-  color: #ddd6fe;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(196, 181, 253, 0.28);
+  color: #e2dbff;
 }
 
 [data-theme="dark"] .pg-glass-card h2,
 [data-theme="dark"] .pg-faq-item summary {
-  color: #f6f4ff;
+  color: #ffffff;
 }
 
 [data-theme="dark"] .pg-glass-card p,
@@ -272,16 +281,22 @@
 [data-theme="dark"] .pg-step-list li,
 [data-theme="dark"] .pg-idea-list li,
 [data-theme="dark"] .pg-faq-item p {
-  color: #d7d2ef;
+  color: #edeaff;
 }
 
 [data-theme="dark"] .pg-step-list li,
 [data-theme="dark"] .pg-idea-list li,
 [data-theme="dark"] .pg-faq-item {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(196, 181, 253, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(196, 181, 253, 0.20);
 }
 
 [data-theme="dark"] .pg-guide-cta a {
-  color: #c2b6ff;
+  color: #c9bcff;
+}
+
+@media (max-width: 640px) {
+  .pg-idea-list {
+    grid-template-columns: 1fr;
+  }
 }
