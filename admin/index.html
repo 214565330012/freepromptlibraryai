@@ -502,7 +502,27 @@
           <label>Meta Description – Hindi<textarea id="promptSeoDescriptionHi" rows="3" maxlength="320" placeholder="इस प्रॉम्प्ट से क्या बनाया जा सकता है, हिंदी में लिखें।"></textarea></label>
           <label>Keyword targeting / Search phrases<textarea id="promptSeoSearchPhrases" rows="3" maxlength="2000" placeholder="Boys AI photo editing prompt, free copy-paste photo prompt..."></textarea><small>Use only phrases that accurately match this individual card.</small></label>
         </details>
-        <div class="editor-section-title"><span>09</span><div><h3>Publishing settings</h3><p>Control website visibility and trending placement.</p></div></div>
+        <div class="editor-section-title"><span>09</span><div><h3>Prompt Guide &amp; FAQ (Glass Article)</h3><p>Optional unique Introduction, How to Create, Editing Ideas &amp; FAQ shown in glass gradient cards at the bottom of this prompt page. Leave empty to use the fallback guide.</p></div></div>
+        <details class="admin-seo-fields" open>
+          <summary>Introduction, Steps, Editing Ideas &amp; FAQ</summary>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 12px">
+            <button type="button" class="btn btn-secondary btn-small" id="autoFillPromptGuideBtn">✨ Auto-Fill from Title, About &amp; Prompt</button>
+            <button type="button" class="btn btn-quiet btn-small" id="clearPromptGuideBtn">Clear Guide</button>
+            <small id="promptGuideHint" style="color:#666">Reads your real title, outfit, scene, lighting, and ratio, then lets you edit anything.</small>
+          </div>
+          <label>01 · Introduction (English)<textarea id="pgIntroEn" rows="3" maxlength="1000" placeholder="Short unique intro describing what this prompt creates…"></textarea></label>
+          <label>01 · Introduction (हिन्दी — optional)<textarea id="pgIntroHi" rows="2" maxlength="800" placeholder="इस प्रॉम्प्ट का संक्षिप्त परिचय हिंदी में…"></textarea></label>
+          <label>02 · How to Create Steps (one step per line)<textarea id="pgSteps" rows="4" maxlength="2500" placeholder="Open Google Gemini and upload a clear reference photo.&#10;Paste this prompt right below your photo."></textarea></label>
+          <label>03 · Editing Ideas &amp; Tips (one idea per line)<textarea id="pgIdeas" rows="4" maxlength="2500" placeholder="Try swapping the outfit color to deep maroon or ivory.&#10;Test warm golden-hour lighting for a softer mood."></textarea></label>
+          <div style="margin-top:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <strong>04 · FAQ (Question &amp; Answer pairs)</strong>
+              <button type="button" class="btn btn-outline btn-small" id="addPgFaqBtn">＋ Add FAQ</button>
+            </div>
+            <div id="pgFaqRows" style="display:grid;gap:10px"></div>
+          </div>
+        </details>
+        <div class="editor-section-title"><span>10</span><div><h3>Publishing settings</h3><p>Control website visibility and trending placement.</p></div></div>
         <div class="form-grid form-grid-small"><label>Publication status<select id="status"><option value="draft">Draft</option><option value="published">Published</option></select></label><label class="toggle-field"><span><b>Show in Trending</b><small>Feature this prompt in trending collections.</small></span><input id="isTrending" type="checkbox"></label></div>
         <div class="modal-footer"><p id="saveMessage" class="form-message" role="status" aria-live="polite"></p><button type="button" class="btn btn-quiet" id="cancelBtn">Cancel</button><button type="submit" class="btn btn-primary" id="saveBtn">Save prompt</button></div>
       </form>
@@ -545,6 +565,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../supabase-config.js"></script>
   <script src="../creator-card.js?v=1"></script>
-  <script src="admin.js?v=83"></script>
+  <script src="../prompt-guide.js?v=1"></script>
+  <script src="admin.js?v=84"></script>
 </body>
 </html>

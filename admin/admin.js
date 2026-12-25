@@ -876,6 +876,7 @@
       $('#promptSeoDescriptionEn').value = prompt.seo_description_en || '';
       $('#promptSeoDescriptionHi').value = prompt.seo_description_hi || '';
       $('#promptSeoSearchPhrases').value = prompt.seo_search_phrases || '';
+      fillPromptGuideForm(prompt.seo_article || null);
       $('#type').value = prompt.type || 'Photo';
       $('#category').value = prompt.category || '';
       $('#aboutText').value = prompt.about_text || '';
@@ -916,6 +917,7 @@
       (Array.isArray(prompt.content_blocks) ? prompt.content_blocks : []).forEach((block) => addContentBlock(block.type === 'about' ? 'about' : 'prompt', block));
     } else {
       $('#aspectRatio').value = '16:9';
+      fillPromptGuideForm(null);
     }
     $('#promptForm').dataset.dirty = 'false';
     setTimeout(() => $('#title').focus(), 40);
@@ -1101,11 +1103,13 @@
       const promptVariants = await collectPromptFormatVariants(state.editingPrompt || {});
       const promptText = $('#promptEn').value.trim();
       const oldPrompt = state.editingPrompt || {};
+      const seoArticle = collectPromptGuideForm();
       const payload = {
         title: $('#title').value.trim(), title_hi: '', type: $('#type').value, category: $('#category').value.trim() || 'General',
         seo_title_en: $('#promptSeoTitleEn').value.trim(), seo_title_hi: $('#promptSeoTitleHi').value.trim(),
         seo_description_en: $('#promptSeoDescriptionEn').value.trim(), seo_description_hi: $('#promptSeoDescriptionHi').value.trim(),
         seo_search_phrases: $('#promptSeoSearchPhrases').value.trim(),
+        seo_article: seoArticle,
         prompt_en: promptText, prompt_hi: '', content_text: promptText, about_text: $('#aboutText').value.trim(), thumbnail_about_text: $('#thumbnailAboutText').value.trim(), how_to_use: $('#howToUse').value.trim() || DEFAULT_HOW_TO_USE, show_how_to_use: $('#showHowToUse').checked,
         // Preserve legacy arrays for prompts created before the ordered section builder existed.
         prompt_variants: promptVariants,
@@ -2368,6 +2372,79 @@ HINDI
   $('#creatorResetBtn')?.addEventListener('click', () => {
     fillCreatorForm(defaultCreatorProfile());
     if ($('#creatorSaveMessage')) setMessage($('#creatorSaveMessage'), 'Defaults loaded — click Save Creator Profile to apply.', false);
+  });
+
+  // Clear guide form when creating a new prompt + wire Prompt Guide & FAQ helpers
+  function renderPgFaqRows(list = []) {
+    const host = $('#pgFaqRows');
+    if (!host) return;
+    const rows = Array.isArray(list) ? list : [];
+    host.innerHTML = rows.map((f, i) => `
+      <div class="pg-faq-admin-row" style="display:grid;gap:6px;padding:10px;border:1px solid #e2dcf4;border-radius:10px;background:#faf8ff">
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="text" class="pg-faq-q" value="${escapeHtml(f?.q || '')}" placeholder="Question ${i + 1}" style="flex:1">
+          <button type="button" class="btn btn-quiet btn-small" data-remove-pg-faq="${i}" aria-label="Remove FAQ">×</button>
+        </div>
+        <textarea class="pg-faq-a" rows="2" placeholder="Clear helpful answer…">${escapeHtml(f?.a || '')}</textarea>
+      </div>`).join('') || '<small style="color:#666">No FAQ added yet. Click "Auto-Fill" or "＋ Add FAQ".</small>';
+  }
+  function fillPromptGuideForm(article) {
+    const a = article && typeof article === 'object' ? article : null;
+    if ($('#pgIntroEn')) $('#pgIntroEn').value = a?.intro_en || '';
+    if ($('#pgIntroHi')) $('#pgIntroHi').value = a?.intro_hi || '';
+    if ($('#pgSteps')) $('#pgSteps').value = Array.isArray(a?.steps) ? a.steps.join('\n') : '';
+    if ($('#pgIdeas')) $('#pgIdeas').value = Array.isArray(a?.ideas) ? a.ideas.join('\n') : '';
+    renderPgFaqRows(Array.isArray(a?.faq) ? a.faq : []);
+  }
+  function collectPromptGuideForm() {
+    const intro_en = ($('#pgIntroEn')?.value || '').trim();
+    const intro_hi = ($('#pgIntroHi')?.value || '').trim();
+    const steps = ($('#pgSteps')?.value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const ideas = ($('#pgIdeas')?.value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const faq = [...document.querySelectorAll('#pgFaqRows .pg-faq-admin-row')].map(row => ({
+      q: (row.querySelector('.pg-faq-q')?.value || '').trim(),
+      a: (row.querySelector('.pg-faq-a')?.value || '').trim()
+    })).filter(f => f.q && f.a);
+    if (!intro_en && !intro_hi && !steps.length && !ideas.length && !faq.length) return null;
+    return { intro_en, intro_hi, steps, ideas, faq };
+  }
+  $('#pgFaqRows')?.addEventListener('click', event => {
+    const btn = event.target.closest('[data-remove-pg-faq]');
+    if (!btn) return;
+    const current = [...document.querySelectorAll('#pgFaqRows .pg-faq-admin-row')].map(row => ({
+      q: row.querySelector('.pg-faq-q')?.value || '',
+      a: row.querySelector('.pg-faq-a')?.value || ''
+    }));
+    current.splice(Number(btn.dataset.removePgFaq), 1);
+    renderPgFaqRows(current);
+  });
+  $('#addPgFaqBtn')?.addEventListener('click', () => {
+    const current = [...document.querySelectorAll('#pgFaqRows .pg-faq-admin-row')].map(row => ({
+      q: row.querySelector('.pg-faq-q')?.value || '',
+      a: row.querySelector('.pg-faq-a')?.value || ''
+    }));
+    current.push({ q: '', a: '' });
+    renderPgFaqRows(current);
+  });
+  $('#clearPromptGuideBtn')?.addEventListener('click', () => {
+    fillPromptGuideForm(null);
+    if ($('#promptGuideHint')) $('#promptGuideHint').textContent = 'Guide cleared — click Save prompt to remove it from this page.';
+  });
+  $('#autoFillPromptGuideBtn')?.addEventListener('click', () => {
+    if (!window.FPLPromptGuide?.generate) {
+      if ($('#promptGuideHint')) $('#promptGuideHint').textContent = 'Auto-fill helper did not load. Refresh Admin Panel.';
+      return;
+    }
+    const generated = window.FPLPromptGuide.generate({
+      title: $('#title')?.value || '',
+      category: $('#category')?.value || '',
+      aspect_ratio: $('#aspectRatio')?.value || '4:5',
+      about_text: $('#aboutText')?.value || '',
+      content_text: $('#promptEn')?.value || ''
+    });
+    fillPromptGuideForm(generated);
+    if ($('#promptGuideHint')) $('#promptGuideHint').textContent = 'Draft generated from your Title, About, Ratio & Prompt — review/edit if you like, then click Save prompt!';
+    showToast('Prompt Guide & FAQ auto-filled');
   });
 
   // Startup.

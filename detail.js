@@ -225,10 +225,18 @@ function renderDetail(item){
   setActivePrompt(getMainPromptText(item),item.aspect_ratio||'');renderVariants(item);
   byId('howToUseContent').textContent=getHowToUse(item);byId('howToUseContent').closest('.how-to-panel').hidden=item.show_how_to_use===false;
   renderExtraSections(item.extra_sections);renderRelatedCollection(item);renderContentBlocks(item.content_blocks,item);
-  if (window.FPLCategoryGuides?.renderPromptInsightBox) {
-    const oldInsight = byId('promptInsightBox');
-    if (oldInsight) oldInsight.remove();
-    const relSec = byId('relatedSection');
+  const oldInsight = byId('promptInsightBox'); if (oldInsight) oldInsight.remove();
+  const oldArticle = byId('promptGuideArticle'); if (oldArticle) oldArticle.remove();
+  const relSec = byId('relatedSection');
+  if (window.FPLPromptGuide?.hasValidArticle(item.seo_article)) {
+    if (relSec) relSec.insertAdjacentHTML('beforebegin', window.FPLPromptGuide.renderHtml(item.seo_article, item));
+    const faqData = window.FPLPromptGuide.faqSchema(item.seo_article);
+    if (faqData) {
+      let faqNode = byId('faqSchema');
+      if (!faqNode) { faqNode = document.createElement('script'); faqNode.type = 'application/ld+json'; faqNode.id = 'faqSchema'; document.head.appendChild(faqNode); }
+      faqNode.textContent = JSON.stringify(faqData);
+    }
+  } else if (window.FPLCategoryGuides?.renderPromptInsightBox) {
     if (relSec) relSec.insertAdjacentHTML('beforebegin', window.FPLCategoryGuides.renderPromptInsightBox(item));
   }
   byId('detailContent').hidden=false;byId('notFound').hidden=true;

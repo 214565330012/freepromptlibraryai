@@ -1,4 +1,5 @@
 import { getCategoryGuide } from "./category-guides.js";
+import { buildFaqSchema, hasPromptGuide, renderPromptGuideHtml } from "./prompt-guide-render.js";
 
 const SUPABASE_URL = "https://poktxcaedrrhwfgbiosz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_4fKPJL2HrWg0-TI90Y2uLw_VyM5xtHn";
@@ -162,7 +163,7 @@ function promptHydrationData(item) {
     "id", "title", "title_hi", "type", "category", "aspect_ratio", "duration", "about", "about_text",
     "thumbnail_about_text", "content_text", "prompt_text", "prompt_en", "prompt_hi", "how_to_use", "show_how_to_use",
     "image_url", "thumbnail_url", "detail_image_width", "updated_at", "seo_title_en", "seo_title_hi",
-    "seo_description_en", "seo_description_hi", "prompt_variants", "extra_sections", "content_blocks",
+    "seo_description_en", "seo_description_hi", "seo_article", "prompt_variants", "extra_sections", "content_blocks",
     "related_prompts", "related_prompt_ids"
   ];
   const data = {};
@@ -272,11 +273,20 @@ function renderPromptDetailHtml(html, sourceItem) {
   }
 
   const json = JSON.stringify(item).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
-  const g = getCategoryGuide(item.category || "");
-  const ratio = item.aspect_ratio || g.ratio;
-  const insightHtml = `<section class="prompt-insight-box" id="promptInsightBox" aria-label="Prompt technique and result guide"><div class="cat-guide-grid"><div class="cat-guide-col"><span class="cat-guide-badge">TECHNIQUE &amp; RESULT (ENGLISH)</span><h2>How to Get the Best Result from “${htmlEscape(title)}”</h2><p><strong>Technique behind this prompt:</strong> Built for <strong>${htmlEscape(item.category || "AI Photo Editing")}</strong> in <strong>${htmlEscape(ratio)}</strong> framing. ${htmlEscape(g.enIntro)}</p><p><strong>Expected result:</strong> A natural portrait preserving your uploaded face while applying this outfit, pose, and lighting (${htmlEscape(g.lighting)}).</p><p><strong>How to customize safely:</strong> Change only one line at a time so facial identity remains accurate.</p></div><div class="cat-guide-col"><span class="cat-guide-badge">तरीक़ा और परिणाम (हिन्दी)</span><h2>बेहतर परिणाम कैसे पाएं</h2><p><strong>इस प्रॉम्प्ट के पीछे की तकनीक:</strong> यह <strong>${htmlEscape(item.category || "AI Photo Editing")}</strong> प्रॉम्प्ट <strong>${htmlEscape(ratio)}</strong> फ़ॉर्मेट के लिए बनाया गया है। ${htmlEscape(g.hiIntro)}</p><p><strong>अपेक्षित परिणाम:</strong> आपकी रेफरेंस फोटो का असली चेहरा सुरक्षित रखते हुए साफ़ रोशनी और वास्तविक बनावट वाला पोर्ट्रेट तैयार होता है।</p><a class="cat-guide-link" href="/guides/preserve-exact-face-identity">Face Identity &amp; Lighting Guide पढ़ें →</a></div></div></section>`;
-  if (!html.includes('id="promptInsightBox"')) {
-    html = html.replace('<section class="related-section"', insightHtml + '\n    <section class="related-section"');
+  if (hasPromptGuide(item.seo_article)) {
+    const articleHtml = renderPromptGuideHtml(item.seo_article, item);
+    if (!html.includes('id="promptGuideArticle"')) {
+      html = html.replace('<section class="related-section"', articleHtml + '\n    <section class="related-section"');
+    }
+    const faqJson = buildFaqSchema(item.seo_article);
+    if (faqJson) html = setSchema(html, faqJson, "faqSchema");
+  } else {
+    const g = getCategoryGuide(item.category || "");
+    const ratio = item.aspect_ratio || g.ratio;
+    const insightHtml = `<section class="prompt-insight-box" id="promptInsightBox" aria-label="Prompt technique and result guide"><div class="cat-guide-grid"><div class="cat-guide-col"><span class="cat-guide-badge">TECHNIQUE &amp; RESULT (ENGLISH)</span><h2>How to Get the Best Result from “${htmlEscape(title)}”</h2><p><strong>Technique behind this prompt:</strong> Built for <strong>${htmlEscape(item.category || "AI Photo Editing")}</strong> in <strong>${htmlEscape(ratio)}</strong> framing. ${htmlEscape(g.enIntro)}</p><p><strong>Expected result:</strong> A natural portrait preserving your uploaded face while applying this outfit, pose, and lighting (${htmlEscape(g.lighting)}).</p><p><strong>How to customize safely:</strong> Change only one line at a time so facial identity remains accurate.</p></div><div class="cat-guide-col"><span class="cat-guide-badge">तरीक़ा और परिणाम (हिन्दी)</span><h2>बेहतर परिणाम कैसे पाएं</h2><p><strong>इस प्रॉम्प्ट के पीछे की तकनीक:</strong> यह <strong>${htmlEscape(item.category || "AI Photo Editing")}</strong> प्रॉम्प्ट <strong>${htmlEscape(ratio)}</strong> फ़ॉर्मेट के लिए बनाया गया है। ${htmlEscape(g.hiIntro)}</p><p><strong>अपेक्षित परिणाम:</strong> आपकी रेफरेंस फोटो का असली चेहरा सुरक्षित रखते हुए साफ़ रोशनी और वास्तविक बनावट वाला पोर्ट्रेट तैयार होता है।</p><a class="cat-guide-link" href="/guides/preserve-exact-face-identity">Face Identity &amp; Lighting Guide पढ़ें →</a></div></div></section>`;
+    if (!html.includes('id="promptInsightBox"')) {
+      html = html.replace('<section class="related-section"', insightHtml + '\n    <section class="related-section"');
+    }
   }
   const script = '<script type="application/json" id="serverPromptData">' + json + '</script>';
   if (!html.includes('id="serverPromptData"')) {
