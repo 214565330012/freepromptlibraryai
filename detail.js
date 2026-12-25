@@ -37,7 +37,7 @@ function getDisplayTitle(item){return currentDetailLanguage === 'hi' && item.tit
 function getMainPromptText(item){return currentDetailLanguage === 'hi' && item.prompt_hi ? item.prompt_hi : (item.content_text || item.prompt_en || '');}
 function getHowToUse(item){return item.how_to_use || detailText('defaultHowTo');}
 
-function attachPromptSeeMore(preNode, limit=290){
+function attachPromptSeeMore(preNode, limit=220){
   if(!preNode)return;
   const previous=preNode.nextElementSibling;
   if(previous&&previous.classList.contains('prompt-see-more'))previous.remove();
@@ -134,7 +134,7 @@ function renderContentBlocks(blocks,item={}){
   const showHow=item.show_how_to_use!==false;
   const sharedHow=item.how_to_use||detailText('defaultHowTo');
   host.innerHTML=valid.map((block,index)=>{
-    const image=block.image_url?`<div class="content-block-image"><img src="${escapeHtml(block.image_url)}" alt="${escapeHtml(block.heading||block.title||'Section image')}" loading="lazy" decoding="async"></div>`:'';
+    const image=block.image_url?`<div class="content-block-image"><img src="${escapeHtml(block.image_url)}" alt="${escapeHtml(block.heading||block.title||'Section image')}" loading="eager" decoding="async"></div>`:'';
     if(block.type==='about'){
       const safeUrl=/^https?:\/\//i.test(block.url||'')?block.url:'';
       return `<article class="content-block-card content-block-about">${image}<div class="content-block-body"><span class="content-block-kicker">INFORMATION</span><h2>${escapeHtml(block.heading||'')}</h2>${block.content?`<p>${escapeHtml(block.content)}</p>`:''}${safeUrl?`<a class="content-block-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">Visit link ↗</a>`:''}</div></article>`;
@@ -142,16 +142,18 @@ function renderContentBlocks(blocks,item={}){
     const type=block.prompt_type||'Photo';
     const layout=['portrait','instagram'].includes(block.layout)?block.layout:'landscape';
     return `<article class="content-block-card content-block-prompt content-block-admin-vertical">
+      <header class="content-block-heading-box">
+        <div class="content-block-kicker">${layout==='portrait'?'PORTRAIT / STORY':layout==='instagram'?'INSTAGRAM POST':'ADDED PROMPT'} · ${escapeHtml(type).toUpperCase()}</div>
+        <h2>${escapeHtml(block.title||'')}</h2>
+        <div class="content-block-meta">${block.category?`<span>${escapeHtml(block.category)}</span>`:''}${block.aspect_ratio?`<span>${escapeHtml(block.aspect_ratio)}</span>`:''}${block.duration?`<span>${escapeHtml(block.duration)}</span>`:''}</div>
+      </header>
       ${image}
       <div class="content-block-body">
-        <div class="content-block-kicker">${layout==='portrait'?'PORTRAIT / STORY':layout==='instagram'?'INSTAGRAM POST':'ADDED PROMPT'} · ${escapeHtml(type).toUpperCase()}</div>
-        <div class="content-block-meta">${block.category?`<span>${escapeHtml(block.category)}</span>`:''}${block.aspect_ratio?`<span>${escapeHtml(block.aspect_ratio)}</span>`:''}${block.duration?`<span>${escapeHtml(block.duration)}</span>`:''}</div>
-        <h2>${escapeHtml(block.title||'')}</h2>
-        ${block.about_text?`<section class="content-block-about-copy"><h3>ABOUT</h3><div>${formatRichAbout(block.about_text)}</div></section>`:''}
         <section class="content-block-prompt-section">
           <div class="content-block-prompt-heading"><h3>Prompt</h3><div class="content-block-actions"><button type="button" class="copy-content-block" data-copy-content-block="${index}">Copy Prompt</button><span class="content-block-copy-feedback" aria-live="polite"></span></div></div>
           <pre class="content-block-prompt-text">${escapeHtml(block.prompt_text||'')}</pre>
         </section>
+        ${block.about_text?`<section class="content-block-about-copy"><span class="section-eyebrow">ABOUT</span><h3>About this prompt</h3><div>${formatRichAbout(block.about_text)}</div></section>`:''}
       </div>
     </article>`;
   }).join('');
@@ -170,7 +172,7 @@ function renderContentBlocks(blocks,item={}){
 function renderRelatedCollection(item){
   const host=byId('relatedPromptDetails');
   const related=Array.isArray(item.related_prompts)?item.related_prompts:[];
-  host.innerHTML=related.map((entry,index)=>`<article class="related-prompt-detail"><div class="related-prompt-image">${entry.image_url?`<img src="${escapeHtml(entry.image_url)}" alt="${escapeHtml(entry.title||'Related prompt')}" loading="lazy" decoding="async">`:'<span>✦</span>'}</div><div class="related-prompt-body"><span class="related-index">PROMPT ${index+1}</span><h3>${escapeHtml(entry.title||'Related prompt')}</h3>${entry.aspect_ratio?`<small>${detailText('aspectPrefix')} ${escapeHtml(entry.aspect_ratio)}</small>`:''}<pre>${escapeHtml(entry.prompt_text||'')}</pre><button class="copy-related" type="button" data-copy-related="${index}">${detailText('copyRelated')}</button></div></article>`).join('');
+  host.innerHTML=related.map((entry,index)=>`<article class="related-prompt-detail"><div class="related-prompt-image">${entry.image_url?`<img src="${escapeHtml(entry.image_url)}" alt="${escapeHtml(entry.title||'Related prompt')}" loading="eager" decoding="async">`:'<span>✦</span>'}</div><div class="related-prompt-body"><span class="related-index">PROMPT ${index+1}</span><h3>${escapeHtml(entry.title||'Related prompt')}</h3>${entry.aspect_ratio?`<small>${detailText('aspectPrefix')} ${escapeHtml(entry.aspect_ratio)}</small>`:''}<pre>${escapeHtml(entry.prompt_text||'')}</pre><button class="copy-related" type="button" data-copy-related="${index}">${detailText('copyRelated')}</button></div></article>`).join('');
   byId('relatedCollection').hidden=!related.length;
   refreshPromptSeeMore(host);
   host.querySelectorAll('[data-copy-related]').forEach(button=>button.addEventListener('click',async()=>{
@@ -192,7 +194,7 @@ function renderRelated(item){
   byId('relatedGrid').innerHTML=related.map(candidate=>{
     const colors=paletteByCategory[candidate.category]||['#8d82d5','#c58bb5'];
     const imageUrl=candidate.thumbnail_url||candidate.image_url||'';
-    const image=imageUrl?`<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(candidate.title)}" loading="lazy" decoding="async" width="640" height="480">`:'';
+    const image=imageUrl?`<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(candidate.title)}" loading="eager" decoding="async" width="640" height="480">`:'';
     return `<a class="related-card" href="${buildPromptPath(candidate)}"><span class="related-art" style="--related-a:${colors[0]};--related-b:${colors[1]}">${image}</span><span class="related-type">${escapeHtml(candidate.type)} · ${escapeHtml(candidate.category)}</span><strong>${escapeHtml(candidate.title)}</strong><span class="related-open">${detailText('viewPrompt')}</span></a>`;
   }).join('');
   byId('relatedSection').hidden=!related.length;
