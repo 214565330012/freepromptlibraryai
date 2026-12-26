@@ -86,7 +86,7 @@
         return;
       }
       if (profile?.enabled === false) return;
-      const line = document.createElement('div');
+      const line = document.createElement('span');
       line.className = 'footer-creator-credit';
       line.innerHTML = `Created &amp; maintained by <a href="/page?slug=about#creator">${esc(name)}</a>`;
       node.appendChild(line);
