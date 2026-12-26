@@ -1,50 +1,514 @@
-body.sapua-site{
+body.sapua-site {
   background:
     radial-gradient(ellipse at 7% 7%, rgba(126, 220, 163, .34), transparent 42%),
     radial-gradient(ellipse at 94% 16%, rgba(175, 235, 197, .30), transparent 43%),
     radial-gradient(ellipse at 50% 88%, rgba(208, 244, 218, .22), transparent 46%),
     linear-gradient(132deg, #f5fff8 0%, #eaf8ef 43%, #f6fff8 77%, #f0fbf3 100%);
-  background-attachment:fixed;
-}.sapua-header{display:flex;align-items:center;gap:22px;padding:18px max(5vw,20px);background:#fff;border-bottom:1px solid #e8e6f0}.sapua-header>a,.sapua-back{color:#7057c6;text-decoration:none;font-weight:700}.sapua-header div{display:grid;gap:3px}.sapua-header span{font-size:12px;color:#777}.sapua-main{width:min(1240px,92%);margin:38px auto 70px}.sapua-heading{text-align:center;margin-bottom:28px}.sapua-heading p{font-size:11px;letter-spacing:2px;color:#765ec7;font-weight:800}.sapua-heading h1{margin:8px 0;font-size:32px}.sapua-heading span,.sapua-detail-description{color:#747487}.sapua-collection-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}.sapua-story-card{display:block;min-width:0;overflow:hidden;border-radius:14px;background:#fff;border:1px solid #e6e4ef;color:#17172a;text-decoration:none;box-shadow:0 5px 18px #2221;transition:transform .18s,box-shadow .18s}.sapua-story-card:hover{transform:translateY(-3px);box-shadow:0 9px 24px #2222}.sapua-story-card>img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;background:#eae8f3}.sapua-card-content{padding:12px;display:grid;gap:10px}.sapua-story-card h3{font-size:14px;margin:0}.sapua-get-prompt{display:block;text-align:center;padding:9px 12px;border-radius:8px;background:#7257c9;color:#fff;font-size:13px;font-weight:700}.sapua-back{border:0;background:none;cursor:pointer;padding:8px 0;margin-bottom:14px}.sapua-detail-title{margin:8px 0}.sapua-media-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px 0;align-items:start}.sapua-media-card{margin:0;min-width:0}.sapua-media-card figcaption{text-align:center;font-size:13px;font-weight:700;color:#5e5874;padding:9px}.sapua-detail-photo,.sapua-video-host{width:100%;aspect-ratio:9/16;display:block;overflow:hidden;border-radius:14px;background:#111}.sapua-detail-photo{object-fit:contain;background:#eae8f3}.sapua-video-host{position:relative}.sapua-video-host iframe,.sapua-video-host video{width:100%;height:100%;position:absolute;inset:0;border:0;object-fit:contain;background:#111}.sapua-video-unavailable{color:#fff;padding:24px;text-align:center}.sapua-content-box{background:#fff;border:1px solid #e7e5ef;border-radius:14px;padding:20px;margin:16px 0}.sapua-content-box h2{margin:0 0 12px;font-size:19px}.sapua-about-box #sapuaAboutText,.sapua-howto-box #sapuaHowToUse{white-space:pre-line;line-height:1.8;color:#4d4b63;font-size:14px}.sapua-prompt-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.sapua-prompt-heading h2{margin:0}.sapua-prompt-heading button{background:#7257c9;color:#fff;border:0;border-radius:8px;padding:10px 15px;font-weight:700;cursor:pointer}.sapua-prompt-box pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6;margin:14px 0 0}.sapua-empty{grid-column:1/-1;text-align:center;padding:35px;background:#fff;border-radius:14px}@media(max-width:900px){.sapua-collection-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.sapua-collection-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sapua-main{margin-top:24px}.sapua-heading h1{font-size:25px}.sapua-media-row{gap:10px}.sapua-content-box{padding:15px}.sapua-prompt-heading{align-items:flex-start;flex-direction:column}.sapua-prompt-heading button{width:100%}}
+  background-attachment: fixed;
+}
+
+.sapua-header {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 18px max(5vw, 20px);
+  background: #fff;
+  border-bottom: 1px solid #e8e6f0
+}
+
+.sapua-header>a,
+.sapua-back {
+  color: #7057c6;
+  text-decoration: none;
+  font-weight: 700
+}
+
+.sapua-header div {
+  display: grid;
+  gap: 3px
+}
+
+.sapua-header span {
+  font-size: 12px;
+  color: #777
+}
+
+.sapua-main {
+  width: min(1240px, 92%);
+  margin: 38px auto 70px
+}
+
+.sapua-heading {
+  text-align: center;
+  margin-bottom: 28px
+}
+
+.sapua-heading p {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #765ec7;
+  font-weight: 800
+}
+
+.sapua-heading h1 {
+  margin: 8px 0;
+  font-size: 32px
+}
+
+.sapua-heading span,
+.sapua-detail-description {
+  color: #747487
+}
+
+.sapua-collection-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px
+}
+
+.sapua-story-card {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #e6e4ef;
+  color: #17172a;
+  text-decoration: none;
+  box-shadow: 0 5px 18px #2221;
+  transition: transform .18s, box-shadow .18s
+}
+
+.sapua-story-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 24px #2222
+}
+
+.sapua-story-card>img {
+  width: 100%;
+  aspect-ratio: 9/16;
+  object-fit: cover;
+  display: block;
+  background: #eae8f3
+}
+
+.sapua-card-content {
+  padding: 12px;
+  display: grid;
+  gap: 10px
+}
+
+.sapua-story-card h3 {
+  font-size: 14px;
+  margin: 0
+}
+
+.sapua-get-prompt {
+  display: block;
+  text-align: center;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #7257c9;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700
+}
+
+.sapua-back {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 8px 0;
+  margin-bottom: 14px
+}
+
+.sapua-detail-title {
+  margin: 8px 0
+}
+
+.sapua-media-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 22px 0;
+  align-items: start
+}
+
+.sapua-media-card {
+  margin: 0;
+  min-width: 0
+}
+
+.sapua-media-card figcaption {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #5e5874;
+  padding: 9px
+}
+
+.sapua-detail-photo,
+.sapua-video-host {
+  width: 100%;
+  aspect-ratio: 9/16;
+  display: block;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #111
+}
+
+.sapua-detail-photo {
+  object-fit: contain;
+  background: #eae8f3
+}
+
+.sapua-video-host {
+  position: relative
+}
+
+.sapua-video-host iframe,
+.sapua-video-host video {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  border: 0;
+  object-fit: contain;
+  background: #111
+}
+
+.sapua-video-unavailable {
+  color: #fff;
+  padding: 24px;
+  text-align: center
+}
+
+.sapua-content-box {
+  background: #fff;
+  border: 1px solid #e7e5ef;
+  border-radius: 14px;
+  padding: 20px;
+  margin: 16px 0
+}
+
+.sapua-content-box h2 {
+  margin: 0 0 12px;
+  font-size: 19px
+}
+
+.sapua-about-box #sapuaAboutText,
+.sapua-howto-box #sapuaHowToUse {
+  white-space: pre-line;
+  line-height: 1.8;
+  color: #4d4b63;
+  font-size: 14px
+}
+
+.sapua-prompt-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px
+}
+
+.sapua-prompt-heading h2 {
+  margin: 0
+}
+
+.sapua-prompt-heading button {
+  background: #7257c9;
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 15px;
+  font-weight: 700;
+  cursor: pointer
+}
+
+.sapua-prompt-box pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  line-height: 1.6;
+  margin: 14px 0 0
+}
+
+.sapua-empty {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 35px;
+  background: #fff;
+  border-radius: 14px
+}
+
+@media(max-width:900px) {
+  .sapua-collection-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr))
+  }
+}
+
+@media(max-width:600px) {
+  .sapua-collection-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px
+  }
+
+  .sapua-main {
+    margin-top: 24px
+  }
+
+  .sapua-heading h1 {
+    font-size: 25px
+  }
+
+  .sapua-media-row {
+    gap: 10px
+  }
+
+  .sapua-content-box {
+    padding: 15px
+  }
+
+  .sapua-prompt-heading {
+    align-items: flex-start;
+    flex-direction: column
+  }
+
+  .sapua-prompt-heading button {
+    width: 100%
+  }
+}
+
 /* V32: shared site header/footer and compact 9:16 detail media */
-.sapua-site-topbar{position:relative;min-height:68px;padding:10px max(4vw,18px);display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff;border-bottom:1px solid #e8e6f0}
-.sapua-centered-header-title{position:absolute;left:50%;transform:translateX(-50%);font-weight:800;font-size:17px;color:#24213b;white-space:nowrap}
-.sapua-home-link{color:#6653bd;text-decoration:none;font-weight:700;font-size:13px}
-.sapua-media-row{max-width:760px;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px auto 22px}
-.sapua-media-card{width:100%;max-width:370px;justify-self:center}
-.sapua-detail-photo,.sapua-video-host{width:100%;aspect-ratio:9/16;max-height:660px}
-.sapua-detail-photo{object-fit:contain}
-.sapua-download-photo{display:block;width:100%;margin:8px 0 0;padding:10px 12px;border-radius:9px;background:#7257c9;color:#fff;text-align:center;text-decoration:none;font-size:13px;font-weight:700}
-.sapua-media-card figcaption{padding:5px}
-.sapua-site-footer{margin-top:44px}
-@media(max-width:600px){
- .sapua-site-topbar{min-height:62px;padding:8px 12px}
- .sapua-site-topbar .home-topbar-brand small{display:none}
- .sapua-centered-header-title{font-size:14px}
- .sapua-home-link{font-size:12px}
- .sapua-media-row{max-width:520px;gap:8px;margin:14px auto 18px}
- .sapua-media-card{max-width:none}
- .sapua-detail-photo,.sapua-video-host{max-height:520px}
+.sapua-site-topbar {
+  position: relative;
+  min-height: 68px;
+  padding: 10px max(4vw, 18px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: #fff;
+  border-bottom: 1px solid #e8e6f0
+}
+
+.sapua-centered-header-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 800;
+  font-size: 17px;
+  color: #24213b;
+  white-space: nowrap
+}
+
+.sapua-home-link {
+  color: #6653bd;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 13px
+}
+
+.sapua-media-row {
+  max-width: 760px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px auto 22px
+}
+
+.sapua-media-card {
+  width: 100%;
+  max-width: 370px;
+  justify-self: center
+}
+
+.sapua-detail-photo,
+.sapua-video-host {
+  width: 100%;
+  aspect-ratio: 9/16;
+  max-height: 660px
+}
+
+.sapua-detail-photo {
+  object-fit: contain
+}
+
+.sapua-download-photo {
+  display: block;
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #7257c9;
+  color: #fff;
+  text-align: center;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700
+}
+
+.sapua-media-card figcaption {
+  padding: 5px
+}
+
+.sapua-site-footer {
+  margin-top: 44px
+}
+
+@media(max-width:600px) {
+  .sapua-site-topbar {
+    min-height: 62px;
+    padding: 8px 12px
+  }
+
+  .sapua-site-topbar .home-topbar-brand small {
+    display: none
+  }
+
+  .sapua-centered-header-title {
+    font-size: 14px
+  }
+
+  .sapua-home-link {
+    font-size: 12px
+  }
+
+  .sapua-media-row {
+    max-width: 520px;
+    gap: 8px;
+    margin: 14px auto 18px
+  }
+
+  .sapua-media-card {
+    max-width: none
+  }
+
+  .sapua-detail-photo,
+  .sapua-video-host {
+    max-height: 520px
+  }
 }
 
 /* V33: use the same prompt-detail header and footer system */
-.sapua-detail-topbar{position:relative;min-height:70px;padding:10px max(4%,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;border-bottom:1px solid #e7e8f0;box-shadow:0 2px 10px #34346b08}
-.sapua-centered-header-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:800;font-size:17px;color:#24213b;white-space:nowrap}
-#detailFooter.site-footer{margin-top:24px}
-@media(max-width:650px){.sapua-detail-topbar{padding:10px 14px}.sapua-centered-header-title{font-size:13px}.sapua-detail-topbar .detail-brand{font-size:14px}.sapua-detail-topbar .brand-symbol{width:32px;height:32px}}
+.sapua-detail-topbar {
+  position: relative;
+  min-height: 70px;
+  padding: 10px max(4%, calc((100% - 1120px)/2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #fff;
+  border-bottom: 1px solid #e7e8f0;
+  box-shadow: 0 2px 10px #34346b08
+}
+
+.sapua-centered-header-title {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: 800;
+  font-size: 17px;
+  color: #24213b;
+  white-space: nowrap
+}
+
+#detailFooter.site-footer {
+  margin-top: 24px
+}
+
+@media(max-width:650px) {
+  .sapua-detail-topbar {
+    padding: 10px 14px
+  }
+
+  .sapua-centered-header-title {
+    font-size: 13px
+  }
+
+  .sapua-detail-topbar .detail-brand {
+    font-size: 14px
+  }
+
+  .sapua-detail-topbar .brand-symbol {
+    width: 32px;
+    height: 32px
+  }
+}
 
 /* V35 – custom Sapua sections below How to Use */
-.sapua-extra-sections{display:grid;gap:16px;margin-top:16px}
-.sapua-extra-content-box h2{font-size:clamp(22px,2.3vw,28px);line-height:1.25;font-weight:800;margin:0 0 14px;color:var(--text-primary,#202038)}
-.sapua-extra-description{font-size:15px;line-height:1.8;color:var(--text-secondary,#55566b);overflow-wrap:anywhere}
-.sapua-extra-link{margin:16px 0 0}
-.sapua-extra-link a{color:#7055c8;font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.sapua-extra-image{display:block;width:min(100%,620px);max-height:620px;object-fit:contain;margin:18px auto 0;border-radius:12px}
+.sapua-extra-sections {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px
+}
 
-.sapua-extra-link-heading{margin:18px 0 0;font-size:18px;line-height:1.4;font-weight:800}
-.sapua-extra-link-heading a{color:#7055c8;text-decoration:underline;text-underline-offset:4px}
-.sapua-extra-video{width:min(100%,760px);aspect-ratio:16/9;margin:18px auto 0;overflow:hidden;border-radius:14px;background:#080b14}
-.sapua-extra-video iframe,.sapua-extra-video video{display:block;width:100%;height:100%;border:0;object-fit:contain}
+.sapua-extra-content-box h2 {
+  font-size: clamp(22px, 2.3vw, 28px);
+  line-height: 1.25;
+  font-weight: 800;
+  margin: 0 0 14px;
+  color: var(--text-primary, #202038)
+}
+
+.sapua-extra-description {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--text-secondary, #55566b);
+  overflow-wrap: anywhere
+}
+
+.sapua-extra-link {
+  margin: 16px 0 0
+}
+
+.sapua-extra-link a {
+  color: #7055c8;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px
+}
+
+.sapua-extra-image {
+  display: block;
+  width: min(100%, 620px);
+  max-height: 620px;
+  object-fit: contain;
+  margin: 18px auto 0;
+  border-radius: 12px
+}
+
+.sapua-extra-link-heading {
+  margin: 18px 0 0;
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 800
+}
+
+.sapua-extra-link-heading a {
+  color: #7055c8;
+  text-decoration: underline;
+  text-underline-offset: 4px
+}
+
+.sapua-extra-video {
+  width: min(100%, 760px);
+  aspect-ratio: 16/9;
+  margin: 18px auto 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #080b14
+}
+
+.sapua-extra-video iframe,
+.sapua-extra-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: contain
+}
 
 
 /* V49 — Sapua public collection and detail headings: modern blue glass treatment */
@@ -71,15 +535,17 @@ body.sapua-site{
     inset 0 -1px 0 rgba(200, 229, 255, 0.12);
   text-align: center;
 }
+
 .sapua-glass-header::before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: 1px;
   border-radius: 23px;
-  background: linear-gradient(115deg, rgba(255,255,255,0.13), transparent 35%, rgba(157,207,255,0.10) 72%, transparent);
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.13), transparent 35%, rgba(157, 207, 255, 0.10) 72%, transparent);
   pointer-events: none;
 }
+
 .sapua-glass-header::after {
   content: "";
   position: absolute;
@@ -91,10 +557,11 @@ body.sapua-site{
   border: 1px solid rgba(221, 241, 255, 0.18);
   border-radius: 50%;
   box-shadow:
-    0 0 0 22px rgba(221,241,255,0.035),
-    0 0 0 48px rgba(221,241,255,0.025);
+    0 0 0 22px rgba(221, 241, 255, 0.035),
+    0 0 0 48px rgba(221, 241, 255, 0.025);
   pointer-events: none;
 }
+
 .sapua-heading.sapua-glass-header p {
   position: relative;
   margin: 0 0 10px;
@@ -104,6 +571,7 @@ body.sapua-site{
   font-weight: 800;
   letter-spacing: 2.8px;
 }
+
 .sapua-heading.sapua-glass-header h1,
 .sapua-detail-heading.sapua-glass-header h1 {
   position: relative;
@@ -115,6 +583,7 @@ body.sapua-site{
   letter-spacing: -0.5px;
   text-shadow: 0 2px 16px rgba(2, 16, 42, 0.24);
 }
+
 .sapua-heading.sapua-glass-header span,
 .sapua-detail-heading.sapua-glass-header p {
   position: relative;
@@ -124,22 +593,28 @@ body.sapua-site{
   font-size: clamp(14px, 1.5vw, 16px);
   line-height: 1.65;
 }
+
 .sapua-detail-heading.sapua-glass-header {
   margin: 0 auto 22px;
   max-width: 980px;
   padding-top: clamp(22px, 3.5vw, 36px);
   padding-bottom: clamp(22px, 3.5vw, 36px);
 }
+
 .sapua-detail-heading .sapua-detail-title {
   text-align: center;
 }
+
 .sapua-detail-heading .sapua-detail-description {
   text-align: center;
 }
+
 .sapua-back {
   display: none !important;
 }
+
 @media (max-width: 600px) {
+
   .sapua-heading.sapua-glass-header,
   .sapua-detail-heading.sapua-glass-header {
     width: 100%;
@@ -147,7 +622,11 @@ body.sapua-site{
     padding: 25px 17px;
     border-radius: 18px;
   }
-  .sapua-glass-header::before { border-radius: 17px; }
+
+  .sapua-glass-header::before {
+    border-radius: 17px;
+  }
+
   .sapua-heading.sapua-glass-header h1,
   .sapua-detail-heading.sapua-glass-header h1 {
     font-size: clamp(24px, 7vw, 30px);
@@ -183,8 +662,8 @@ body.sapua-site{
   backdrop-filter: blur(22px) saturate(165%) !important;
   box-shadow:
     0 12px 30px rgba(30, 44, 110, .17),
-    inset 0 1px 0 rgba(255,255,255,.34),
-    inset 0 -1px 0 rgba(205,218,255,.18) !important;
+    inset 0 1px 0 rgba(255, 255, 255, .34),
+    inset 0 -1px 0 rgba(205, 218, 255, .18) !important;
   text-align: center !important;
 }
 
@@ -193,11 +672,11 @@ body.sapua-site{
   inset: 0 !important;
   border-radius: 0 !important;
   background: linear-gradient(105deg,
-    rgba(255,255,255,.18) 0%,
-    rgba(255,255,255,.06) 24%,
-    transparent 48%,
-    rgba(215,202,255,.12) 78%,
-    rgba(255,255,255,.05) 100%) !important;
+      rgba(255, 255, 255, .18) 0%,
+      rgba(255, 255, 255, .06) 24%,
+      transparent 48%,
+      rgba(215, 202, 255, .12) 78%,
+      rgba(255, 255, 255, .05) 100%) !important;
   pointer-events: none;
 }
 
@@ -207,9 +686,9 @@ body.sapua-site{
   height: 220px !important;
   top: -165px !important;
   right: 4% !important;
-  border-color: rgba(236,242,255,.22) !important;
-  box-shadow: 0 0 0 20px rgba(233,235,255,.045),
-              0 0 0 44px rgba(233,235,255,.025) !important;
+  border-color: rgba(236, 242, 255, .22) !important;
+  box-shadow: 0 0 0 20px rgba(233, 235, 255, .045),
+    0 0 0 44px rgba(233, 235, 255, .025) !important;
 }
 
 .sapua-heading.sapua-glass-header p {
@@ -236,7 +715,7 @@ body.sapua-site{
   margin: 4px 0 0 !important;
   font-size: clamp(12px, 1.15vw, 14px) !important;
   line-height: 1.35 !important;
-  color: rgba(247,249,255,.94) !important;
+  color: rgba(247, 249, 255, .94) !important;
 }
 
 /* Keep collection cards centered while the glass banner uses the full viewport. */
@@ -249,6 +728,7 @@ body.sapua-site{
 #sapuaDetailView .sapua-detail-heading {
   margin-bottom: 16px !important;
 }
+
 #sapuaDetailView .sapua-media-row {
   margin-top: 0 !important;
 }
@@ -262,7 +742,11 @@ body.sapua-site{
   background: #080b16 !important;
   align-self: stretch !important;
 }
-.sapua-video-card > figcaption { display: none !important; }
+
+.sapua-video-card>figcaption {
+  display: none !important;
+}
+
 .sapua-video-host {
   width: 100% !important;
   height: auto !important;
@@ -273,6 +757,7 @@ body.sapua-site{
   overflow: hidden !important;
   background: #080b16 !important;
 }
+
 .sapua-video-host iframe,
 .sapua-video-host video {
   display: block !important;
@@ -288,19 +773,30 @@ body.sapua-site{
 }
 
 @media (max-width: 600px) {
+
   .sapua-heading.sapua-glass-header,
   .sapua-detail-heading.sapua-glass-header {
     padding: 13px 14px 15px !important;
     margin-bottom: 14px !important;
   }
+
   .sapua-heading.sapua-glass-header h1,
   .sapua-detail-heading.sapua-glass-header h1 {
     font-size: clamp(19px, 5.4vw, 24px) !important;
   }
-  .sapua-heading.sapua-glass-header p { font-size: 8px !important; }
+
+  .sapua-heading.sapua-glass-header p {
+    font-size: 8px !important;
+  }
+
   .sapua-heading.sapua-glass-header span,
-  .sapua-detail-heading.sapua-glass-header p { font-size: 11px !important; }
-  .sapua-video-host { max-height: 520px !important; }
+  .sapua-detail-heading.sapua-glass-header p {
+    font-size: 11px !important;
+  }
+
+  .sapua-video-host {
+    max-height: 520px !important;
+  }
 }
 
 
@@ -315,8 +811,9 @@ body.sapua-site{
   border-radius: 14px !important;
   background: #070d1b !important;
 }
-.sapua-video-host > iframe,
-.sapua-video-host > video {
+
+.sapua-video-host>iframe,
+.sapua-video-host>video {
   display: block !important;
   position: absolute !important;
   inset: 0 !important;
@@ -328,7 +825,11 @@ body.sapua-site{
   object-fit: contain !important;
   background: #070d1b !important;
 }
-.sapua-video-host > video { object-fit: contain !important; }
+
+.sapua-video-host>video {
+  object-fit: contain !important;
+}
+
 .sapua-instagram-clean-play {
   position: absolute;
   inset: 0;
@@ -343,6 +844,7 @@ body.sapua-site{
   text-decoration: none;
   background: linear-gradient(145deg, #142b55, #5143a2 58%, #263c78);
 }
+
 .sapua-instagram-clean-play img {
   position: absolute;
   inset: 0;
@@ -351,13 +853,15 @@ body.sapua-site{
   object-fit: contain;
   background: #070d1b;
 }
+
 .sapua-instagram-clean-play::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(5,12,30,.04), rgba(5,12,30,.20));
+  background: linear-gradient(180deg, rgba(5, 12, 30, .04), rgba(5, 12, 30, .20));
   pointer-events: none;
 }
+
 .sapua-clean-play-icon {
   position: relative;
   z-index: 1;
@@ -366,21 +870,22 @@ body.sapua-site{
   width: 76px;
   height: 76px;
   padding-left: 5px;
-  border: 1px solid rgba(255,255,255,.78);
+  border: 1px solid rgba(255, 255, 255, .78);
   border-radius: 50%;
-  background: rgba(255,255,255,.20);
-  box-shadow: 0 8px 30px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.42);
+  background: rgba(255, 255, 255, .20);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .42);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   font-size: 29px;
 }
+
 .sapua-clean-play-label {
   position: relative;
   z-index: 1;
   padding: 7px 13px;
-  border: 1px solid rgba(255,255,255,.36);
+  border: 1px solid rgba(255, 255, 255, .36);
   border-radius: 999px;
-  background: rgba(9,18,42,.46);
+  background: rgba(9, 18, 42, .46);
   color: #fff;
   font-size: 13px;
   font-weight: 800;
@@ -388,12 +893,19 @@ body.sapua-site{
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
+
 .sapua-instagram-clean-play:hover .sapua-clean-play-icon {
   transform: scale(1.06);
-  background: rgba(255,255,255,.30);
+  background: rgba(255, 255, 255, .30);
 }
-.sapua-clean-play-icon { transition: transform .18s ease, background .18s ease; }
-.sapua-extra-video .sapua-instagram-clean-play { border-radius: 14px; }
+
+.sapua-clean-play-icon {
+  transition: transform .18s ease, background .18s ease;
+}
+
+.sapua-extra-video .sapua-instagram-clean-play {
+  border-radius: 14px;
+}
 
 
 /* V53: remove the stretched black tail under the Sapua video and restore the
@@ -406,12 +918,14 @@ body.sapua-site{
 .sapua-media-row {
   align-items: start !important;
 }
+
 .sapua-video-card {
   align-self: start !important;
   height: auto !important;
   min-height: 0 !important;
   background: transparent !important;
 }
+
 .sapua-video-host {
   display: block !important;
   position: relative !important;
@@ -421,12 +935,14 @@ body.sapua-site{
   overflow: hidden !important;
   background: transparent !important;
 }
+
 .sapua-instagram-clean-play {
   position: absolute !important;
   inset: 0 !important;
   width: 100% !important;
   height: 100% !important;
 }
+
 .sapua-instagram-clean-play img {
   width: 100% !important;
   height: 100% !important;
@@ -434,59 +950,79 @@ body.sapua-site{
   object-position: center !important;
   background: transparent !important;
 }
-.sapua-video-host > video {
+
+.sapua-video-host>video {
   object-fit: cover !important;
   background: transparent !important;
 }
+
 .sapua-video-card::after,
-.sapua-video-card > figcaption {
+.sapua-video-card>figcaption {
   display: none !important;
 }
 
 /* Before V50 the Sapua main content sat in a centered max-1240px / 92vw
    container. V50 made the main wrapper full width for the edge-to-edge glass
    banner; restore that former width for the information boxes only. */
-#sapuaDetailView > .sapua-content-box,
-#sapuaDetailView > .sapua-extra-sections {
+#sapuaDetailView>.sapua-content-box,
+#sapuaDetailView>.sapua-extra-sections {
   width: min(1240px, 92vw) !important;
   max-width: min(1240px, 92vw) !important;
   box-sizing: border-box !important;
   margin-left: auto !important;
   margin-right: auto !important;
 }
-#sapuaDetailView > .sapua-content-box {
+
+#sapuaDetailView>.sapua-content-box {
   margin-top: 16px !important;
   margin-bottom: 16px !important;
 }
-#sapuaDetailView > .sapua-extra-sections {
+
+#sapuaDetailView>.sapua-extra-sections {
   display: grid !important;
   gap: 16px !important;
   margin-top: 16px !important;
   margin-bottom: 24px !important;
 }
-#sapuaDetailView > .sapua-extra-sections > .sapua-extra-content-box {
+
+#sapuaDetailView>.sapua-extra-sections>.sapua-extra-content-box {
   width: 100% !important;
   max-width: 100% !important;
   box-sizing: border-box !important;
 }
+
 @media (max-width: 600px) {
-  #sapuaDetailView > .sapua-content-box,
-  #sapuaDetailView > .sapua-extra-sections {
+
+  #sapuaDetailView>.sapua-content-box,
+  #sapuaDetailView>.sapua-extra-sections {
     width: calc(100% - 24px) !important;
     max-width: calc(100% - 24px) !important;
   }
 }
 
 /* V56: stronger but soft green-white background across Sapua collection and detail pages. */
-html, body.sapua-site { min-height:100%; }
+html,
+body.sapua-site {
+  min-height: 100%;
+}
+
 body.sapua-site .sapua-main,
 body.sapua-site .sapua-content-box,
-body.sapua-site .sapua-media-row { background:transparent; }
-.sapua-story-card>img, .sapua-extra-image { background:linear-gradient(135deg,#e0f4e5,#f5fff7); }
+body.sapua-site .sapua-media-row {
+  background: transparent;
+}
+
+.sapua-story-card>img,
+.sapua-extra-image {
+  background: linear-gradient(135deg, #e0f4e5, #f5fff7);
+}
 
 
 /* V56: soft, visible mint-green and white gradient on all Sapua public views. */
-html { background-color: #f3fff6; }
+html {
+  background-color: #f3fff6;
+}
+
 body.sapua-site {
   min-height: 100vh;
   background-color: #f3fff6 !important;
@@ -497,57 +1033,140 @@ body.sapua-site {
     linear-gradient(132deg, #effbf2 0%, #fbfffc 42%, #eefaf1 76%, #f9fffb 100%) !important;
   background-attachment: fixed !important;
 }
+
 body.sapua-site .sapua-main,
 body.sapua-site #sapuaCollectionView,
 body.sapua-site #sapuaDetailView,
 body.sapua-site .sapua-media-row,
 body.sapua-site .sapua-content-box,
-body.sapua-site .sapua-extra-sections { background: transparent !important; }
+body.sapua-site .sapua-extra-sections {
+  background: transparent !important;
+}
 
 
 /* V62 — Sapua Flow-specific How to Use and shared Social section at page end */
-.sapua-howto-box{width:100%;max-width:100%;margin:28px auto 30px;padding:clamp(22px,3vw,36px);border-radius:22px}
-.sapua-howto-box .how-section-heading{margin-bottom:22px}
-.sapua-howto-box .how-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.sapua-howto-box .how-step-card{min-height:175px}
-.sapua-social-section{width:min(1100px,100%);margin:28px auto 34px}
-.sapua-social-section[hidden]{display:none!important}
-.sapua-site .social-section{background:linear-gradient(120deg,rgba(207,255,222,.72),rgba(255,255,255,.94) 48%,rgba(228,255,235,.78));border:1px solid rgba(255,255,255,.95);box-shadow:0 16px 42px rgba(57,105,77,.10),inset 0 1px 0 #fff}
-.sapua-site .social-section h2{color:#28513b}
-.sapua-site .social-section>.section-subtitle{color:#5a7865}
-@media(max-width:900px){.sapua-howto-box .how-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.sapua-howto-box{width:calc(100% - 24px);padding:20px 15px}.sapua-howto-box .how-grid{grid-template-columns:1fr}.sapua-howto-box .how-step-card{min-height:0}.sapua-social-section{width:calc(100% - 24px)}}
+.sapua-howto-box {
+  width: 100%;
+  max-width: 100%;
+  margin: 28px auto 30px;
+  padding: clamp(22px, 3vw, 36px);
+  border-radius: 22px
+}
+
+.sapua-howto-box .how-section-heading {
+  margin-bottom: 22px
+}
+
+.sapua-howto-box .how-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr))
+}
+
+.sapua-howto-box .how-step-card {
+  min-height: 175px
+}
+
+.sapua-social-section {
+  width: min(1100px, 100%);
+  margin: 28px auto 34px
+}
+
+.sapua-social-section[hidden] {
+  display: none !important
+}
+
+.sapua-site .social-section {
+  background: linear-gradient(120deg, rgba(207, 255, 222, .72), rgba(255, 255, 255, .94) 48%, rgba(228, 255, 235, .78));
+  border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 16px 42px rgba(57, 105, 77, .10), inset 0 1px 0 #fff
+}
+
+.sapua-site .social-section h2 {
+  color: #28513b
+}
+
+.sapua-site .social-section>.section-subtitle {
+  color: #5a7865
+}
+
+@media(max-width:900px) {
+  .sapua-howto-box .how-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+  }
+}
+
+@media(max-width:600px) {
+  .sapua-howto-box {
+    width: calc(100% - 24px);
+    padding: 20px 15px
+  }
+
+  .sapua-howto-box .how-grid {
+    grid-template-columns: 1fr
+  }
+
+  .sapua-howto-box .how-step-card {
+    min-height: 0
+  }
+
+  .sapua-social-section {
+    width: calc(100% - 24px)
+  }
+}
 
 
 /* V63: Sapua How-to is shared on collection and detail pages; compact 3-column layout. */
-body.sapua-site .sapua-howto-box .how-section-heading { margin-bottom: 18px !important; }
+body.sapua-site .sapua-howto-box .how-section-heading {
+  margin-bottom: 18px !important;
+}
+
 body.sapua-site .sapua-howto-box .how-grid {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 14px !important;
   align-items: stretch !important;
 }
+
 body.sapua-site .sapua-howto-box .how-step-card {
   min-height: 0 !important;
   padding: 17px 17px 16px !important;
   border-radius: 15px !important;
 }
-body.sapua-site .sapua-howto-box .how-step-card > b {
-  width: 36px !important; height: 36px !important; margin-bottom: 10px !important;
+
+body.sapua-site .sapua-howto-box .how-step-card>b {
+  width: 36px !important;
+  height: 36px !important;
+  margin-bottom: 10px !important;
 }
+
 body.sapua-site .sapua-howto-box .how-step-card h3 {
-  font-size: 14px !important; margin: 5px 0 7px !important; line-height: 1.35 !important;
+  font-size: 14px !important;
+  margin: 5px 0 7px !important;
+  line-height: 1.35 !important;
 }
+
 body.sapua-site .sapua-howto-box .how-step-card p {
-  font-size: 12px !important; line-height: 1.55 !important;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
 }
-.sapua-collection-howto { margin-top: 38px !important; }
+
+.sapua-collection-howto {
+  margin-top: 38px !important;
+}
+
 @media (max-width: 900px) {
-  body.sapua-site .sapua-howto-box .how-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  body.sapua-site .sapua-howto-box .how-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
 }
+
 @media (max-width: 600px) {
-  body.sapua-site .sapua-howto-box .how-grid { grid-template-columns: 1fr !important; }
-  body.sapua-site .sapua-howto-box .how-step-card { padding: 16px !important; }
+  body.sapua-site .sapua-howto-box .how-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  body.sapua-site .sapua-howto-box .how-step-card {
+    padding: 16px !important;
+  }
 }
 
 
@@ -560,25 +1179,30 @@ body.sapua-site section.sapua-howto-box {
   padding: clamp(20px, 2.4vw, 28px) !important;
   box-sizing: border-box !important;
 }
+
 body.sapua-site section.sapua-howto-box .how-section-heading {
   max-width: 820px !important;
   margin: 0 auto 20px !important;
 }
+
 body.sapua-site section.sapua-howto-box .how-section-heading h2 {
   font-size: clamp(21px, 2.35vw, 28px) !important;
   line-height: 1.2 !important;
   margin-bottom: 9px !important;
 }
-body.sapua-site section.sapua-howto-box .how-section-heading > p {
+
+body.sapua-site section.sapua-howto-box .how-section-heading>p {
   font-size: 13px !important;
   line-height: 1.6 !important;
 }
+
 body.sapua-site section.sapua-howto-box .how-grid {
   display: grid !important;
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   gap: 14px !important;
   align-items: stretch !important;
 }
+
 body.sapua-site section.sapua-howto-box .how-step-card {
   min-width: 0 !important;
   min-height: 0 !important;
@@ -586,37 +1210,44 @@ body.sapua-site section.sapua-howto-box .how-step-card {
   border-radius: 17px !important;
   box-sizing: border-box !important;
 }
-body.sapua-site section.sapua-howto-box .how-step-card > b {
+
+body.sapua-site section.sapua-howto-box .how-step-card>b {
   width: 38px !important;
   height: 38px !important;
   margin: 0 0 12px !important;
   font-size: 15px !important;
 }
+
 body.sapua-site section.sapua-howto-box .how-step-card h3 {
   font-size: 14px !important;
   line-height: 1.35 !important;
   margin: 0 0 8px !important;
 }
+
 body.sapua-site section.sapua-howto-box .how-step-card p {
   font-size: 12px !important;
   line-height: 1.55 !important;
   overflow-wrap: anywhere !important;
 }
+
 @media (max-width: 900px) {
   body.sapua-site section.sapua-howto-box .how-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
+
 @media (max-width: 560px) {
   body.sapua-site section.sapua-howto-box {
     width: calc(100% - 24px) !important;
     padding: 20px 15px !important;
     margin: 26px auto 30px !important;
   }
+
   body.sapua-site section.sapua-howto-box .how-grid {
     grid-template-columns: 1fr !important;
     gap: 12px !important;
   }
+
   body.sapua-site section.sapua-howto-box .how-step-card {
     padding: 17px !important;
   }
@@ -624,123 +1255,304 @@ body.sapua-site section.sapua-howto-box .how-step-card p {
 
 
 /* V75: show complete Sapua artwork in the original two-column mobile cards. */
-.sapua-story-card { min-width:0 !important; }
-.sapua-story-card > img { width:100% !important; height:auto !important; aspect-ratio:9 / 16 !important; object-fit:contain !important; object-position:center center !important; background:#f0f2f8 !important; }
-.sapua-card-content { min-width:0 !important; overflow-wrap:anywhere !important; }
+.sapua-story-card {
+  min-width: 0 !important;
+}
+
+.sapua-story-card>img {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 9 / 16 !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  background: #f0f2f8 !important;
+}
+
+.sapua-card-content {
+  min-width: 0 !important;
+  overflow-wrap: anywhere !important;
+}
+
 @media (max-width:650px) {
-  html, body.sapua-site { width:100% !important; max-width:100% !important; overflow-x:clip !important; }
-  body.sapua-site .sapua-detail-topbar { width:100% !important; max-width:100% !important; min-width:0 !important; box-sizing:border-box !important; overflow:hidden !important; }
-  body.sapua-site .sapua-centered-header-title { display:none !important; }
-  body.sapua-site .sapua-detail-topbar .detail-brand { min-width:0 !important; flex:1 1 auto !important; }
-  body.sapua-site .sapua-detail-topbar .back-link { flex:0 0 auto !important; white-space:nowrap !important; }
-  body.sapua-site .sapua-main { width:100% !important; max-width:100% !important; box-sizing:border-box !important; overflow-x:clip !important; }
-  body.sapua-site .sapua-collection-grid { width:calc(100% - 24px) !important; max-width:calc(100% - 24px) !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; }
-  body.sapua-site .sapua-story-card > img { aspect-ratio:9 / 16 !important; object-fit:contain !important; }
+
+  html,
+  body.sapua-site {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: clip !important;
+  }
+
+  body.sapua-site .sapua-detail-topbar {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  body.sapua-site .sapua-centered-header-title {
+    display: none !important;
+  }
+
+  body.sapua-site .sapua-detail-topbar .detail-brand {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  body.sapua-site .sapua-detail-topbar .back-link {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+
+  body.sapua-site .sapua-main {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow-x: clip !important;
+  }
+
+  body.sapua-site .sapua-collection-grid {
+    width: calc(100% - 24px) !important;
+    max-width: calc(100% - 24px) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  body.sapua-site .sapua-story-card>img {
+    aspect-ratio: 9 / 16 !important;
+    object-fit: contain !important;
+  }
 }
 
 
 /* V76: preserve two-column Sapua collection cards while showing the complete source image. */
 @media (max-width: 600px) {
-  body.sapua-site .sapua-collection-grid { width:calc(100% - 24px) !important; max-width:calc(100% - 24px) !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:12px !important; }
-  body.sapua-site .sapua-story-card { display:flex !important; flex-direction:column !important; min-width:0 !important; width:100% !important; }
-  body.sapua-site .sapua-story-card > img { display:block !important; width:100% !important; height:auto !important; aspect-ratio:9 / 16 !important; object-fit:contain !important; object-position:center !important; background:#eef0f6 !important; }
-  body.sapua-site .sapua-card-content { display:grid !important; grid-template-rows:auto auto !important; min-width:0 !important; padding:10px !important; gap:9px !important; }
-  body.sapua-site .sapua-story-card h3 { font-size:12px !important; line-height:1.4 !important; overflow-wrap:anywhere !important; }
-  body.sapua-site .sapua-get-prompt { width:100% !important; box-sizing:border-box !important; font-size:12px !important; padding:9px 7px !important; }
+  body.sapua-site .sapua-collection-grid {
+    width: calc(100% - 24px) !important;
+    max-width: calc(100% - 24px) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  body.sapua-site .sapua-story-card {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  body.sapua-site .sapua-story-card>img {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 9 / 16 !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    background: #eef0f6 !important;
+  }
+
+  body.sapua-site .sapua-card-content {
+    display: grid !important;
+    grid-template-rows: auto auto !important;
+    min-width: 0 !important;
+    padding: 10px !important;
+    gap: 9px !important;
+  }
+
+  body.sapua-site .sapua-story-card h3 {
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  body.sapua-site .sapua-get-prompt {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    font-size: 12px !important;
+    padding: 9px 7px !important;
+  }
 }
 
 /* V101: Sapua collection uses the exact homepage header layout on mobile. */
-@media(max-width:760px){
-  body.sapua-site > header.home-topbar{
-    box-sizing:border-box!important;width:100%!important;height:56px!important;min-height:56px!important;
-    display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;
-    padding:0 10px!important;gap:8px!important;overflow:visible!important;background:#fff!important;
+@media(max-width:760px) {
+  body.sapua-site>header.home-topbar {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: 56px !important;
+    min-height: 56px !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0 10px !important;
+    gap: 8px !important;
+    overflow: visible !important;
+    background: #fff !important;
   }
-  body.sapua-site > header.home-topbar > .home-topbar-brand{
-    display:inline-flex!important;flex:0 1 auto!important;min-width:0!important;align-items:center!important;
-    gap:10px!important;white-space:nowrap!important;overflow:visible!important;
+
+  body.sapua-site>header.home-topbar>.home-topbar-brand {
+    display: inline-flex !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    align-items: center !important;
+    gap: 10px !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
   }
-  body.sapua-site > header.home-topbar .home-brand-mark{width:32px!important;height:32px!important;flex:0 0 32px!important;font-size:17px!important;}
-  body.sapua-site > header.home-topbar .home-topbar-brand strong{font-size:13px!important;line-height:1.1!important;white-space:nowrap!important;}
-  body.sapua-site > header.home-topbar .home-topbar-brand small{display:block!important;font-size:6px!important;letter-spacing:1px!important;}
-  body.sapua-site > header.home-topbar > .site-controls{position:static!important;display:flex!important;flex:0 0 auto!important;align-items:center!important;gap:4px!important;margin:0 0 0 auto!important;}
-  body.sapua-site > header.home-topbar .language-option{height:25px!important;padding:5px 7px!important;font-size:9px!important;}
-  body.sapua-site > header.home-topbar .site-control{height:27px!important;min-width:28px!important;padding:0 6px!important;font-size:13px!important;}
-  body.sapua-site > header.home-topbar > .site-mobile-menu-toggle{display:inline-flex!important;flex:0 0 48px!important;width:48px!important;height:46px!important;margin:0 0 0 8px!important;}
+
+  body.sapua-site>header.home-topbar .home-brand-mark {
+    width: 32px !important;
+    height: 32px !important;
+    flex: 0 0 32px !important;
+    font-size: 17px !important;
+  }
+
+  body.sapua-site>header.home-topbar .home-topbar-brand strong {
+    font-size: 13px !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+  }
+
+  body.sapua-site>header.home-topbar .home-topbar-brand small {
+    display: block !important;
+    font-size: 6px !important;
+    letter-spacing: 1px !important;
+  }
+
+  body.sapua-site>header.home-topbar>.site-controls {
+    position: static !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    gap: 4px !important;
+    margin: 0 0 0 auto !important;
+  }
+
+  body.sapua-site>header.home-topbar .language-option {
+    height: 25px !important;
+    padding: 5px 7px !important;
+    font-size: 9px !important;
+  }
+
+  body.sapua-site>header.home-topbar .site-control {
+    height: 27px !important;
+    min-width: 28px !important;
+    padding: 0 6px !important;
+    font-size: 13px !important;
+  }
+
+  body.sapua-site>header.home-topbar>.site-mobile-menu-toggle {
+    display: inline-flex !important;
+    flex: 0 0 48px !important;
+    width: 48px !important;
+    height: 46px !important;
+    margin: 0 0 0 8px !important;
+  }
 }
 
 /* V102: Sapua white header must stay pinned exactly like the homepage. */
-html:has(body.sapua-site) body.sapua-site > header.home-topbar{
-  position:sticky!important;
-  position:-webkit-sticky!important;
-  top:0!important;
-  z-index:100000!important;
-  width:100%!important;
-  background:#fff!important;
-  isolation:isolate!important;
-  box-shadow:0 3px 14px rgba(28,31,66,.08)!important;
+html:has(body.sapua-site) body.sapua-site>header.home-topbar {
+  position: sticky !important;
+  position: -webkit-sticky !important;
+  top: 0 !important;
+  z-index: 100000 !important;
+  width: 100% !important;
+  background: #fff !important;
+  isolation: isolate !important;
+  box-shadow: 0 3px 14px rgba(28, 31, 66, .08) !important;
 }
-html:has(body.sapua-site) body.sapua-site > header.home-topbar + .sapua-main{
-  scroll-margin-top:66px!important;
+
+html:has(body.sapua-site) body.sapua-site>header.home-topbar+.sapua-main {
+  scroll-margin-top: 66px !important;
 }
-:root[data-theme="dark"] html:has(body.sapua-site) body.sapua-site > header.home-topbar{
-  background:#1c1b31!important;
+
+:root[data-theme="dark"] html:has(body.sapua-site) body.sapua-site>header.home-topbar {
+  background: #1c1b31 !important;
 }
 
 /* V103: make Sapua use the same document-level sticky header behavior as Home.
    Do not put overflow clipping on the body: it can break sticky positioning. */
-@media (max-width:760px){
-  html:has(body.sapua-site){overflow-x:clip!important;}
-  body.sapua-site{
-    overflow-x:visible!important;
+@media (max-width:760px) {
+  html:has(body.sapua-site) {
+    overflow-x: clip !important;
   }
-  body.sapua-site > header.home-topbar{
-    position:-webkit-sticky!important;
-    position:sticky!important;
-    top:0!important;
-    z-index:100000!important;
-    display:flex!important;
-    width:100%!important;
-    height:56px!important;
-    min-height:56px!important;
-    box-sizing:border-box!important;
-    flex-wrap:nowrap!important;
-    align-items:center!important;
-    justify-content:space-between!important;
-    padding:0 10px!important;
-    margin:0!important;
-    background:#fff!important;
-    border-bottom:1px solid #ececf5!important;
-    box-shadow:0 3px 14px rgba(28,31,66,.08)!important;
-    isolation:isolate!important;
+
+  body.sapua-site {
+    overflow-x: visible !important;
   }
-  body.sapua-site > header.home-topbar + .sapua-main{margin-top:0!important;}
+
+  body.sapua-site>header.home-topbar {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 100000 !important;
+    display: flex !important;
+    width: 100% !important;
+    height: 56px !important;
+    min-height: 56px !important;
+    box-sizing: border-box !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0 10px !important;
+    margin: 0 !important;
+    background: #fff !important;
+    border-bottom: 1px solid #ececf5 !important;
+    box-shadow: 0 3px 14px rgba(28, 31, 66, .08) !important;
+    isolation: isolate !important;
+  }
+
+  body.sapua-site>header.home-topbar+.sapua-main {
+    margin-top: 0 !important;
+  }
 }
 
 /* V104: complete dark-mode colors for Sapua collection and detail content. */
-:root[data-theme="dark"] body.sapua-site{
-  background:radial-gradient(ellipse at 7% 7%,rgba(49,91,72,.28),transparent 42%),linear-gradient(132deg,#111a1a 0%,#151d20 55%,#171528 100%)!important;
-  color:#eeeaf8!important;
+:root[data-theme="dark"] body.sapua-site {
+  background: radial-gradient(ellipse at 7% 7%, rgba(49, 91, 72, .28), transparent 42%), linear-gradient(132deg, #111a1a 0%, #151d20 55%, #171528 100%) !important;
+  color: #eeeaf8 !important;
 }
+
 :root[data-theme="dark"] body.sapua-site .sapua-main,
-:root[data-theme="dark"] body.sapua-site .sapua-collection-grid{color:#eeeaf8!important;}
+:root[data-theme="dark"] body.sapua-site .sapua-collection-grid {
+  color: #eeeaf8 !important;
+}
+
 :root[data-theme="dark"] body.sapua-site .sapua-story-card,
 :root[data-theme="dark"] body.sapua-site .sapua-media-card,
 :root[data-theme="dark"] body.sapua-site .sapua-content-box,
 :root[data-theme="dark"] body.sapua-site .sapua-prompt-box,
-:root[data-theme="dark"] body.sapua-site .sapua-howto-box{
-  background:#202238!important;color:#eeeaf8!important;border-color:#3b3d58!important;
+:root[data-theme="dark"] body.sapua-site .sapua-howto-box {
+  background: #202238 !important;
+  color: #eeeaf8 !important;
+  border-color: #3b3d58 !important;
 }
+
 :root[data-theme="dark"] body.sapua-site .sapua-story-card h3,
 :root[data-theme="dark"] body.sapua-site .sapua-content-box h2,
 :root[data-theme="dark"] body.sapua-site .sapua-prompt-heading h2,
-:root[data-theme="dark"] body.sapua-site .sapua-card-content{color:#f4f1ff!important;}
+:root[data-theme="dark"] body.sapua-site .sapua-card-content {
+  color: #f4f1ff !important;
+}
+
 :root[data-theme="dark"] body.sapua-site .sapua-detail-description,
 :root[data-theme="dark"] body.sapua-site .sapua-about-box #sapuaAboutText,
 :root[data-theme="dark"] body.sapua-site .sapua-howto-box #sapuaHowToUse,
-:root[data-theme="dark"] body.sapua-site .sapua-empty{color:#c4c1d6!important;}
-:root[data-theme="dark"] body.sapua-site .sapua-prompt-box pre{background:#15172a!important;color:#eeeaf8!important;border-color:#41415e!important;}
-:root[data-theme="dark"] body.sapua-site .sapua-prompt-heading button{background:#30284d!important;color:#fff!important;border-color:#5a4c83!important;}
+:root[data-theme="dark"] body.sapua-site .sapua-empty {
+  color: #c4c1d6 !important;
+}
+
+:root[data-theme="dark"] body.sapua-site .sapua-prompt-box pre {
+  background: #15172a !important;
+  color: #eeeaf8 !important;
+  border-color: #41415e !important;
+}
+
+:root[data-theme="dark"] body.sapua-site .sapua-prompt-heading button {
+  background: #30284d !important;
+  color: #fff !important;
+  border-color: #5a4c83 !important;
+}
 
 /* =====================================================================
    Sapua frosted-glass gradient surfaces (matches prompt-glass-v3.css)
@@ -752,6 +1564,7 @@ body.sapua-site .sapua-main {
   margin: 24px auto 40px !important;
   padding: 0 !important;
 }
+
 body.sapua-site .sapua-breadcrumbs {
   display: flex;
   flex-wrap: wrap;
@@ -761,11 +1574,13 @@ body.sapua-site .sapua-breadcrumbs {
   font-size: 13px;
   color: #5b5478;
 }
+
 body.sapua-site .sapua-breadcrumbs a {
   color: #5641b8;
   font-weight: 700;
   text-decoration: none;
 }
+
 body.sapua-site .sapua-section-eyebrow {
   display: inline-block;
   margin-bottom: 6px;
@@ -806,6 +1621,7 @@ body.sapua-site .sapua-detail-heading {
     linear-gradient(135deg, rgba(236, 228, 255, 0.92) 0%, rgba(252, 232, 245, 0.90) 100%) !important;
   margin-top: 0 !important;
 }
+
 body.sapua-site .sapua-detail-title {
   margin: 4px 0 8px !important;
   color: #120c29 !important;
@@ -832,6 +1648,7 @@ body.sapua-site .sapua-prompt-box {
     radial-gradient(circle at 12% 90%, rgba(129, 140, 248, 0.30), transparent 54%),
     linear-gradient(135deg, rgba(220, 236, 255, 0.94) 0%, rgba(226, 228, 255, 0.90) 100%) !important;
 }
+
 body.sapua-site .sapua-prompt-box pre,
 body.sapua-site #sapuaPromptText {
   background: transparent !important;
@@ -845,6 +1662,7 @@ body.sapua-site #sapuaPromptText {
   white-space: pre-wrap !important;
   overflow-wrap: anywhere !important;
 }
+
 body.sapua-site .sapua-prompt-heading {
   display: flex;
   align-items: flex-end;
@@ -853,10 +1671,12 @@ body.sapua-site .sapua-prompt-heading {
   padding-bottom: 12px;
   border-bottom: 1px solid rgba(99, 102, 241, 0.22);
 }
+
 body.sapua-site .sapua-prompt-heading h2 {
   margin: 0 !important;
   color: #130f2b !important;
 }
+
 body.sapua-site .sapua-prompt-heading button {
   background: linear-gradient(120deg, #5e78e8, #8a4cb8) !important;
   color: #fff !important;
@@ -867,12 +1687,14 @@ body.sapua-site .sapua-prompt-heading button {
   box-shadow: 0 6px 16px rgba(96, 78, 189, 0.26) !important;
   cursor: pointer;
 }
+
 body.sapua-site .sapua-about-box #sapuaAboutText,
 body.sapua-site .sapua-extra-description {
   color: #1b1636 !important;
   font-size: 14.5px !important;
   line-height: 1.8 !important;
 }
+
 body.sapua-site .sapua-about-box h2,
 body.sapua-site .sapua-extra-content-box h2,
 body.sapua-site .sapua-glass-card h2 {
@@ -890,6 +1712,7 @@ body.sapua-site .sapua-specs-box {
     radial-gradient(circle at 88% 16%, rgba(110, 231, 183, 0.26), transparent 50%),
     linear-gradient(135deg, rgba(220, 250, 238, 0.92) 0%, rgba(227, 246, 252, 0.90) 100%) !important;
 }
+
 body.sapua-site .sapua-links-card,
 body.sapua-site .sapua-related-section {
   background:
@@ -897,6 +1720,7 @@ body.sapua-site .sapua-related-section {
     radial-gradient(circle at 86% 84%, rgba(96, 165, 250, 0.24), transparent 52%),
     linear-gradient(135deg, rgba(237, 233, 254, 0.92) 0%, rgba(226, 236, 255, 0.90) 100%) !important;
 }
+
 body.sapua-site .sapua-related-section[hidden] {
   display: none !important;
 }
@@ -907,27 +1731,32 @@ body.sapua-site .sapua-related-section[hidden] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
+
 .sapua-guide-col {
   padding: 16px 18px;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.45);
   border: 1px solid rgba(255, 255, 255, 0.65);
 }
+
 .sapua-guide-col h3 {
   margin: 12px 0 8px;
   font-size: 15px;
   color: #211a42;
 }
+
 .sapua-guide-col p,
 .sapua-guide-col li {
   font-size: 13.5px;
   line-height: 1.72;
   color: #272145;
 }
+
 .sapua-guide-col ul {
   margin: 8px 0 0;
   padding-left: 18px;
 }
+
 .sapua-lang-pill {
   display: inline-block;
   margin-bottom: 8px;
@@ -945,6 +1774,7 @@ body.sapua-site .sapua-related-section[hidden] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
+
 .sapua-link-tile {
   display: flex;
   flex-direction: column;
@@ -957,14 +1787,17 @@ body.sapua-site .sapua-related-section[hidden] {
   color: #221c42;
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
+
 .sapua-link-tile:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(72, 56, 152, 0.12);
 }
+
 .sapua-link-tile strong {
   font-size: 14.5px;
   color: #4631a8;
 }
+
 .sapua-link-tile span {
   font-size: 12.5px;
   line-height: 1.55;
@@ -982,15 +1815,18 @@ body.sapua-site .sapua-related-section[hidden] {
   font-size: 13.5px;
   color: #173c32;
 }
+
 .sapua-specs-links {
   margin: 14px 0 0;
   font-size: 13px;
 }
+
 .sapua-specs-links a {
   color: #0e6953;
   font-weight: 700;
   text-decoration: none;
 }
+
 .sapua-specs-links a:hover {
   text-decoration: underline;
 }
@@ -1000,18 +1836,21 @@ body.sapua-site .sapua-related-section[hidden] {
   display: grid;
   gap: 10px;
 }
+
 .sapua-faq-item {
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.52);
   border: 1px solid rgba(255, 255, 255, 0.75);
   padding: 13px 16px;
 }
+
 .sapua-faq-item summary {
   font-size: 14px;
   font-weight: 700;
   color: #1d173b;
   cursor: pointer;
 }
+
 .sapua-faq-item p {
   margin: 9px 0 0;
   font-size: 13.5px;
@@ -1027,17 +1866,20 @@ body.sapua-site .sapua-related-section[hidden] {
   gap: 12px;
   margin-bottom: 14px;
 }
+
 .sapua-related-all {
   color: #4631a8;
   font-weight: 800;
   font-size: 13px;
   text-decoration: none;
 }
+
 .sapua-related-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
+
 .sapua-related-card {
   display: flex;
   flex-direction: column;
@@ -1049,10 +1891,12 @@ body.sapua-site .sapua-related-section[hidden] {
   color: #1d173b;
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
+
 .sapua-related-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(72, 56, 152, 0.12);
 }
+
 .sapua-related-card img {
   width: 100%;
   aspect-ratio: 9 / 16;
@@ -1060,14 +1904,17 @@ body.sapua-site .sapua-related-section[hidden] {
   background: #e5e8f5;
   display: block;
 }
+
 .sapua-related-card-body {
   padding: 10px 12px;
 }
+
 .sapua-related-card-body h3 {
   margin: 0 0 6px;
   font-size: 13px;
   line-height: 1.35;
 }
+
 .sapua-related-card-body span {
   font-size: 11.5px;
   font-weight: 700;
@@ -1083,10 +1930,15 @@ body.sapua-site .sapua-creator-section {
 }
 
 /* Dark mode frosted glass overrides (matching prompt-glass-v3.css) */
-:root[data-theme="dark"] body.sapua-site .sapua-breadcrumbs { color: #c7c1df; }
+:root[data-theme="dark"] body.sapua-site .sapua-breadcrumbs {
+  color: #c7c1df;
+}
+
 :root[data-theme="dark"] body.sapua-site .sapua-breadcrumbs a,
 :root[data-theme="dark"] body.sapua-site .sapua-section-eyebrow,
-:root[data-theme="dark"] body.sapua-site .sapua-related-all { color: #c7bcff; }
+:root[data-theme="dark"] body.sapua-site .sapua-related-all {
+  color: #c7bcff;
+}
 
 :root[data-theme="dark"] body.sapua-site .sapua-glass-header,
 :root[data-theme="dark"] body.sapua-site .sapua-content-box,
@@ -1099,10 +1951,12 @@ body.sapua-site .sapua-creator-section {
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.40) !important;
   color: #f3f0ff !important;
 }
+
 :root[data-theme="dark"] body.sapua-site .sapua-glass-header,
 :root[data-theme="dark"] body.sapua-site .sapua-detail-heading {
   background: linear-gradient(135deg, rgba(46, 30, 82, 0.94), rgba(68, 30, 74, 0.92)) !important;
 }
+
 :root[data-theme="dark"] body.sapua-site .sapua-content-box,
 :root[data-theme="dark"] body.sapua-site .sapua-about-box,
 :root[data-theme="dark"] body.sapua-site .sapua-extra-content-box,
@@ -1112,19 +1966,23 @@ body.sapua-site .sapua-creator-section {
 :root[data-theme="dark"] body.sapua-site .sapua-related-section {
   background: linear-gradient(135deg, rgba(32, 26, 62, 0.94), rgba(46, 34, 84, 0.92)) !important;
 }
+
 :root[data-theme="dark"] body.sapua-site .sapua-prompt-box {
   background: linear-gradient(135deg, rgba(24, 34, 68, 0.94), rgba(32, 42, 92, 0.92)) !important;
 }
+
 :root[data-theme="dark"] body.sapua-site section.sapua-howto-box,
 :root[data-theme="dark"] body.sapua-site .sapua-specs-box {
   background: linear-gradient(135deg, rgba(18, 44, 48, 0.94), rgba(22, 54, 62, 0.92)) !important;
 }
+
 :root[data-theme="dark"] body.sapua-site .sapua-prompt-box pre,
 :root[data-theme="dark"] body.sapua-site #sapuaPromptText {
   background: transparent !important;
   border: 0 !important;
   color: #f3f0ff !important;
 }
+
 :root[data-theme="dark"] body.sapua-site .sapua-detail-title,
 :root[data-theme="dark"] body.sapua-site .sapua-about-box h2,
 :root[data-theme="dark"] body.sapua-site .sapua-prompt-heading h2,
@@ -1135,6 +1993,7 @@ body.sapua-site .sapua-creator-section {
 :root[data-theme="dark"] body.sapua-site .sapua-related-card-body h3 {
   color: #f4f1ff !important;
 }
+
 :root[data-theme="dark"] body.sapua-site .sapua-about-box #sapuaAboutText,
 :root[data-theme="dark"] body.sapua-site .sapua-extra-description,
 :root[data-theme="dark"] body.sapua-site .sapua-guide-col p,
@@ -1144,6 +2003,7 @@ body.sapua-site .sapua-creator-section {
 :root[data-theme="dark"] body.sapua-site .sapua-specs-list {
   color: #ddd8f2 !important;
 }
+
 :root[data-theme="dark"] body.sapua-site .sapua-guide-col,
 :root[data-theme="dark"] body.sapua-site .sapua-link-tile,
 :root[data-theme="dark"] body.sapua-site .sapua-faq-item,
@@ -1151,18 +2011,33 @@ body.sapua-site .sapua-creator-section {
   background: rgba(255, 255, 255, 0.06) !important;
   border-color: rgba(196, 181, 253, 0.18) !important;
 }
-:root[data-theme="dark"] body.sapua-site .sapua-specs-links a { color: #7ef2cd; }
-:root[data-theme="dark"] body.sapua-site .sapua-lang-pill { background: rgba(167, 139, 250, 0.22); color: #ddd6ff; }
-:root[data-theme="dark"] body.sapua-site .sapua-related-card-body span { color: #c4b5fd; }
+
+:root[data-theme="dark"] body.sapua-site .sapua-specs-links a {
+  color: #7ef2cd;
+}
+
+:root[data-theme="dark"] body.sapua-site .sapua-lang-pill {
+  background: rgba(167, 139, 250, 0.22);
+  color: #ddd6ff;
+}
+
+:root[data-theme="dark"] body.sapua-site .sapua-related-card-body span {
+  color: #c4b5fd;
+}
 
 @media (max-width: 900px) {
-  .sapua-related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sapua-related-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
+
 @media (max-width: 760px) {
+
   body.sapua-site .sapua-main,
   body.sapua-site .sapua-creator-section {
     width: calc(100% - 24px) !important;
   }
+
   .sapua-guide-cols,
   .sapua-links-grid,
   .sapua-specs-list {
@@ -1174,7 +2049,10 @@ body.sapua-site .sapua-creator-section {
    V106 Polish: 3D Glossy Banners, Click-Here Pill Buttons, Rich About,
    Prompt Specs Action Pills & True 3x2 Tall How-to-Use Cards
    ===================================================================== */
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+}
+
 #sapuaPromptSection,
 #sapuaHowToSection,
 #sapuaCollectionHowToSection {
@@ -1201,6 +2079,7 @@ body.sapua-site .sapua-detail-heading.sapua-glass-header.sapua-3d-banner {
   text-align: center !important;
   margin: 0 0 22px !important;
 }
+
 body.sapua-site .sapua-3d-banner::before {
   content: "" !important;
   position: absolute !important;
@@ -1209,6 +2088,7 @@ body.sapua-site .sapua-3d-banner::before {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.02) 100%) !important;
   pointer-events: none !important;
 }
+
 body.sapua-site .sapua-3d-banner .sapua-banner-kicker,
 body.sapua-site .sapua-heading.sapua-3d-banner p.sapua-banner-kicker {
   position: relative !important;
@@ -1225,6 +2105,7 @@ body.sapua-site .sapua-heading.sapua-3d-banner p.sapua-banner-kicker {
   letter-spacing: 0.16em !important;
   text-transform: uppercase !important;
 }
+
 body.sapua-site .sapua-3d-banner h1,
 body.sapua-site .sapua-heading.sapua-3d-banner h1,
 body.sapua-site .sapua-detail-heading.sapua-3d-banner h1 {
@@ -1237,6 +2118,7 @@ body.sapua-site .sapua-detail-heading.sapua-3d-banner h1 {
   line-height: 1.2 !important;
   text-shadow: 0 2px 10px rgba(18, 8, 52, 0.42) !important;
 }
+
 body.sapua-site .sapua-3d-banner .sapua-banner-sub,
 body.sapua-site .sapua-heading.sapua-3d-banner span.sapua-banner-sub,
 body.sapua-site .sapua-detail-heading.sapua-3d-banner p.sapua-banner-sub {
@@ -1257,6 +2139,7 @@ body.sapua-site .sapua-link-tile {
   justify-content: space-between;
   gap: 10px;
 }
+
 body.sapua-site .sapua-tile-btn,
 body.sapua-site .sapua-pill-btn,
 body.sapua-site .sapua-related-btn {
@@ -1278,6 +2161,7 @@ body.sapua-site .sapua-related-btn {
   transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease !important;
   cursor: pointer !important;
 }
+
 body.sapua-site .sapua-tile-btn:hover,
 body.sapua-site .sapua-pill-btn:hover,
 body.sapua-site .sapua-related-btn:hover {
@@ -1285,20 +2169,24 @@ body.sapua-site .sapua-related-btn:hover {
   box-shadow: 0 12px 24px rgba(84, 58, 168, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.58) !important;
   filter: brightness(1.06) !important;
 }
+
 body.sapua-site .sapua-pill-howto {
   background: linear-gradient(135deg, #0d8a68 0%, #159482 55%, #2b7ab0 100%) !important;
   box-shadow: 0 8px 18px rgba(15, 118, 94, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
 }
+
 body.sapua-site .sapua-action-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 16px;
 }
+
 body.sapua-site .sapua-action-pills .sapua-pill-btn,
 body.sapua-site .sapua-related-all {
   margin-top: 0 !important;
 }
+
 body.sapua-site .sapua-related-btn {
   width: 100% !important;
   padding: 8px 12px !important;
@@ -1314,28 +2202,33 @@ body.sapua-site .sapua-about-extra-guide {
   padding-top: 20px;
   border-top: 1.5px dashed rgba(108, 86, 198, 0.28);
 }
+
 body.sapua-site .sapua-about-cols {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
+
 body.sapua-site .sapua-about-col {
   padding: 16px 18px;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.46);
   border: 1px solid rgba(255, 255, 255, 0.72);
 }
+
 body.sapua-site .sapua-about-col h3 {
   margin: 12px 0 6px;
   font-size: 14.5px;
   color: #211842;
 }
+
 body.sapua-site .sapua-about-col p,
 body.sapua-site .sapua-about-col li {
   font-size: 13.5px;
   line-height: 1.72;
   color: #241e42;
 }
+
 body.sapua-site .sapua-about-col ul {
   margin: 6px 0 10px;
   padding-left: 18px;
@@ -1350,6 +2243,7 @@ body.sapua-site #sapuaCollectionHowToSection .how-grid {
   gap: 16px !important;
   align-items: stretch !important;
 }
+
 body.sapua-site section.sapua-howto-box .how-step-card {
   display: flex !important;
   flex-direction: column !important;
@@ -1358,15 +2252,18 @@ body.sapua-site section.sapua-howto-box .how-step-card {
   border-radius: 18px !important;
   box-shadow: 0 8px 20px rgba(24, 96, 82, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
 }
+
 body.sapua-site section.sapua-howto-box .how-step-card h3 {
   font-size: 15px !important;
   margin: 2px 0 8px !important;
 }
+
 body.sapua-site section.sapua-howto-box .how-step-card p {
   font-size: 13px !important;
   line-height: 1.62 !important;
   margin: 0 !important;
 }
+
 body.sapua-site .sapua-step-tip {
   margin-top: auto !important;
   padding-top: 10px !important;
@@ -1375,9 +2272,11 @@ body.sapua-site .sapua-step-tip {
   line-height: 1.55 !important;
   color: #3f3668 !important;
 }
+
 body.sapua-site .sapua-step-tip strong {
   color: #4f3ab5 !important;
 }
+
 body.sapua-site .sapua-howto-notes {
   margin-top: 22px;
   padding: 18px 20px;
@@ -1385,20 +2284,24 @@ body.sapua-site .sapua-howto-notes {
   background: rgba(255, 255, 255, 0.54);
   border: 1px solid rgba(255, 255, 255, 0.8);
 }
+
 body.sapua-site .sapua-howto-notes h3 {
   margin: 0 0 12px;
   font-size: 15.5px;
   color: #143f35;
 }
+
 body.sapua-site .sapua-notes-cols {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
+
 body.sapua-site .sapua-notes-cols ul {
   margin: 0;
   padding-left: 18px;
 }
+
 body.sapua-site .sapua-notes-cols li {
   font-size: 13px;
   line-height: 1.68;
@@ -1415,51 +2318,104 @@ body.sapua-site .sapua-notes-cols li {
     linear-gradient(132deg, #273282 0%, #442c7e 50%, #6d2864 100%) !important;
   border-color: rgba(210, 198, 255, 0.30) !important;
 }
+
 :root[data-theme="dark"] body.sapua-site .sapua-about-col,
 :root[data-theme="dark"] body.sapua-site .sapua-howto-notes {
   background: rgba(255, 255, 255, 0.06) !important;
   border-color: rgba(196, 181, 253, 0.18) !important;
 }
+
 :root[data-theme="dark"] body.sapua-site .sapua-about-col h3,
 :root[data-theme="dark"] body.sapua-site .sapua-howto-notes h3 {
   color: #f4f1ff !important;
 }
+
 :root[data-theme="dark"] body.sapua-site .sapua-about-col p,
 :root[data-theme="dark"] body.sapua-site .sapua-about-col li,
 :root[data-theme="dark"] body.sapua-site .sapua-notes-cols li,
 :root[data-theme="dark"] body.sapua-site .sapua-step-tip {
   color: #dcd6f2 !important;
 }
+
 :root[data-theme="dark"] body.sapua-site .sapua-step-tip strong {
   color: #c7b8ff !important;
 }
+
 :root[data-theme="dark"] body.sapua-site .sapua-about-extra-guide {
   border-top-color: rgba(196, 181, 253, 0.22);
 }
+
 :root[data-theme="dark"] body.sapua-site .sapua-related-card-body span.sapua-related-btn {
   color: #ffffff !important;
 }
 
+/* Matching 220px collapsed preview + dead-center "See more" pill (matches prompt-glass-v3.css) */
+body.sapua-site #sapuaPromptText.prompt-is-collapsed {
+  display: block !important;
+  max-height: 220px !important;
+  height: auto !important;
+  overflow: hidden !important;
+  position: relative !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%) !important;
+  mask-image: linear-gradient(180deg, #000 62%, transparent 100%) !important;
+}
+
+body.sapua-site #sapuaPromptText.prompt-is-expanded {
+  max-height: none !important;
+  overflow: visible !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+body.sapua-site .sapua-prompt-see-more {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: max-content !important;
+  min-width: 140px !important;
+  margin: 14px auto 2px !important;
+  border-radius: 999px !important;
+  padding: 9px 26px !important;
+  background: linear-gradient(120deg, #1f1740, #4d35b8) !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  font: 700 13px Poppins, Arial, sans-serif !important;
+  cursor: pointer !important;
+  box-shadow: 0 8px 20px rgba(48, 34, 118, 0.28) !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+body.sapua-site .sapua-prompt-see-more:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 11px 24px rgba(48, 34, 118, 0.36) !important;
+}
+
 @media (max-width: 900px) {
+
   body.sapua-site section.sapua-howto-box .how-grid,
   body.sapua-site #sapuaHowToSection .how-grid,
   body.sapua-site #sapuaCollectionHowToSection .how-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
+
   body.sapua-site .sapua-about-cols,
   body.sapua-site .sapua-notes-cols {
     grid-template-columns: 1fr;
   }
 }
+
 @media (max-width: 600px) {
+
   body.sapua-site section.sapua-howto-box .how-grid,
   body.sapua-site #sapuaHowToSection .how-grid,
   body.sapua-site #sapuaCollectionHowToSection .how-grid {
     grid-template-columns: 1fr !important;
   }
+
   body.sapua-site section.sapua-howto-box .how-step-card {
     min-height: 0 !important;
   }
+
   body.sapua-site .sapua-action-pills .sapua-pill-btn {
     width: 100%;
   }
