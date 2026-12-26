@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="340" viewBox="0 0 800 340" role="img" aria-label="Camera focal length and lighting mood comparison for AI portraits">
+  <rect width="800" height="340" rx="22" fill="#f7f5ff" stroke="#dcd6f5" stroke-width="2"/>
+  <text x="40" y="46" font-family="Poppins, Arial, sans-serif" font-size="22" font-weight="800" fill="#231e42">Focal Length &amp; Lighting Quick Reference</text>
+
+  <g font-family="Poppins, Arial, sans-serif">
+    <rect x="40" y="76" width="168" height="122" rx="16" fill="#4f74e8"/>
+    <text x="124" y="114" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">24mm</text>
+    <text x="124" y="140" text-anchor="middle" font-size="12.5" font-weight="700" fill="#e6edff">Wide Scenic</text>
+    <text x="124" y="164" text-anchor="middle" font-size="11" fill="#dbe6ff">Travel, landmarks,</text>
+    <text x="124" y="180" text-anchor="middle" font-size="11" fill="#dbe6ff">grand venues</text>
+
+    <rect x="224" y="76" width="168" height="122" rx="16" fill="#6b55cb"/>
+    <text x="308" y="114" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">35mm</text>
+    <text x="308" y="140" text-anchor="middle" font-size="12.5" font-weight="700" fill="#efe9ff">Documentary</text>
+    <text x="308" y="164" text-anchor="middle" font-size="11" fill="#e5dcff">Streetwear, cafés,</text>
+    <text x="308" y="180" text-anchor="middle" font-size="11" fill="#e5dcff">candid walks</text>
+
+    <rect x="408" y="76" width="168" height="122" rx="16" fill="#9a4cb8"/>
+    <text x="492" y="114" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">50mm</text>
+    <text x="492" y="140" text-anchor="middle" font-size="12.5" font-weight="700" fill="#f7e6ff">Natural Eye</text>
+    <text x="492" y="164" text-anchor="middle" font-size="11" fill="#f2d9ff">Couples, family,</text>
+    <text x="492" y="180" text-anchor="middle" font-size="11" fill="#f2d9ff">everyday realism</text>
+
+    <rect x="592" y="76" width="168" height="122" rx="16" fill="#c9528b"/>
+    <text x="676" y="114" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">85mm</text>
+    <text x="676" y="140" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffe6f2">Portrait Bokeh</text>
+    <text x="676" y="164" text-anchor="middle" font-size="11" fill="#ffd9eb">Close-ups, saree,</text>
+    <text x="676" y="180" text-anchor="middle" font-size="11" fill="#ffd9eb">creamy blur</text>
+
+    <!-- Lighting row -->
+    <rect x="40" y="218" width="720" height="90" rx="16" fill="#fff" stroke="#ded8f5" stroke-width="2"/>
+    <circle cx="96" cy="263" r="24" fill="#ffb866"/>
+    <text x="136" y="256" font-size="14" font-weight="800" fill="#231e42">Rule of One Light + One Lens:</text>
+    <text x="136" y="278" font-size="12.5" fill="#5e587a">Pair Golden Hour OR Soft Window Light OR Studio Softbox with one lens per prompt.</text>
+    <text x="136" y="296" font-size="12" fill="#777194">Avoid mixing "bright midday sun" + "moody neon night" in the same sentence.</text>
+  </g>
+</svg>

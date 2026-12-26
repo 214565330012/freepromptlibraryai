@@ -1,4 +1,3 @@
-import { getCategoryGuide } from "./category-guides.js";
 import { buildFaqSchema, hasPromptGuide, renderPromptGuideHtml } from "./prompt-guide-render.js";
 
 const SUPABASE_URL = "https://poktxcaedrrhwfgbiosz.supabase.co";
@@ -173,6 +172,40 @@ function promptHydrationData(item) {
   return data;
 }
 
+function renderHomeCardHtml(prompt, newTag = false) {
+  const title = String(prompt?.title || "Untitled Prompt");
+  const summary = plainText(prompt?.content_text || prompt?.prompt_en || prompt?.about_text || "");
+  const shortSummary = summary.slice(0, 175) + (summary.length > 175 ? "…" : "");
+  const image = safePromptImage(prompt?.thumbnail_url || prompt?.image_url);
+  return `<a class="prompt-card" href="${htmlEscape(promptPath(prompt))}" aria-label="Open ${htmlEscape(title)} prompt"><div class="card-image">${image ? `<img class="card-sample-image" src="${htmlEscape(image)}" alt="${htmlEscape(title)} thumbnail" width="640" height="360" loading="lazy" decoding="async">` : '<span class="card-image-placeholder" aria-hidden="true">✦</span>'}${newTag ? '<span class="new-tag">NEW</span>' : ""}</div><div class="card-body"><h3>${htmlEscape(title)}</h3><p>${htmlEscape(shortSummary)}</p><span class="get-prompt">Get Prompt →</span></div></a>`;
+}
+
+export function renderPromptListHtml(prompts, options = {}) {
+  return (Array.isArray(prompts) ? prompts : []).map(item => renderHomeCardHtml(item, Boolean(options.newTag))).join("");
+}
+
+export function renderSapuaGridHtml(items, variant = "collection") {
+  return (Array.isArray(items) ? items : []).map(item => {
+    const title = String(item?.title || "Sapua Video Prompt");
+    const image = safePromptImage(item?.thumbnail_url || item?.image_url);
+    const href = htmlEscape(sapuaPath(item));
+    if (variant === "home") {
+      return `<a class="home-sapua-card" href="${href}"><div class="home-sapua-card-image">${image ? `<img src="${htmlEscape(image)}" alt="${htmlEscape(title)}" loading="lazy" decoding="async">` : '<span class="card-image-placeholder" aria-hidden="true">▶</span>'}</div><div class="home-sapua-card-body"><h3>${htmlEscape(title)}</h3><span class="home-sapua-get-prompt">Get Prompt →</span></div></a>`;
+    }
+    return `<a class="sapua-story-card" href="${href}">${image ? `<img src="${htmlEscape(image)}" alt="${htmlEscape(title)}" loading="lazy" decoding="async">` : ""}<div class="sapua-card-content"><h3>${htmlEscape(title)}</h3><span class="sapua-get-prompt">Get Prompt →</span></div></a>`;
+  }).join("");
+}
+
+export function renderCategoryDirectoryHtml(entries) {
+  return (Array.isArray(entries) ? entries : []).map(({ category, count }) =>
+    `<a class="prompt-card category-directory-card" href="${htmlEscape(categoryPath(category))}"><div class="card-body"><h3>${htmlEscape(category.name)}</h3><p>${Number(count) || 0} published prompts</p><span class="get-prompt">Browse Category →</span></div></a>`
+  ).join("");
+}
+
+export function setElementInnerHtmlById(html, id, content) {
+  return setPromptElementContent(html, id, content);
+}
+
 function renderPromptDetailHtml(html, sourceItem) {
   const item = promptHydrationData(sourceItem);
   const title = String(item.title || "AI Prompt");
@@ -281,10 +314,20 @@ function renderPromptDetailHtml(html, sourceItem) {
     const faqJson = buildFaqSchema(item.seo_article);
     if (faqJson) html = setSchema(html, faqJson, "faqSchema");
   } else {
-    const g = getCategoryGuide(item.category || "");
-    const ratio = item.aspect_ratio || g.ratio;
-    const insightHtml = `<section class="prompt-insight-box" id="promptInsightBox" aria-label="Prompt technique and result guide"><div class="cat-guide-grid"><div class="cat-guide-col"><span class="cat-guide-badge">TECHNIQUE &amp; RESULT (ENGLISH)</span><h2>How to Get the Best Result from “${htmlEscape(title)}”</h2><p><strong>Technique behind this prompt:</strong> Built for <strong>${htmlEscape(item.category || "AI Photo Editing")}</strong> in <strong>${htmlEscape(ratio)}</strong> framing. ${htmlEscape(g.enIntro)}</p><p><strong>Expected result:</strong> A natural portrait preserving your uploaded face while applying this outfit, pose, and lighting (${htmlEscape(g.lighting)}).</p><p><strong>How to customize safely:</strong> Change only one line at a time so facial identity remains accurate.</p></div><div class="cat-guide-col"><span class="cat-guide-badge">तरीक़ा और परिणाम (हिन्दी)</span><h2>बेहतर परिणाम कैसे पाएं</h2><p><strong>इस प्रॉम्प्ट के पीछे की तकनीक:</strong> यह <strong>${htmlEscape(item.category || "AI Photo Editing")}</strong> प्रॉम्प्ट <strong>${htmlEscape(ratio)}</strong> फ़ॉर्मेट के लिए बनाया गया है। ${htmlEscape(g.hiIntro)}</p><p><strong>अपेक्षित परिणाम:</strong> आपकी रेफरेंस फोटो का असली चेहरा सुरक्षित रखते हुए साफ़ रोशनी और वास्तविक बनावट वाला पोर्ट्रेट तैयार होता है।</p><a class="cat-guide-link" href="/guides/preserve-exact-face-identity">Face Identity &amp; Lighting Guide पढ़ें →</a></div></div></section>`;
-    if (!html.includes('id="promptInsightBox"')) {
+    // Avoid duplicating identical category boilerplate paragraphs across prompts.
+    // Instead render a compact, prompt-specific technical summary and helpful links.
+    const wordCount = prompt ? prompt.split(/\s+/).filter(Boolean).length : 0;
+    const ratio = item.aspect_ratio || (isVideo ? "9:16" : "4:5");
+    const specs = [
+      `<li><strong>Format:</strong> ${isVideo ? "AI Video Prompt" : "AI Photo Editing Prompt"}</li>`,
+      item.category ? `<li><strong>Category:</strong> ${htmlEscape(item.category)}</li>` : "",
+      `<li><strong>Aspect Ratio:</strong> ${htmlEscape(ratio)}</li>`,
+      isVideo && item.duration ? `<li><strong>Suggested Duration:</strong> ${htmlEscape(item.duration)}</li>` : "",
+      wordCount ? `<li><strong>Prompt Length:</strong> ${wordCount} words</li>` : "",
+      `<li><strong>Compatible Tools:</strong> ${isVideo ? "Google Flow, Veo &amp; AI video generators" : "Gemini, ChatGPT &amp; AI image editors"}</li>`
+    ].filter(Boolean).join("");
+    const insightHtml = `<section class="prompt-insight-box" id="promptSpecsBox" aria-label="Prompt specifications and customization links"><h2>Prompt Specifications</h2><ul class="cat-guide-specs">${specs}</ul><p><a class="cat-guide-link" href="/prompt-builder">Customize this style in our Interactive Prompt Builder →</a> · <a class="cat-guide-link" href="/guides">Read Step-by-Step Editing Guides →</a></p></section>`;
+    if (!html.includes('id="promptSpecsBox"')) {
       html = html.replace('<section class="related-section"', insightHtml + '\n    <section class="related-section"');
     }
   }
@@ -329,6 +372,12 @@ export async function serveSeoPage(context, assetPath, seo, options = {}) {
     if (options.categoryHeading) html = setPromptElementContent(html, "categoryTitle", htmlEscape(options.categoryHeading));
     if (options.categoryDesc) html = setPromptElementContent(html, "categoryDescription", htmlEscape(options.categoryDesc));
     html = html.replace('<div id="categoryPromptGrid"', options.categoryGuideHtml + '\n<div id="categoryPromptGrid"');
+  }
+  if (options.categoryCardsHtml) {
+    html = setPromptElementContent(html, "categoryPromptGrid", options.categoryCardsHtml);
+  }
+  if (options.categoryStateText !== undefined) {
+    html = setPromptElementContent(html, "categoryPageState", htmlEscape(options.categoryStateText));
   }
   if (options.fallbackHtml) html = html.replace(/<body\b[^>]*>/i, match => `${match}\n<noscript>${options.fallbackHtml}</noscript>`);
   const headers = new Headers(asset.headers);

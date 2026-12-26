@@ -1,4 +1,4 @@
-import { categoryPath, fetchRows, makeDescription, notFound, parseIdFromSlug, promptPath, redirectToCanonical, serveSeoPage, temporaryError } from "../_shared/seo.js";
+import { categoryPath, fetchRows, makeDescription, notFound, parseIdFromSlug, promptPath, redirectToCanonical, renderPromptListHtml, serveSeoPage, temporaryError } from "../_shared/seo.js";
 import { getCategoryGuide } from "../_shared/category-guides.js";
 
 export async function onRequestGet(context) {
@@ -55,7 +55,9 @@ export async function onRequestGet(context) {
     const g = getCategoryGuide(category.name);
     const guideHtml = `<section class="cat-guide-box" id="categoryGuideBox" aria-label="Category prompting guide"><div class="cat-guide-grid"><div class="cat-guide-col"><span class="cat-guide-badge">ENGLISH GUIDE</span><h2>${escapeHtml(g.enTitle)}</h2><p>${escapeHtml(g.enIntro)}</p><p class="cat-guide-specs"><strong>Best Ratio:</strong> ${escapeHtml(g.ratio)} · <strong>Lighting:</strong> ${escapeHtml(g.lighting)}</p><ul>${g.enTips.map(t => `<li>${escapeHtml(t)}</li>`).join("")}</ul></div><div class="cat-guide-col"><span class="cat-guide-badge">हिन्दी गाइड</span><h2>${escapeHtml(g.hiTitle)}</h2><p>${escapeHtml(g.hiIntro)}</p><ul>${g.hiTips.map(t => `<li>${escapeHtml(t)}</li>`).join("")}</ul><a class="cat-guide-link" href="/guides">Read all 10 English &amp; Hindi AI Editing Guides →</a></div></div></section>`;
     const fallbackHtml = `<main><h1>${escapeHtml(category.name)} AI Prompts</h1><p>${escapeHtml(description)}</p>${guideHtml}<section>${cards}</section></main>`;
-    return await serveSeoPage(context, "/category.html", { title, description, canonical: `https://aiartistcraft.com${canonical}`, type: "website", schema, schemaId: "categorySchema" }, { fallbackHtml, categoryGuideHtml: guideHtml, categoryHeading: category.name, categoryDesc: description });
+    const visibleCardsHtml = renderPromptListHtml(prompts.slice(0, 24));
+    const stateText = prompts.length ? `Showing 1–${Math.min(24, prompts.length)} of ${prompts.length} prompts` : "No published prompts are linked to this category yet.";
+    return await serveSeoPage(context, "/category.html", { title, description, canonical: `https://aiartistcraft.com${canonical}`, type: "website", schema, schemaId: "categorySchema" }, { fallbackHtml, categoryGuideHtml: guideHtml, categoryHeading: category.name, categoryDesc: description, categoryCardsHtml: visibleCardsHtml, categoryStateText: stateText });
   } catch (error) {
     console.error("Category SEO route failed", error);
     return temporaryError();

@@ -1,1 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#26a06b"/><stop offset="1" stop-color="#15645a"/></linearGradient><pattern id="p" width="64" height="64" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="2" fill="#fff" opacity=".18"/></pattern></defs><rect width="900" height="520" rx="35" fill="url(#g)"/><rect width="900" height="520" rx="35" fill="url(#p)"/><circle cx="740" cy="95" r="170" fill="#fff" opacity=".12"/><circle cx="140" cy="440" r="200" fill="#fff" opacity=".1"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-label="Sapua 9:16 AI Video Prompts illustration">
+  <defs>
+    <linearGradient id="ts-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1ca072"/>
+      <stop offset="55%" stop-color="#127a66"/>
+      <stop offset="100%" stop-color="#0d5250"/>
+    </linearGradient>
+    <radialGradient id="ts-glow" cx="76%" cy="28%" r="48%">
+      <stop offset="0%" stop-color="#a8ffd6" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#a8ffd6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="360" rx="28" fill="url(#ts-bg)"/>
+  <rect width="640" height="360" rx="28" fill="url(#ts-glow)"/>
+  <circle cx="96" cy="312" r="145" fill="#ffffff" opacity="0.06"/>
+  <!-- Left filmstrip cards -->
+  <rect x="44" y="64" width="128" height="228" rx="18" fill="#ffffff" opacity="0.14" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2" transform="rotate(-7 108 178)"/>
+  <rect x="150" y="54" width="142" height="252" rx="20" fill="#ffffff" opacity="0.92" stroke="#d5f9e6" stroke-width="3"/>
+  <!-- Video viewport -->
+  <rect x="164" y="68" width="114" height="172" rx="12" fill="#0f5c4e"/>
+  <!-- Cute stylized snake/character silhouette -->
+  <path d="M221 218 C221 176 244 166 238 142 C233 122 209 118 202 134 C196 149 212 162 216 176 C220 190 194 202 198 220" fill="none" stroke="#64e69a" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="218" cy="128" r="24" fill="#64e69a"/>
+  <circle cx="210" cy="123" r="6" fill="#ffffff"/>
+  <circle cx="228" cy="123" r="6" fill="#ffffff"/>
+  <circle cx="211" cy="123" r="2.8" fill="#0f332c"/>
+  <circle cx="229" cy="123" r="2.8" fill="#0f332c"/>
+  <path d="M210 137 Q219 144 228 137" fill="none" stroke="#0f332c" stroke-width="3" stroke-linecap="round"/>
+  <!-- Play badge -->
+  <circle cx="221" cy="204" r="18" fill="#ffffff" opacity="0.95"/>
+  <path d="M216 195 L231 204 L216 213 Z" fill="#127a66"/>
+  <!-- Ratio pill -->
+  <rect x="176" y="254" width="44" height="18" rx="9" fill="#d8f8e7"/>
+  <text x="198" y="267" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="10" font-weight="800" fill="#127a66">9:16</text>
+  <rect x="226" y="254" width="44" height="18" rx="9" fill="#127a66"/>
+  <text x="248" y="267" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="10" font-weight="700" fill="#ffffff">10s</text>
+  <rect x="176" y="280" width="90" height="8" rx="4" fill="#c7e8d8"/>
+  <!-- Right editorial typography & motion lines -->
+  <rect x="336" y="88" width="136" height="28" rx="14" fill="#ffffff" opacity="0.18"/>
+  <text x="404" y="106" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="700" fill="#e9fff4" letter-spacing="1.4">GOOGLE FLOW</text>
+  <text x="336" y="166" font-family="Poppins, Arial, sans-serif" font-size="40" font-weight="800" fill="#ffffff">Sapua</text>
+  <text x="336" y="206" font-family="Poppins, Arial, sans-serif" font-size="24" font-weight="600" fill="#c8ffe4">Video Prompts</text>
+  <rect x="336" y="226" width="234" height="4" rx="2" fill="#ffffff" opacity="0.28"/>
+  <rect x="336" y="242" width="186" height="4" rx="2" fill="#ffffff" opacity="0.18"/>
+  <!-- Sparkles -->
+  <path d="M560 72 Q564 90 582 94 Q564 98 560 116 Q556 98 538 94 Q556 90 560 72 Z" fill="#fff7c9"/>
+  <path d="M582 260 Q585 272 597 275 Q585 278 582 290 Q579 278 567 275 Q579 272 582 260 Z" fill="#ffffff" opacity="0.75"/>
+</svg>

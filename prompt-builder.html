@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Free interactive AI Prompt Builder for Gemini, ChatGPT, and Google Flow. Build structured photo editing and video prompts with exact face identity lock, lighting, lens, and aspect ratio controls.">
+<link rel="canonical" href="https://aiartistcraft.com/prompt-builder">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI Artist Craft">
+<meta property="og:title" content="Interactive AI Prompt Builder (Gemini, ChatGPT &amp; Flow) | AI Artist Craft">
+<meta property="og:description" content="Customize subject, outfit, location, lighting, lens, and aspect ratio to build crisp copy-paste AI photo and video prompts in English and Hindi.">
+<meta property="og:url" content="https://aiartistcraft.com/prompt-builder">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#6959cb">
+<title>Interactive AI Prompt Builder | AI Artist Craft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=76">
+<link rel="stylesheet" href="/prompt-builder.css?v=1">
+<link rel="stylesheet" href="/creator-card.css?v=1">
+<link rel="stylesheet" href="/site-header-nav.css?v=108">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"AI Artist Craft Prompt Builder","url":"https://aiartistcraft.com/prompt-builder","applicationCategory":"DesignApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Interactive free prompt builder for Gemini photo editing, ChatGPT image editing, and Google Flow video generation."}
+</script>
+</head>
+<body>
+<header class="home-topbar">
+  <a class="home-topbar-brand" href="/" aria-label="AI Artist Craft home"><span class="home-brand-mark">A</span><span><strong>AI Artist<span>Craft</span></strong><small>AI PHOTO &amp; VIDEO PROMPTS</small></span></a>
+  <div class="site-controls" aria-label="Website display settings">
+    <button type="button" id="themeToggle" class="site-control theme-control" aria-label="Toggle dark mode" title="Toggle dark mode">◐</button>
+  </div>
+</header>
+
+<main class="pb-main">
+  <section class="pb-hero">
+    <span class="pb-eyebrow">FREE CREATIVE TOOL</span>
+    <h1>Interactive AI Prompt Builder</h1>
+    <p>Build clean, structured 6-part prompts tailored for Google Gemini, ChatGPT, and Google Flow. Choose your subject, fabric textures, lighting, camera lens, and aspect ratio — then copy your custom prompt in English, हिन्दी, or both.</p>
+  </section>
+
+  <section class="pb-workspace" aria-label="Prompt builder controls and live output">
+    <div class="pb-card">
+      <h2>1. Customize Your Prompt</h2>
+      <div class="pb-grid">
+        <div class="pb-field pb-full">
+          <label>Prompt Type</label>
+          <div class="pb-segmented" role="group" aria-label="Choose prompt type">
+            <button type="button" class="pb-seg-btn active" data-pb-type="photo">Photo Editing (Gemini / ChatGPT)</button>
+            <button type="button" class="pb-seg-btn" data-pb-type="video">Video Clip (Google Flow / Veo)</button>
+          </div>
+        </div>
+
+        <div class="pb-field pb-full">
+          <label for="pbSubject">Subject / Scene Preset</label>
+          <select id="pbSubject">
+            <option value="portrait">Solo Portrait</option>
+            <option value="saree">Traditional Indian Saree</option>
+            <option value="couple">Couple Portrait (2 Reference Photos)</option>
+            <option value="wedding">Wedding / Bridal Portrait</option>
+            <option value="birthday">Birthday Celebration</option>
+            <option value="baby">Baby Portrait</option>
+            <option value="fashion">Studio / Streetwear Fashion</option>
+            <option value="travel">Travel Landmark</option>
+            <option value="product">Product Showcase</option>
+            <option value="sapua">Sapua-Style 3D Character Video</option>
+          </select>
+        </div>
+
+        <div class="pb-field pb-full">
+          <label for="pbOutfit">Outfit, Fabric &amp; Color Details</label>
+          <input id="pbOutfit" type="text" maxlength="240" placeholder="e.g. deep maroon Banarasi silk saree with antique gold border">
+        </div>
+
+        <div class="pb-field pb-full">
+          <label for="pbSetting">Location / Background Environment</label>
+          <input id="pbSetting" type="text" maxlength="240" placeholder="e.g. carved sandstone arches at sunset with soft depth">
+        </div>
+
+        <div class="pb-field">
+          <label for="pbLighting">Lighting Setup</label>
+          <select id="pbLighting">
+            <option value="golden hour late-afternoon sunlight with soft warm rim light along shoulders and hair">Golden Hour Rim Light</option>
+            <option value="soft diffused morning window light with gentle natural shadows">Soft Window Daylight</option>
+            <option value="balanced studio softbox key light with clean catchlights in the eyes">Studio Softbox</option>
+            <option value="warm festive fairy lights and glowing chandelier bokeh">Warm Festive Lights</option>
+            <option value="dramatic sculpted side lighting with rich editorial contrast">Dramatic Side Light</option>
+            <option value="cool blue-hour city twilight balanced with warm tungsten storefront glow">Blue Hour City Glow</option>
+            <option value="even overcast outdoor daylight with calm true-to-life skin tones">Overcast Natural Light</option>
+          </select>
+        </div>
+
+        <div class="pb-field">
+          <label for="pbCamera">Lens &amp; Camera Style</label>
+          <select id="pbCamera">
+            <option value="shot on an 85mm portrait lens with creamy shallow depth of field">85mm Portrait Bokeh</option>
+            <option value="shot on a 50mm lens at eye level with natural perspective">50mm Natural Eye-Level</option>
+            <option value="shot on a 35mm documentary lens capturing candid environmental context">35mm Documentary Candid</option>
+            <option value="shot on a 24mm wide-angle lens with expansive architectural scenery">24mm Wide Scenic</option>
+            <option value="smooth slow camera push-in with natural motion blur and steady framing">Smooth Push-In (Video)</option>
+            <option value="gentle low-angle tracking shot moving steadily with the subject">Low-Angle Tracking (Video)</option>
+          </select>
+        </div>
+
+        <div class="pb-field pb-full">
+          <label for="pbMood">Expression / Motion Mood</label>
+          <select id="pbMood">
+            <option value="a gentle, relaxed natural smile looking toward the camera">Gentle Natural Smile</option>
+            <option value="a poised, confident editorial expression with relaxed shoulders">Confident Editorial</option>
+            <option value="a candid joyful laugh caught naturally mid-moment">Candid Joyful Moment</option>
+            <option value="a serene, timeless gaze looking slightly off-camera">Serene Off-Camera Gaze</option>
+            <option value="lively expressive reactions with playful natural movement">Playful &amp; Expressive (Video)</option>
+          </select>
+        </div>
+
+        <div class="pb-field pb-full">
+          <label>Aspect Ratio</label>
+          <div class="pb-segmented" role="group" aria-label="Choose aspect ratio">
+            <button type="button" class="pb-seg-btn active" data-pb-ratio="4:5">4:5</button>
+            <button type="button" class="pb-seg-btn" data-pb-ratio="9:16">9:16</button>
+            <button type="button" class="pb-seg-btn" data-pb-ratio="2:3">2:3</button>
+            <button type="button" class="pb-seg-btn" data-pb-ratio="1:1">1:1</button>
+            <button type="button" class="pb-seg-btn" data-pb-ratio="16:9">16:9</button>
+          </div>
+        </div>
+
+        <div class="pb-field" id="pbDurationWrap" hidden>
+          <label for="pbDuration">Video Duration</label>
+          <select id="pbDuration">
+            <option value="5 seconds">5 seconds</option>
+            <option value="8 seconds" selected>8 seconds</option>
+            <option value="10 seconds">10 seconds</option>
+          </select>
+        </div>
+
+        <div class="pb-field pb-full">
+          <label for="pbExtra">Optional Custom Detail</label>
+          <input id="pbExtra" type="text" maxlength="200" placeholder="e.g. holding a small brass diya, subtle film grain, leave headroom for text">
+        </div>
+
+        <div class="pb-field pb-full">
+          <label>Output Language</label>
+          <div class="pb-segmented" role="group" aria-label="Choose prompt output language">
+            <button type="button" class="pb-seg-btn active" data-pb-lang="en">English</button>
+            <button type="button" class="pb-seg-btn" data-pb-lang="hi">हिन्दी</button>
+            <button type="button" class="pb-seg-btn" data-pb-lang="both">Both</button>
+          </div>
+        </div>
+
+        <div class="pb-field pb-full">
+          <div class="pb-toggles">
+            <label class="pb-check">
+              <input id="pbIdentity" type="checkbox" checked>
+              <span><strong>Lock Exact Reference Identity</strong>Instructs the AI tool to preserve your face, hairline, age, and skin tone.</span>
+            </label>
+            <label class="pb-check">
+              <input id="pbNatural" type="checkbox" checked>
+              <span><strong>Natural Texture &amp; Realism Guard</strong>Requests real skin pores and fabric creases instead of waxy buzzwords like "16K masterpiece".</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pb-card pb-output-sticky">
+      <h2>2. Your Custom Prompt</h2>
+      <div class="pb-ratio-badge" id="pbRatioBadge">4:5 Portrait · Instagram feed posts &amp; saree portraits</div>
+      <textarea id="pbOutput" class="pb-output-box" readonly aria-label="Generated AI prompt"></textarea>
+      <div class="pb-meta-bar">
+        <span id="pbWordCount">0 words</span>
+        <span>Editable after pasting in Gemini / ChatGPT / Flow</span>
+      </div>
+      <div class="pb-actions">
+        <button type="button" id="pbCopyBtn" class="pb-btn-primary">Copy Prompt</button>
+        <button type="button" id="pbRandomBtn" class="pb-btn-secondary">Randomize Idea</button>
+        <button type="button" id="pbResetBtn" class="pb-btn-secondary">Reset</button>
+      </div>
+      <div id="pbStatus" class="pb-status" role="status" aria-live="polite"></div>
+
+      <div class="pb-anatomy">
+        <h3>6-Part Structure Breakdown</h3>
+        <ul class="pb-anatomy-list" id="pbAnatomyList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-edu" aria-label="How to get better results with the Prompt Builder">
+    <article class="pb-card">
+      <h2>Why Structured Prompts Outperform One-Line Requests</h2>
+      <p>Short prompts like <em>"make my photo cinematic"</em> force AI models to guess your camera distance, light temperature, clothing texture, and face fidelity. That is why results often look plastic or swap out your facial structure.</p>
+      <p>This builder organizes every output into the same reliable six-part framework used across our <a href="/guides/gemini-photo-editing-guide">Gemini Photo Editing Guide</a>: format ratio, reference identity lock, expression and pose, specific fabric textures, grounded background depth, and physically consistent lighting.</p>
+      <ul>
+        <li><strong>Change one detail at a time:</strong> Once a portrait looks close to your face, reuse the exact structure and tweak only the outfit color or location.</li>
+        <li><strong>Skip CGI buzzwords:</strong> Natural words like <em>"skin pores"</em>, <em>"matte cotton creases"</em>, and <em>"85mm soft depth"</em> consistently beat stacked "8K ultra masterpiece" tags.</li>
+        <li><strong>Match lighting to your reference:</strong> Warm outdoor portraits blend best when your original selfie was also shot in soft daylight.</li>
+      </ul>
+    </article>
+
+    <article class="pb-card">
+      <h2>Step-by-Step Tips (हिन्दी में)</h2>
+      <p>अगर आप बार-बार कॉपी-पेस्ट प्रॉम्प्ट में बदलाव करके थक गए हैं, तो इस टूल से 10 सेकंड में अपना कस्टम प्रॉम्प्ट तैयार कर सकते हैं। ऊपर सब्जेक्ट, कपड़े, लोकेशन, रोशनी और सही रेशियो चुनें, फिर <strong>Copy Prompt</strong> दबाकर Gemini, ChatGPT या Google Flow में पेस्ट करें।</p>
+      <ul>
+        <li><strong>Instagram पोस्ट और साड़ी पोर्ट्रेट:</strong> हमेशा <code>4:5</code> चुनें ताकि पूरा आउटफ़िट और चेहरा साफ़ दिखे।</li>
+        <li><strong>Reels, Shorts और Sapua वीडियो:</strong> <code>9:16</code> और <code>8–10 seconds</code> चुनें और चेहरे के पास पर्याप्त जगह रखें।</li>
+        <li><strong>सफ़ाई और सुरक्षा:</strong> केवल अपनी या सहमति से ली गई तस्वीरें ही अपलोड करें। पढ़ें: <a href="/guides/responsible-ai-photo-editing-checklist">Responsible AI Checklist</a>।</li>
+      </ul>
+      <p>और भी उदाहरण देखने के लिए <a href="/all-prompts">All Photo Prompts</a> और <a href="/guides">10 Step-by-Step Guides</a> देखें।</p>
+    </article>
+  </section>
+</main>
+
+<footer id="footer">
+  <div class="footer-grid">
+    <div class="footer-brand-column"><a class="footer-logo" href="/">AI Artist<span>Craft</span></a><p>Free AI photo editing prompts, interactive prompt builder, and practical guides.</p></div>
+    <div class="footer-info-column"><h3>Information</h3><div id="footerInfoLinks"><a href="/guides">Guides</a><a href="/prompt-builder">Prompt Builder</a><a href="/page?slug=about">About Us</a><a href="/page?slug=contact">Contact Us</a><a href="/page?slug=privacy">Privacy Policy</a><a href="/page?slug=terms">Terms &amp; Conditions</a></div></div>
+    <div class="footer-support-column"><h3>Support</h3><div id="footerSupportLinks"><a href="/page?slug=disclaimer">Disclaimer</a><a href="/page?slug=dmca">DMCA</a><a href="/page?slug=contact#complaint">Complaint / Suggestion</a><a href="/page?slug=contact">Contact Us</a></div><a id="footerEmailLink" class="footer-email-link" href="/page?slug=contact">Email us</a></div>
+    <div class="footer-follow-column"><h3>Follow Us</h3><div id="footerSocialLinks"><span class="footer-social-empty">Social links will appear here.</span></div></div>
+  </div>
+  <div class="copyright">© <span id="detailYear"></span> AI Artist Craft. All rights reserved.</div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/supabase-config.js"></script>
+<script src="/category-utils.js?v=83"></script>
+<script src="/prompt-footer.js?v=110"></script>
+<script src="/prompt-builder.js?v=1"></script>
+<script src="/site-header-nav.js?v=110"></script>
+<script src="/categories.js?v=83"></script>
+</body>
+</html>

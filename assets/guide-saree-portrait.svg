@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="340" viewBox="0 0 800 340" role="img" aria-label="Anatomy of an authentic Indian saree AI portrait prompt">
+  <rect width="800" height="340" rx="22" fill="#fff5f2" stroke="#f0d3ca" stroke-width="2"/>
+  <text x="40" y="46" font-family="Poppins, Arial, sans-serif" font-size="22" font-weight="800" fill="#591c2b">Anatomy of a Realistic Saree Portrait Prompt</text>
+
+  <!-- Stylized portrait silhouette -->
+  <rect x="52" y="76" width="184" height="226" rx="18" fill="#8b263e"/>
+  <circle cx="144" cy="134" r="32" fill="#f7d8c6"/>
+  <path d="M98 292 L112 192 Q144 176 176 192 L190 292 Z" fill="#c93657"/>
+  <path d="M112 192 L166 292" stroke="#f2c96b" stroke-width="10"/>
+  <path d="M104 282 H184" stroke="#f2c96b" stroke-width="6"/>
+  <circle cx="144" cy="128" r="3.5" fill="#9b1d35"/>
+  <circle cx="110" cy="144" r="5" fill="#f2c96b"/>
+  <circle cx="178" cy="144" r="5" fill="#f2c96b"/>
+
+  <!-- Callout cards -->
+  <g font-family="Poppins, Arial, sans-serif">
+    <rect x="276" y="76" width="484" height="48" rx="12" fill="#fff" stroke="#f0d3ca"/>
+    <text x="296" y="105" font-size="13.5" fill="#4f1c29"><tspan font-weight="800" fill="#9c2745">1. Fabric &amp; Drape:</tspan>  Banarasi silk, georgette, organza + neat pallu pleats</text>
+
+    <rect x="276" y="136" width="484" height="48" rx="12" fill="#fff" stroke="#f0d3ca"/>
+    <text x="296" y="165" font-size="13.5" fill="#4f1c29"><tspan font-weight="800" fill="#9c2745">2. Border &amp; Shade:</tspan>  Deep maroon + antique gold zari (avoid neon red)</text>
+
+    <rect x="276" y="196" width="484" height="48" rx="12" fill="#fff" stroke="#f0d3ca"/>
+    <text x="296" y="225" font-size="13.5" fill="#4f1c29"><tspan font-weight="800" fill="#9c2745">3. Balanced Jewelry:</tspan>  Medium gold jhumkas, glass bangles, tiny bindi</text>
+
+    <rect x="276" y="256" width="484" height="48" rx="12" fill="#fff" stroke="#f0d3ca"/>
+    <text x="296" y="285" font-size="13.5" fill="#4f1c29"><tspan font-weight="800" fill="#9c2745">4. Setting &amp; Lens:</tspan>  Sandstone arches, warm afternoon light, 85mm bokeh</text>
+  </g>
+</svg>

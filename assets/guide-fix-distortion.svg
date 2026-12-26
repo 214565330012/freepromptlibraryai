@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" role="img" aria-label="Troubleshooting chart mapping AI photo glitches to prompt fixes">
+  <rect width="800" height="360" rx="22" fill="#f7f5ff" stroke="#dcd6f5" stroke-width="2"/>
+  <text x="40" y="46" font-family="Poppins, Arial, sans-serif" font-size="22" font-weight="800" fill="#231e42">AI Photo Glitch → Exact Prompt Fix Map</text>
+
+  <g font-family="Poppins, Arial, sans-serif" font-size="13">
+    <rect x="40" y="74" width="220" height="40" rx="10" fill="#3a3260"/>
+    <rect x="272" y="74" width="236" height="40" rx="10" fill="#3a3260"/>
+    <rect x="520" y="74" width="240" height="40" rx="10" fill="#3a3260"/>
+    <text x="150" y="99" text-anchor="middle" font-weight="700" fill="#fff">Glitch You See</text>
+    <text x="390" y="99" text-anchor="middle" font-weight="700" fill="#fff">Likely Cause</text>
+    <text x="640" y="99" text-anchor="middle" font-weight="700" fill="#fff">Line to Add / Change</text>
+
+    <rect x="40" y="126" width="220" height="46" rx="10" fill="#fff" stroke="#e4dff5"/>
+    <rect x="272" y="126" width="236" height="46" rx="10" fill="#fff" stroke="#e4dff5"/>
+    <rect x="520" y="126" width="240" height="46" rx="10" fill="#eefbf4" stroke="#b5e7cc"/>
+    <text x="54" y="154" font-weight="700" fill="#2b2448">Waxy / Plastic Skin</text>
+    <text x="286" y="154" fill="#5b5476">"8K / flawless" buzzwords</text>
+    <text x="534" y="154" font-weight="600" fill="#17613f">Natural skin pores &amp; texture</text>
+
+    <rect x="40" y="182" width="220" height="46" rx="10" fill="#fff" stroke="#e4dff5"/>
+    <rect x="272" y="182" width="236" height="46" rx="10" fill="#fff" stroke="#e4dff5"/>
+    <rect x="520" y="182" width="240" height="46" rx="10" fill="#eefbf4" stroke="#b5e7cc"/>
+    <text x="54" y="210" font-weight="700" fill="#2b2448">Extra / Odd Fingers</text>
+    <text x="286" y="210" fill="#5b5476">Complex intertwined poses</text>
+    <text x="534" y="210" font-weight="600" fill="#17613f">Relaxed hands at sides</text>
+
+    <rect x="40" y="238" width="220" height="46" rx="10" fill="#fff" stroke="#e4dff5"/>
+    <rect x="272" y="238" width="236" height="46" rx="10" fill="#fff" stroke="#e4dff5"/>
+    <rect x="520" y="238" width="240" height="46" rx="10" fill="#eefbf4" stroke="#b5e7cc"/>
+    <text x="54" y="266" font-weight="700" fill="#2b2448">Looks "Pasted On"</text>
+    <text x="286" y="266" fill="#5b5476">Mismatched light colors</text>
+    <text x="534" y="266" font-weight="600" fill="#17613f">Match rim light to sunset</text>
+
+    <rect x="40" y="294" width="220" height="46" rx="10" fill="#fff" stroke="#e4dff5"/>
+    <rect x="272" y="294" width="236" height="46" rx="10" fill="#fff" stroke="#e4dff5"/>
+    <rect x="520" y="294" width="240" height="46" rx="10" fill="#eefbf4" stroke="#b5e7cc"/>
+    <text x="54" y="322" font-weight="700" fill="#2b2448">Garbled Poster Text</text>
+    <text x="286" y="322" fill="#5b5476">Long unquoted text</text>
+    <text x="534" y="322" font-weight="600" fill="#17613f">Use quotes or add in Canva</text>
+  </g>
+</svg>

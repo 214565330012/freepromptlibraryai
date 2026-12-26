@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="330" viewBox="0 0 800 330" role="img" aria-label="6-point safety, privacy and consent checklist for responsible AI photo editing">
+  <rect width="800" height="330" rx="22" fill="#f3f9ff" stroke="#c8ddf5" stroke-width="2"/>
+  <text x="40" y="46" font-family="Poppins, Arial, sans-serif" font-size="22" font-weight="800" fill="#183254">6-Point Responsible AI Editing Checklist</text>
+
+  <g font-family="Poppins, Arial, sans-serif">
+    <rect x="40" y="76" width="228" height="106" rx="14" fill="#fff" stroke="#cfe0f5"/>
+    <text x="58" y="108" font-size="15" font-weight="800" fill="#1c64b0">1. Get Consent</text>
+    <text x="58" y="134" font-size="12.5" fill="#415a78">Only edit your own photos</text>
+    <text x="58" y="152" font-size="12.5" fill="#415a78">or ask clear permission first.</text>
+
+    <rect x="286" y="76" width="228" height="106" rx="14" fill="#fff" stroke="#cfe0f5"/>
+    <text x="304" y="108" font-size="15" font-weight="800" fill="#1c64b0">2. Protect Kids</text>
+    <text x="304" y="134" font-size="12.5" fill="#415a78">Keep schools, names &amp;</text>
+    <text x="304" y="152" font-size="12.5" fill="#415a78">addresses out of prompts.</text>
+
+    <rect x="532" y="76" width="228" height="106" rx="14" fill="#fff" stroke="#cfe0f5"/>
+    <text x="550" y="108" font-size="15" font-weight="800" fill="#1c64b0">3. No ID Documents</text>
+    <text x="550" y="134" font-size="12.5" fill="#415a78">Never upload Aadhaar, PAN,</text>
+    <text x="550" y="152" font-size="12.5" fill="#415a78">cards, QR codes, or bills.</text>
+
+    <rect x="40" y="200" width="228" height="106" rx="14" fill="#fff" stroke="#cfe0f5"/>
+    <text x="58" y="232" font-size="15" font-weight="800" fill="#17785c">4. Don't Mislead</text>
+    <text x="58" y="258" font-size="12.5" fill="#415a78">Avoid presenting AI scenes</text>
+    <text x="58" y="276" font-size="12.5" fill="#415a78">as real news or proof.</text>
+
+    <rect x="286" y="200" width="228" height="106" rx="14" fill="#fff" stroke="#cfe0f5"/>
+    <text x="304" y="232" font-size="15" font-weight="800" fill="#17785c">5. Respect Rights</text>
+    <text x="304" y="258" font-size="12.5" fill="#415a78">Never strip watermarks or</text>
+    <text x="304" y="276" font-size="12.5" fill="#415a78">clone protected logos.</text>
+
+    <rect x="532" y="200" width="228" height="106" rx="14" fill="#fff" stroke="#cfe0f5"/>
+    <text x="550" y="232" font-size="15" font-weight="800" fill="#17785c">6. Label AI Edits</text>
+    <text x="550" y="258" font-size="12.5" fill="#415a78">Toggle "AI-generated" when</text>
+    <text x="550" y="276" font-size="12.5" fill="#415a78">sharing on social media.</text>
+  </g>
+</svg>

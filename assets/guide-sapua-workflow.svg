@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" role="img" aria-label="4-step workflow diagram for creating consistent Sapua 9:16 videos in Google Flow">
+  <rect width="800" height="360" rx="22" fill="#effbf4" stroke="#b9ebd0" stroke-width="2"/>
+  <text x="40" y="48" font-family="Poppins, Arial, sans-serif" font-size="22" font-weight="800" fill="#144d38">Sapua 9:16 Video Workflow (Google Flow)</text>
+  <text x="40" y="72" font-family="Poppins, Arial, sans-serif" font-size="13" fill="#3a6b56">Follow this sequence to keep the exact same character identity across multi-clip series</text>
+
+  <g font-family="Poppins, Arial, sans-serif">
+    <rect x="40" y="102" width="166" height="190" rx="16" fill="#16805c"/>
+    <text x="60" y="138" font-size="30" font-weight="800" fill="#baffdc">01</text>
+    <text x="60" y="172" font-size="16" font-weight="800" fill="#fff">Save Reference</text>
+    <text x="60" y="198" font-size="12" fill="#e5fff2">Download the</text>
+    <text x="60" y="216" font-size="12" fill="#e5fff2">exact Sapua</text>
+    <text x="60" y="234" font-size="12" fill="#e5fff2">character image</text>
+    <text x="60" y="252" font-size="12" fill="#e5fff2">for identity lock.</text>
+
+    <path d="M214 197 L228 197" stroke="#16805c" stroke-width="4" stroke-linecap="round"/>
+
+    <rect x="234" y="102" width="166" height="190" rx="16" fill="#136f63"/>
+    <text x="254" y="138" font-size="30" font-weight="800" fill="#bafff4">02</text>
+    <text x="254" y="172" font-size="16" font-weight="800" fill="#fff">Set Video Format</text>
+    <text x="254" y="198" font-size="12" fill="#e5fffc">Open Flow AI,</text>
+    <text x="254" y="216" font-size="12" fill="#e5fffc">choose 9:16</text>
+    <text x="254" y="234" font-size="12" fill="#e5fffc">vertical &amp; set</text>
+    <text x="254" y="252" font-size="12" fill="#e5fffc">8–10 seconds.</text>
+
+    <path d="M408 197 L422 197" stroke="#136f63" stroke-width="4" stroke-linecap="round"/>
+
+    <rect x="428" y="102" width="166" height="190" rx="16" fill="#1d5f7a"/>
+    <text x="448" y="138" font-size="30" font-weight="800" fill="#c7f0ff">03</text>
+    <text x="448" y="172" font-size="16" font-weight="800" fill="#fff">Paste Prompt</text>
+    <text x="448" y="198" font-size="12" fill="#ebf9ff">Lock green body,</text>
+    <text x="448" y="216" font-size="12" fill="#ebf9ff">yellow belly, eyes</text>
+    <text x="448" y="234" font-size="12" fill="#ebf9ff">&amp; change only</text>
+    <text x="448" y="252" font-size="12" fill="#ebf9ff">scene + action.</text>
+
+    <path d="M602 197 L616 197" stroke="#1d5f7a" stroke-width="4" stroke-linecap="round"/>
+
+    <rect x="622" y="102" width="138" height="190" rx="16" fill="#4f58a8"/>
+    <text x="642" y="138" font-size="30" font-weight="800" fill="#e0e4ff">04</text>
+    <text x="642" y="172" font-size="16" font-weight="800" fill="#fff">Edit &amp; Export</text>
+    <text x="642" y="198" font-size="12" fill="#f0f2ff">Add SFX, clean</text>
+    <text x="642" y="216" font-size="12" fill="#f0f2ff">cuts &amp; export</text>
+    <text x="642" y="234" font-size="12" fill="#f0f2ff">with AI label</text>
+    <text x="642" y="252" font-size="12" fill="#f0f2ff">when posting.</text>
+  </g>
+</svg>

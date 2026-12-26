@@ -1,4 +1,46 @@
-import { categoryPath, fetchRows, promptPath, sapuaPath } from "./_shared/seo.js";
+import {
+  categoryPath,
+  fetchRows,
+  promptPath,
+  renderCategoryDirectoryHtml,
+  renderPromptListHtml,
+  renderSapuaGridHtml,
+  sapuaPath,
+  setElementInnerHtmlById
+} from "./_shared/seo.js";
+
+function normalizeName(value) {
+  return String(value ?? "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function isPhotoPrompt(prompt) {
+  const type = normalizeName(prompt?.type || prompt?.prompt_type || "photo");
+  return type === "photo" || type === "image" || type === "photo prompt" || type.startsWith("photo ");
+}
+
+function isCelebrationCategoryName(name) {
+  const value = ` ${normalizeName(name)} `;
+  return ["birthday", "wedding", "festival", "engagement", "mehendi"].some(term => value.includes(` ${term} `));
+}
+
+function sameCategoryName(prompt, categoryName) {
+  const p = normalizeName(prompt?.category);
+  const c = normalizeName(categoryName);
+  return Boolean(p && c && (p === c || p === c.replace(/ prompt$/, "") || c === p.replace(/ prompt$/, "")));
+}
+
+function htmlResponse(html, sourceResponse, maxAge = 120) {
+  const headers = new Headers(sourceResponse.headers);
+  headers.set("Content-Type", "text/html; charset=utf-8");
+  headers.set("Cache-Control", `public, max-age=0, s-maxage=${maxAge}, stale-while-revalidate=600`);
+  headers.delete("Content-Length");
+  return new Response(html, { status: 200, headers });
+}
 
 const VALID_INFO_SLUGS = new Set(["about", "contact", "privacy", "terms", "disclaimer", "dmca"]);
 const PAGE_TITLES = {
@@ -136,12 +178,46 @@ export async function onRequest(context) {
   const path = url.pathname;
   const search = url.searchParams;
 
-  // 1. Legacy homepage & guides .html redirects
+  // 1. Legacy homepage & guides .html redirects + SSR homepage prompt grids
   if (path === "/index.html") {
     return redirect301(url, "/");
   }
+  if (path === "/" && method === "GET") {
+    const response = await context.next();
+    const contentType = response.headers.get("Content-Type") || "";
+    if (response.status !== 200 || !contentType.includes("text/html")) return response;
+    let html = await response.text();
+    try {
+      const [promptsRes, sapuaRes] = await Promise.allSettled([
+        fetchRows("prompts", "select=id,title,type,category,content_text,prompt_en,about_text,thumbnail_url,image_url&status=eq.published&order=sort_order.asc,id.desc&limit=60"),
+        fetchRows("sapua_items", "select=id,title,thumbnail_url,image_url&is_published=eq.true&order=sort_order.asc,id.asc&limit=12")
+      ]);
+      const prompts = promptsRes.status === "fulfilled" && Array.isArray(promptsRes.value) ? promptsRes.value : [];
+      const sapuaItems = sapuaRes.status === "fulfilled" && Array.isArray(sapuaRes.value) ? sapuaRes.value : [];
+      if (prompts.length) {
+        const photos = prompts.filter(isPhotoPrompt);
+        const videos = prompts.filter(p => !isPhotoPrompt(p));
+        html = setElementInnerHtmlById(html, "latestGrid", renderPromptListHtml(prompts.slice(0, 24), { newTag: true }));
+        html = setElementInnerHtmlById(html, "photoGrid", renderPromptListHtml(photos.slice(0, 12)));
+        if (videos.length) {
+          html = setElementInnerHtmlById(html, "videoGrid", renderPromptListHtml(videos.slice(0, 12)));
+        }
+      }
+      if (sapuaItems.length) {
+        html = setElementInnerHtmlById(html, "homeSapuaGrid", renderSapuaGridHtml(sapuaItems.slice(0, 8), "home"));
+      } else {
+        html = setElementInnerHtmlById(html, "homeSapuaGrid", '<p class="home-sapua-empty">Explore our Sapua video prompt collection on the <a href="/sapua">Sapua page</a>.</p>');
+      }
+    } catch (error) {
+      console.warn("Homepage SSR lookup failed:", error);
+    }
+    return htmlResponse(html, response);
+  }
   if (path === "/guides.html") {
     return redirect301(url, "/guides");
+  }
+  if (path === "/prompt-builder.html") {
+    return redirect301(url, "/prompt-builder");
   }
   if (path.startsWith("/guides/") && path.endsWith(".html")) {
     return redirect301(url, path.slice(0, -5));
@@ -191,10 +267,57 @@ export async function onRequest(context) {
     if (path === "/category.html") {
       return redirect301(url, `/category${url.search}`);
     }
+    if (!id && !slug && method === "GET") {
+      const response = await context.next();
+      const contentType = response.headers.get("Content-Type") || "";
+      if (response.status !== 200 || !contentType.includes("text/html")) return response;
+      let html = await response.text();
+      try {
+        const [cats, prompts] = await Promise.all([
+          fetchRows("prompt_categories", "select=id,name&is_published=eq.true&order=sort_order.asc,name.asc&limit=500"),
+          fetchRows("prompts", "select=id,category&status=eq.published&limit=1000")
+        ]);
+        const publishedIds = new Set((prompts || []).map(p => String(p.id)));
+        let links = [];
+        try {
+          links = await fetchRows("prompt_category_items", "select=category_id,prompt_id&limit=5000");
+        } catch (_) {
+          links = [];
+        }
+        const linkMap = new Map();
+        (links || []).forEach(l => {
+          const k = String(l.category_id);
+          if (!linkMap.has(k)) linkMap.set(k, new Set());
+          linkMap.get(k).add(String(l.prompt_id));
+        });
+        const entries = (cats || []).map(category => {
+          const linked = linkMap.get(String(category.id)) || new Set();
+          const count = [...linked].filter(pid => publishedIds.has(pid)).length || (prompts || []).filter(p => sameCategoryName(p, category.name)).length;
+          return { category, count };
+        }).filter(entry => entry.count > 0);
+        html = applyCanonicalAndMeta(
+          html,
+          "https://aiartistcraft.com/category",
+          "Browse AI Prompt Categories | AI Artist Craft",
+          "Explore published AI photo editing and video prompt categories on AI Artist Craft."
+        );
+        html = setElementInnerHtmlById(html, "categoryTitle", "Browse Categories");
+        html = setElementInnerHtmlById(html, "categoryDescription", "Choose a category to explore its published AI photo and video prompts.");
+        if (entries.length) {
+          html = setElementInnerHtmlById(html, "categoryPromptGrid", renderCategoryDirectoryHtml(entries));
+          html = setElementInnerHtmlById(html, "categoryPageState", "");
+        } else {
+          html = setElementInnerHtmlById(html, "categoryPageState", "No published categories are available right now.");
+        }
+      } catch (error) {
+        console.warn("Category directory SSR lookup failed:", error);
+      }
+      return htmlResponse(html, response);
+    }
     return context.next();
   }
 
-  // 4. Legacy /sapua and /sapua.html with ?id=
+  // 4. Legacy /sapua and /sapua.html with ?id= + SSR collection view
   if (path === "/sapua.html" || path === "/sapua") {
     const id = (search.get("id") || "").trim();
     if (id && /^\d+$/.test(id)) {
@@ -210,10 +333,27 @@ export async function onRequest(context) {
     if (path === "/sapua.html") {
       return redirect301(url, `/sapua${url.search}`);
     }
+    if (!id && method === "GET") {
+      const response = await context.next();
+      const contentType = response.headers.get("Content-Type") || "";
+      if (response.status !== 200 || !contentType.includes("text/html")) return response;
+      let html = await response.text();
+      try {
+        const items = await fetchRows("sapua_items", "select=id,title,thumbnail_url,image_url&is_published=eq.true&order=sort_order.asc,id.asc&limit=100");
+        if (Array.isArray(items) && items.length) {
+          html = setElementInnerHtmlById(html, "sapuaCollectionGrid", renderSapuaGridHtml(items, "collection"));
+        } else {
+          html = setElementInnerHtmlById(html, "sapuaCollectionGrid", '<p class="sapua-empty">No published Sapua video prompts are available yet.</p>');
+        }
+      } catch (error) {
+        console.warn("Sapua collection SSR lookup failed:", error);
+      }
+      return htmlResponse(html, response);
+    }
     return context.next();
   }
 
-  // 5. All Photo Prompts page (/all-prompts) — video prompts live on /sapua
+  // 5. All Photo Prompts page (/all-prompts) with SSR prompt cards
   if (path === "/all-prompts.html" || path === "/all-prompts") {
     const view = (search.get("view") || "").trim().toLowerCase();
     if (view === "video") {
@@ -225,22 +365,50 @@ export async function onRequest(context) {
     if (path === "/all-prompts.html") {
       return redirect301(url, view === "celebration" ? "/all-prompts?view=celebration" : "/all-prompts");
     }
-    if (view === "celebration") {
+    if (method === "GET") {
       const response = await context.next();
       const contentType = response.headers.get("Content-Type") || "";
-      if (response.status === 200 && contentType.includes("text/html") && method === "GET") {
-        const html = applyCanonicalAndMeta(
-          await response.text(),
+      if (response.status !== 200 || !contentType.includes("text/html")) return response;
+      let html = await response.text();
+      if (view === "celebration") {
+        html = applyCanonicalAndMeta(
+          html,
           "https://aiartistcraft.com/all-prompts?view=celebration",
           "All Celebration Prompts | AI Artist Craft",
           "Explore free AI birthday, baby birthday, wedding, festival, engagement and mehendi photo prompts."
         );
-        const headers = new Headers(response.headers);
-        headers.set("Content-Type", "text/html; charset=utf-8");
-        headers.delete("Content-Length");
-        return new Response(html, { status: 200, headers });
       }
-      return response;
+      try {
+        const prompts = await fetchRows("prompts", "select=id,title,type,category,content_text,prompt_en,about_text,thumbnail_url,image_url&status=eq.published&order=sort_order.asc,id.desc&limit=200");
+        let list = (prompts || []).filter(isPhotoPrompt);
+        if (view === "celebration") {
+          const cats = await fetchRows("prompt_categories", "select=id,name&is_published=eq.true&limit=500");
+          const celebCats = (cats || []).filter(c => isCelebrationCategoryName(c.name));
+          const celebNames = new Set(celebCats.map(c => normalizeName(c.name)));
+          let celebIds = new Set();
+          if (celebCats.length) {
+            const idList = celebCats.map(c => c.id).filter(v => /^\d+$/.test(String(v))).join(",");
+            if (idList) {
+              try {
+                const links = await fetchRows("prompt_category_items", `select=prompt_id&category_id=in.(${idList})&limit=2000`);
+                celebIds = new Set((links || []).map(x => String(x.prompt_id)));
+              } catch (_) {}
+            }
+          }
+          list = list.filter(item => celebIds.has(String(item.id)) || celebNames.has(normalizeName(item.category)));
+        }
+        const shown = list.slice(0, 24);
+        if (shown.length) {
+          html = setElementInnerHtmlById(html, "allPromptsGrid", renderPromptListHtml(shown));
+          html = setElementInnerHtmlById(html, "allPromptsCount", `Showing 1–${shown.length} of ${list.length} photo prompts`);
+        } else {
+          html = setElementInnerHtmlById(html, "allPromptsGrid", "");
+          html = setElementInnerHtmlById(html, "allPromptsCount", "No published photo prompts found.");
+        }
+      } catch (error) {
+        console.warn("All-prompts SSR lookup failed:", error);
+      }
+      return htmlResponse(html, response);
     }
     return context.next();
   }

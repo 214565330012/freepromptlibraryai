@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="340" viewBox="0 0 800 340" role="img" aria-label="Good versus weak reference photo diagram for preserving exact face identity">
+  <rect width="800" height="340" rx="22" fill="#f7f5ff" stroke="#dcd6f5" stroke-width="2"/>
+  <text x="40" y="46" font-family="Poppins, Arial, sans-serif" font-size="22" font-weight="800" fill="#231e42">Choosing a Reference Photo for Exact Face Match</text>
+
+  <!-- GOOD card -->
+  <rect x="40" y="72" width="346" height="236" rx="18" fill="#edfaf3" stroke="#7fd1a6" stroke-width="2"/>
+  <rect x="58" y="90" width="96" height="26" rx="13" fill="#1b8755"/>
+  <text x="106" y="108" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="800" fill="#fff">✓ BEST CHOICE</text>
+  <circle cx="132" cy="186" r="42" fill="#c7f0d9" stroke="#1b8755" stroke-width="3"/>
+  <circle cx="132" cy="176" r="15" fill="#1b8755"/>
+  <path d="M104 218 Q132 194 160 218" fill="#1b8755"/>
+  <g font-family="Poppins, Arial, sans-serif" font-size="13" fill="#1b4d37">
+    <text x="196" y="152" font-weight="700">Clear daylight, no filter</text>
+    <text x="196" y="180">Both eyes &amp; jaw visible</text>
+    <text x="196" y="208">Front or slight 3/4 angle</text>
+    <text x="196" y="236">Neutral background</text>
+    <text x="196" y="264">Natural skin texture</text>
+  </g>
+
+  <!-- AVOID card -->
+  <rect x="414" y="72" width="346" height="236" rx="18" fill="#fff1f2" stroke="#f2a2ab" stroke-width="2"/>
+  <rect x="432" y="90" width="84" height="26" rx="13" fill="#c43448"/>
+  <text x="474" y="108" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="800" fill="#fff">✕ AVOID</text>
+  <circle cx="506" cy="186" r="42" fill="#ffd6db" stroke="#c43448" stroke-width="3"/>
+  <path d="M482 162 L530 210 M530 162 L482 210" stroke="#c43448" stroke-width="5" stroke-linecap="round"/>
+  <g font-family="Poppins, Arial, sans-serif" font-size="13" fill="#6b1d28">
+    <text x="570" y="152" font-weight="700">Heavy beauty filters</text>
+    <text x="570" y="180">Sunglasses or face masks</text>
+    <text x="570" y="208">Extreme wide-angle distortion</text>
+    <text x="570" y="236">Dark, grainy night selfies</text>
+    <text x="570" y="264">Blurry motion shots</text>
+  </g>
+</svg>

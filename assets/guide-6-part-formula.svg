@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" role="img" aria-label="6-part AI photo editing prompt formula diagram">
+  <rect width="800" height="360" rx="22" fill="#f7f5ff" stroke="#dcd6f5" stroke-width="2"/>
+  <text x="40" y="48" font-family="Poppins, Arial, sans-serif" font-size="22" font-weight="800" fill="#231e42">The 6-Part AI Photo Prompt Formula</text>
+  <text x="40" y="72" font-family="Poppins, Arial, sans-serif" font-size="13" fill="#686284">Include all six building blocks so Gemini &amp; ChatGPT stay faithful to your photo</text>
+
+  <g font-family="Poppins, Arial, sans-serif">
+    <rect x="40" y="96" width="228" height="106" rx="16" fill="#5b78e8"/>
+    <text x="60" y="128" font-size="12" font-weight="800" fill="#dce5ff">STEP 01</text>
+    <text x="60" y="154" font-size="18" font-weight="800" fill="#ffffff">Format &amp; Ratio</text>
+    <text x="60" y="178" font-size="12.5" fill="#f0f4ff">e.g. Vertical 4:5 portrait</text>
+
+    <rect x="286" y="96" width="228" height="106" rx="16" fill="#7056c9"/>
+    <text x="306" y="128" font-size="12" font-weight="800" fill="#e5dcff">STEP 02</text>
+    <text x="306" y="154" font-size="18" font-weight="800" fill="#ffffff">Identity Lock</text>
+    <text x="306" y="178" font-size="12.5" fill="#f4f0ff">Keep exact face &amp; skin tone</text>
+
+    <rect x="532" y="96" width="228" height="106" rx="16" fill="#9a4eb8"/>
+    <text x="552" y="128" font-size="12" font-weight="800" fill="#f6dcff">STEP 03</text>
+    <text x="552" y="154" font-size="18" font-weight="800" fill="#ffffff">Pose &amp; Expression</text>
+    <text x="552" y="178" font-size="12.5" fill="#fbf0ff">Relaxed smile, hand placement</text>
+
+    <rect x="40" y="222" width="228" height="106" rx="16" fill="#c25294"/>
+    <text x="60" y="254" font-size="12" font-weight="800" fill="#ffe1f1">STEP 04</text>
+    <text x="60" y="280" font-size="18" font-weight="800" fill="#ffffff">Outfit &amp; Textures</text>
+    <text x="60" y="304" font-size="12.5" fill="#fff2f8">Silk, linen, zari, matte cotton</text>
+
+    <rect x="286" y="222" width="228" height="106" rx="16" fill="#3b8ea5"/>
+    <text x="306" y="254" font-size="12" font-weight="800" fill="#d9f4fc">STEP 05</text>
+    <text x="306" y="280" font-size="18" font-weight="800" fill="#ffffff">Environment &amp; Depth</text>
+    <text x="306" y="304" font-size="12.5" fill="#effbff">Café window, soft bokeh</text>
+
+    <rect x="532" y="222" width="228" height="106" rx="16" fill="#2c7a62"/>
+    <text x="552" y="254" font-size="12" font-weight="800" fill="#d4f7ea">STEP 06</text>
+    <text x="552" y="280" font-size="18" font-weight="800" fill="#ffffff">Lighting &amp; Lens</text>
+    <text x="552" y="304" font-size="12.5" fill="#edfff8">Golden hour, 85mm natural</text>
+  </g>
+</svg>

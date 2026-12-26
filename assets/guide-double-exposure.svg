@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="330" viewBox="0 0 800 330" role="img" aria-label="Layered double exposure portrait composition diagram">
+  <rect width="800" height="330" rx="22" fill="#f7f5ff" stroke="#dcd6f5" stroke-width="2"/>
+  <text x="40" y="46" font-family="Poppins, Arial, sans-serif" font-size="22" font-weight="800" fill="#231e42">How Double-Exposure Portraits Layer Together</text>
+
+  <g font-family="Poppins, Arial, sans-serif" text-anchor="middle">
+    <rect x="48" y="84" width="196" height="196" rx="18" fill="#e6e4f2" stroke="#c3bddb" stroke-width="2"/>
+    <circle cx="146" cy="154" r="38" fill="#918ab0"/>
+    <path d="M98 250 Q146 202 194 250 Z" fill="#918ab0"/>
+    <text x="146" y="299" font-size="13" font-weight="700" fill="#2b2448">1. Soft Background Portrait</text>
+
+    <text x="272" y="192" font-size="30" font-weight="800" fill="#6d56c9">+</text>
+
+    <rect x="300" y="84" width="196" height="196" rx="18" fill="#272d59"/>
+    <path d="M318 256 L364 176 L398 214 L434 156 L478 256 Z" fill="#708ee8"/>
+    <circle cx="440" cy="128" r="20" fill="#ffd9a0"/>
+    <text x="398" y="299" font-size="13" font-weight="700" fill="#2b2448">2. Crisp Foreground Scene</text>
+
+    <text x="524" y="192" font-size="30" font-weight="800" fill="#6d56c9">=</text>
+
+    <rect x="552" y="84" width="200" height="196" rx="18" fill="none" stroke="#6d56c9" stroke-width="3"/>
+    <rect x="552" y="84" width="200" height="196" rx="18" fill="#dfd9f7"/>
+    <circle cx="652" cy="150" r="46" fill="#5e52a3" opacity="0.4"/>
+    <path d="M582 260 L626 196 L652 222 L684 180 L724 260 Z" fill="#3a2e7a" opacity="0.88"/>
+    <circle cx="690" cy="134" r="14" fill="#ffe1b0"/>
+    <text x="652" y="299" font-size="13" font-weight="700" fill="#2b2448">3. Balanced Poster Blend</text>
+  </g>
+</svg>

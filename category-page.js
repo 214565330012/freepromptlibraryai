@@ -29,7 +29,7 @@
     if (window.FPLLazyLoad?.scan) window.FPLLazyLoad.scan(grid);
     state.innerHTML = matching.length
       ? `<div class="collection-count">Showing ${start + 1}–${Math.min(start + PAGE_SIZE, matching.length)} of ${matching.length} prompts</div><nav class="fpl-pagination" aria-label="Category pages">${Array.from({length:pages},(_,i)=>`<button type="button" data-page="${i+1}" class="${i+1===page?'active':''}" ${i+1===page?'aria-current="page"':''}>${i+1}</button>`).join('')}</nav>`
-      : 'આ કેટેગરીમાં હજી કોઈ પ્રકાશિત કાર્ડ જોડાયેલું નથી.';
+      : 'No published prompts are linked to this category yet.';
   }
   function drawDirectory(categories, linkMap, publishedIds, prompts) {
     title.textContent = 'Browse Categories';
@@ -84,7 +84,7 @@
       if (!category) {
         title.textContent = 'Category not found';
         desc.textContent = 'Choose a category from the current Admin categories.';
-        state.textContent = 'આ કેટેગરી Admin માં ઉપલબ્ધ નથી અથવા Publish કરેલી નથી.';
+        state.textContent = 'This category is not available or not published yet.';
         return;
       }
       title.textContent = category.name;

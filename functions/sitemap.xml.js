@@ -61,6 +61,7 @@ export async function onRequestGet() {
     add("/all-prompts?view=celebration");
     add("/category");
     add("/sapua");
+    add("/prompt-builder", "2026-12-26");
     add("/guides", "2026-12-25");
     for (const slug of GUIDE_SLUGS) {
       add(`/guides/${slug}`, "2026-12-25");

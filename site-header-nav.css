@@ -586,3 +586,10 @@
 :root[data-theme="dark"] .sapua-howto-box #sapuaHowToUse {color:#d0cce0!important;}
 :root[data-theme="dark"] .sapua-detail-topbar,
 :root[data-theme="dark"] .sapua-site-topbar {background:#1b1a2d!important;border-color:#38354f!important;}
+
+.sitewide-nav .site-nav-builder {
+  background:linear-gradient(115deg,#ec4899,#7c3aed);
+  border-color:#a855f7!important;
+  color:#fff;
+}
+.site-mobile-drawer .site-nav-builder {color:#c026d3!important;}

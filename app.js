@@ -370,7 +370,7 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
     // from stale Admin settings or legacy defaults.
     const core = [
       { label:'Sapua Video Prompt', url:'/sapua', match:item => /sapua|video prompts?/i.test(String(item.label)) || normalizeDestination(item)==='sapua.html' || normalizeDestination(item)==='/sapua' },
-      { label:'AI Story Prompt', url:'/story', match:item => /story/i.test(String(item.label)) || normalizeDestination(item)==='story.html' || normalizeDestination(item)==='/story' }
+      { label:'Prompt Builder', url:'/prompt-builder', match:item => /builder/i.test(String(item.label)) || normalizeDestination(item)==='/prompt-builder' }
     ];
     const used = new Set();
     const appendNavLink = (label, destination) => {
