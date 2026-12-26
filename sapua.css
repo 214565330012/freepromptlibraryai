@@ -1440,6 +1440,44 @@ body.sapua-site .sapua-notes-cols li {
   color: #ffffff !important;
 }
 
+/* Matching 220px collapsed preview + dead-center "See more" pill (matches prompt-glass-v3.css) */
+body.sapua-site #sapuaPromptText.prompt-is-collapsed {
+  display: block !important;
+  max-height: 220px !important;
+  height: auto !important;
+  overflow: hidden !important;
+  position: relative !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%) !important;
+  mask-image: linear-gradient(180deg, #000 62%, transparent 100%) !important;
+}
+body.sapua-site #sapuaPromptText.prompt-is-expanded {
+  max-height: none !important;
+  overflow: visible !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+body.sapua-site .sapua-prompt-see-more {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: max-content !important;
+  min-width: 140px !important;
+  margin: 14px auto 2px !important;
+  border-radius: 999px !important;
+  padding: 9px 26px !important;
+  background: linear-gradient(120deg, #1f1740, #4d35b8) !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  font: 700 13px Poppins, Arial, sans-serif !important;
+  cursor: pointer !important;
+  box-shadow: 0 8px 20px rgba(48, 34, 118, 0.28) !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+}
+body.sapua-site .sapua-prompt-see-more:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 11px 24px rgba(48, 34, 118, 0.36) !important;
+}
+
 @media (max-width: 900px) {
   body.sapua-site section.sapua-howto-box .how-grid,
   body.sapua-site #sapuaHowToSection .how-grid,
