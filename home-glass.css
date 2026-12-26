@@ -1,0 +1,1096 @@
+/* ==========================================================================
+   AI Artist Craft — Medium Color-Gradient Frosted Glass Theme
+   Scoped strictly to:
+     - Home Page (body.home-page)
+     - See All Prompts (body.all-prompts-page)
+   Bold readable typography + clearly visible medium blue/violet/pink glass.
+   ========================================================================== */
+
+/* ---------- 1. Ambient Medium Mesh Background ---------- */
+body.home-page,
+body.all-prompts-page {
+  min-height: 100vh;
+  background-color: #ebefff;
+  background-image:
+    radial-gradient(ellipse 60% 46% at 6% 4%, rgba(86, 128, 255, 0.44) 0%, rgba(86, 128, 255, 0) 68%),
+    radial-gradient(ellipse 56% 48% at 95% 12%, rgba(176, 108, 255, 0.40) 0%, rgba(176, 108, 255, 0) 68%),
+    radial-gradient(ellipse 48% 40% at 86% 52%, rgba(242, 104, 180, 0.30) 0%, rgba(242, 104, 180, 0) 70%),
+    radial-gradient(ellipse 56% 44% at 14% 72%, rgba(88, 170, 255, 0.32) 0%, rgba(88, 170, 255, 0) 68%),
+    radial-gradient(ellipse 60% 46% at 54% 96%, rgba(158, 124, 248, 0.34) 0%, rgba(158, 124, 248, 0) 70%),
+    linear-gradient(135deg, #e2ecff 0%, #ede6ff 42%, #fbe4f4 76%, #e6eeff 100%);
+  background-attachment: fixed;
+  color: #161136;
+  font-weight: 500;
+}
+
+/* ---------- 2. Frosted Glass Topbar ---------- */
+body.home-page > header.home-topbar,
+body.all-prompts-page > header.home-topbar {
+  background: linear-gradient(
+    118deg,
+    rgba(224, 234, 255, 0.80) 0%,
+    rgba(232, 222, 255, 0.78) 54%,
+    rgba(252, 224, 244, 0.80) 100%
+  );
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 10px 30px rgba(72, 52, 158, 0.14),
+    inset 0 -1px 0 rgba(124, 104, 214, 0.20);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+body.home-page .home-topbar-brand strong,
+body.all-prompts-page .home-topbar-brand strong {
+  color: #161136;
+  font-weight: 800;
+}
+
+body.home-page .home-topbar-brand small,
+body.all-prompts-page .home-topbar-brand small {
+  color: #3d3562;
+  font-weight: 800;
+}
+
+body.home-page .home-topbar .language-switch,
+body.all-prompts-page .home-topbar .language-switch {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.84), rgba(232, 224, 255, 0.80));
+  border: 1.5px solid rgba(124, 102, 216, 0.30);
+  box-shadow: 0 4px 12px rgba(68, 50, 150, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+}
+
+body.home-page .home-topbar .language-option,
+body.all-prompts-page .home-topbar .language-option {
+  font-weight: 800;
+  color: #2f2660;
+}
+
+body.home-page .home-topbar .language-option.active,
+body.all-prompts-page .home-topbar .language-option.active {
+  background: linear-gradient(118deg, #4364dc 0%, #6b46c8 58%, #a63a96 100%);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(84, 58, 174, 0.30);
+}
+
+body.home-page .home-topbar .theme-control,
+body.all-prompts-page .home-topbar .theme-control {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(232, 224, 255, 0.80));
+  border: 1.5px solid rgba(124, 102, 216, 0.30);
+  box-shadow: 0 4px 12px rgba(68, 50, 150, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  font-weight: 800;
+}
+
+/* ---------- 3. Glossy 3D Glass Hero & Search (Home Page) ---------- */
+body.home-page .hero {
+  position: relative;
+  height: auto;
+  min-height: 256px;
+  padding: 28px 18px 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 0 34px 34px;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.44);
+  background:
+    radial-gradient(ellipse 48% 82% at 12% 18%, rgba(110, 174, 255, 0.50) 0%, transparent 66%),
+    radial-gradient(ellipse 50% 86% at 88% 82%, rgba(244, 104, 182, 0.46) 0%, transparent 64%),
+    radial-gradient(ellipse 62% 70% at 50% -10%, rgba(255, 255, 255, 0.28) 0%, transparent 60%),
+    linear-gradient(118deg, #3c5bd4 0%, #6146c4 48%, #9b3794 100%);
+  box-shadow:
+    0 20px 46px rgba(68, 48, 162, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.24);
+}
+
+body.home-page .hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.06) 34%,
+    transparent 56%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+body.home-page .hero-inner {
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+}
+
+body.home-page .hero-headings h1,
+body.home-page .hero-headings h2 {
+  font-weight: 800;
+  text-shadow: 0 2px 12px rgba(28, 14, 86, 0.34);
+}
+
+body.home-page .hero-subtitle {
+  max-width: 790px;
+  margin-top: 9px;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.55;
+  text-shadow: 0 1px 8px rgba(28, 14, 86, 0.28);
+}
+
+body.home-page .search-wrap,
+body.all-prompts-page .all-prompts-search {
+  width: min(620px, 96%);
+  height: auto;
+  min-height: 52px;
+  margin-top: 16px;
+  padding: 6px;
+  gap: 8px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.26);
+  border: 1.5px solid rgba(255, 255, 255, 0.56);
+  box-shadow:
+    0 12px 28px rgba(30, 18, 86, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+body.home-page .search-wrap input,
+body.all-prompts-page .all-prompts-search input {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.80);
+  background: rgba(255, 255, 255, 0.96);
+  color: #171238;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+body.home-page .search-wrap input::placeholder,
+body.all-prompts-page .all-prompts-search input::placeholder {
+  color: #5b547c;
+  font-weight: 500;
+}
+
+body.home-page .search-wrap input:focus,
+body.all-prompts-page .all-prompts-search input:focus {
+  border-color: #b8a4fb;
+  box-shadow: 0 0 0 3px rgba(184, 164, 251, 0.45);
+}
+
+body.home-page .search-wrap button,
+body.all-prompts-page .all-prompts-search button {
+  height: 38px;
+  min-width: 94px;
+  padding: 0 18px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.60);
+  background: linear-gradient(118deg, #3c5bd4 0%, #6540be 52%, #a63896 100%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow:
+    0 6px 16px rgba(42, 22, 108, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+body.home-page .search-wrap button:hover,
+body.home-page .search-wrap button:focus-visible,
+body.all-prompts-page .all-prompts-search button:hover,
+body.all-prompts-page .all-prompts-search button:focus-visible {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 10px 22px rgba(42, 22, 108, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.58);
+  outline: none;
+}
+
+/* ---------- 4. See All Prompts Page Heading Glass Card ---------- */
+body.all-prompts-page .all-prompts-heading {
+  position: relative;
+  overflow: hidden;
+  padding: 30px 24px 26px;
+  margin-bottom: 26px;
+  border-radius: 26px;
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  background:
+    radial-gradient(ellipse 48% 85% at 10% 10%, rgba(102, 148, 255, 0.38) 0%, transparent 65%),
+    radial-gradient(ellipse 46% 85% at 92% 90%, rgba(238, 104, 192, 0.34) 0%, transparent 65%),
+    linear-gradient(
+      128deg,
+      rgba(212, 226, 255, 0.84) 0%,
+      rgba(226, 212, 255, 0.80) 52%,
+      rgba(252, 212, 240, 0.84) 100%
+    );
+  box-shadow:
+    0 18px 44px rgba(72, 52, 158, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+body.all-prompts-page .all-prompts-heading > p {
+  display: inline-block;
+  padding: 5px 14px;
+  margin: 0 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(104, 78, 208, 0.28);
+  background: rgba(255, 255, 255, 0.72);
+  color: #4b31ad;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+}
+
+body.all-prompts-page .all-prompts-heading h1 {
+  color: #161136;
+  font-size: clamp(26px, 3.2vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+body.all-prompts-page .all-prompts-heading > span {
+  color: #2b244a;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+body.all-prompts-page .all-prompts-search {
+  background: rgba(255, 255, 255, 0.56);
+  border-color: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 10px 24px rgba(68, 48, 152, 0.14), inset 0 1px 0 #fff;
+}
+
+body.all-prompts-page .all-prompts-loading {
+  color: #2d2268;
+  font-weight: 800;
+}
+
+/* ---------- 5. Medium Glass Gradient Cards (Home + See All + Home Sapua + Guides) ---------- */
+body.home-page .trending-section {
+  margin-top: 28px;
+}
+
+body.home-page .trending-title {
+  color: #161136;
+  font-size: clamp(20px, 2.2vw, 24px);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  margin-bottom: 18px;
+}
+
+body.home-page .trending-card,
+body.home-page .prompt-card,
+body.home-page .home-sapua-card,
+body.home-page .home-guides-grid > .guide-card,
+body.all-prompts-page .prompt-card {
+  border-radius: 18px;
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  background:
+    radial-gradient(ellipse 92% 65% at 6% 0%, rgba(108, 150, 255, 0.34) 0%, transparent 66%),
+    radial-gradient(ellipse 92% 65% at 96% 100%, rgba(236, 118, 198, 0.30) 0%, transparent 66%),
+    linear-gradient(
+      146deg,
+      rgba(214, 228, 255, 0.80) 0%,
+      rgba(226, 214, 255, 0.78) 52%,
+      rgba(250, 212, 240, 0.82) 100%
+    );
+  box-shadow:
+    0 12px 30px rgba(72, 50, 158, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+body.home-page .trending-card:hover,
+body.home-page .trending-card:focus-visible,
+body.home-page .prompt-card:hover,
+body.home-page .prompt-card:focus-visible,
+body.home-page .home-sapua-card:hover,
+body.home-page .home-sapua-card:focus-visible,
+body.home-page .home-guides-grid > .guide-card:hover,
+body.home-page .home-guides-grid > .guide-card:focus-visible,
+body.all-prompts-page .prompt-card:hover,
+body.all-prompts-page .prompt-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: rgba(114, 86, 224, 0.68);
+  box-shadow:
+    0 18px 38px rgba(78, 52, 178, 0.24),
+    inset 0 1px 0 #fff;
+  outline: none;
+}
+
+body.home-page .trending-card img {
+  background: linear-gradient(135deg, rgba(218, 228, 255, 0.85), rgba(244, 222, 252, 0.85)) !important;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.72);
+}
+
+body.home-page .card-image,
+body.all-prompts-page .card-image,
+body.home-page .home-sapua-card-image {
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.72);
+}
+
+/* Bold, thick, ultra-readable text on every card */
+body.home-page .trending-card-title {
+  color: #161136;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  line-height: 1.38;
+  padding: 12px 10px 6px;
+}
+
+body.home-page .trending-card-subtitle {
+  color: #2c254d;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.5;
+  padding: 0 12px 14px;
+}
+
+body.home-page .card-body h3,
+body.all-prompts-page .card-body h3,
+body.home-page .home-sapua-card-content h3,
+body.home-page .home-guides-grid > .guide-card h3 {
+  color: #161136;
+  font-weight: 800;
+  line-height: 1.42;
+}
+
+body.home-page .card-body p,
+body.all-prompts-page .card-body p,
+body.home-page .home-guides-grid > .guide-card p {
+  color: #2a2448;
+  font-weight: 600;
+  line-height: 1.65;
+}
+
+body.home-page .new-tag,
+body.all-prompts-page .new-tag {
+  border-radius: 999px;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  background: linear-gradient(118deg, rgba(66, 98, 224, 0.96), rgba(164, 58, 152, 0.96));
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(58, 38, 146, 0.30);
+}
+
+body.home-page .get-prompt,
+body.all-prompts-page .get-prompt,
+body.home-page .home-sapua-get-prompt {
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  background: linear-gradient(118deg, #4364dc 0%, #6b46c8 54%, #a63a96 100%);
+  color: #fff;
+  font-weight: 800;
+  box-shadow:
+    0 6px 16px rgba(78, 52, 168, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.46);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+body.home-page .get-prompt:hover,
+body.all-prompts-page .get-prompt:hover,
+body.home-page .home-sapua-get-prompt:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.07);
+  box-shadow:
+    0 10px 22px rgba(78, 52, 168, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.56);
+}
+
+/* ---------- 6. Medium Glass Section Heading Bars ---------- */
+body.home-page .collection-heading-row,
+body.home-page #photo > h2,
+body.home-page #video > h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px !important;
+  padding: 13px 18px;
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 46% 120% at 6% 50%, rgba(92, 134, 255, 0.34), transparent 62%),
+    radial-gradient(ellipse 42% 120% at 94% 50%, rgba(236, 94, 180, 0.28), transparent 62%),
+    linear-gradient(
+      118deg,
+      rgba(206, 224, 255, 0.84) 0%,
+      rgba(222, 208, 255, 0.80) 52%,
+      rgba(250, 210, 238, 0.84) 100%
+    );
+  box-shadow:
+    0 12px 28px rgba(72, 54, 158, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+body.home-page .collection-heading-row h2,
+body.home-page #photo > h2,
+body.home-page #video > h2 {
+  color: #161136 !important;
+  font-size: clamp(16px, 1.9vw, 20px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em;
+  text-align: left !important;
+}
+
+body.home-page #photo > .section-subtitle,
+body.home-page #video > .section-subtitle,
+body.home-page #homeGuidesSection > .section-subtitle,
+body.home-page #latest .section-subtitle {
+  text-align: left;
+  margin: 0 0 18px;
+  color: #2f284f;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+body.home-page .collection-see-all {
+  min-height: 36px;
+  padding: 7px 17px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.56);
+  background: linear-gradient(118deg, #4364dc 0%, #6b46c8 54%, #a63a96 100%);
+  background-size: 160% 160%;
+  background-position: 0% 50%;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow:
+    0 6px 16px rgba(78, 52, 168, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48);
+  transition: background-position 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.home-page .collection-see-all:hover,
+body.home-page .collection-see-all:focus-visible {
+  background-position: 100% 50%;
+  transform: translateY(-2px);
+  box-shadow:
+    0 10px 22px rgba(78, 52, 168, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.58);
+}
+
+/* ---------- 7. Pagination (Home + See All Prompts) ---------- */
+body.home-page .pagination button,
+body.home-page .fpl-pagination button,
+body.all-prompts-page .pagination button,
+body.all-prompts-page .fpl-pagination button {
+  border-radius: 11px;
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  background: linear-gradient(145deg, rgba(218, 230, 255, 0.82), rgba(244, 220, 246, 0.80));
+  color: #251b5e;
+  font-weight: 800;
+  box-shadow: 0 5px 14px rgba(68, 48, 152, 0.14), inset 0 1px 0 #fff;
+  backdrop-filter: blur(10px);
+}
+
+body.home-page .pagination .page-number.active,
+body.home-page .fpl-pagination button.active,
+body.all-prompts-page .pagination .page-number.active,
+body.all-prompts-page .fpl-pagination button.active {
+  border-color: rgba(255, 255, 255, 0.54);
+  background: linear-gradient(118deg, #4364dc 0%, #6b46c8 54%, #a63a96 100%);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(78, 52, 168, 0.32);
+}
+
+/* ---------- 8. How to Use Multi-Tone Medium Glass Section ---------- */
+body.home-page .how-section {
+  width: min(1120px, calc(100% - 30px));
+  margin: clamp(36px, 5vw, 56px) auto !important;
+  padding: clamp(24px, 3.2vw, 38px) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+  border-radius: 26px !important;
+  background:
+    radial-gradient(ellipse 44% 54% at 6% 10%, rgba(96, 138, 255, 0.34), transparent 65%),
+    radial-gradient(ellipse 44% 54% at 94% 88%, rgba(238, 92, 178, 0.28), transparent 65%),
+    linear-gradient(
+      132deg,
+      rgba(218, 230, 255, 0.80) 0%,
+      rgba(228, 218, 255, 0.76) 52%,
+      rgba(250, 216, 242, 0.80) 100%
+    ) !important;
+  box-shadow:
+    0 18px 46px rgba(72, 52, 158, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+body.home-page .how-kicker,
+body.home-page .faq-kicker {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(104, 78, 208, 0.26);
+  color: #4b31ad;
+  font-weight: 800;
+}
+
+body.home-page .how-section-heading h2 {
+  color: #161136 !important;
+  font-weight: 800;
+}
+
+body.home-page .how-section-heading > p {
+  color: #2c254d !important;
+  font-weight: 600;
+}
+
+body.home-page .how-section .how-step-card {
+  border-radius: 20px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.90) !important;
+  box-shadow:
+    0 12px 28px rgba(66, 50, 150, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+}
+
+body.home-page .how-section .how-step-one {
+  background: linear-gradient(152deg, rgba(212, 232, 255, 0.88), rgba(188, 214, 255, 0.78)) !important;
+}
+
+body.home-page .how-section .how-step-two {
+  background: linear-gradient(152deg, rgba(206, 244, 248, 0.88), rgba(184, 232, 244, 0.78)) !important;
+}
+
+body.home-page .how-section .how-step-three {
+  background: linear-gradient(152deg, rgba(255, 222, 240, 0.88), rgba(248, 198, 228, 0.78)) !important;
+}
+
+body.home-page .how-section .how-step-four {
+  background: linear-gradient(152deg, rgba(230, 216, 255, 0.88), rgba(214, 194, 255, 0.78)) !important;
+}
+
+body.home-page .how-section .how-step-card h3 {
+  color: #161136 !important;
+  font-weight: 800;
+}
+
+body.home-page .how-section .how-step-card p {
+  color: #2a2448 !important;
+  font-weight: 600 !important;
+}
+
+/* ---------- 9. AI Guides Strip (Featured Builder + 4 Balanced Guides) ---------- */
+body.home-page .home-guides-strip {
+  max-width: 1120px;
+  margin: 34px auto 32px;
+  padding: 0 15px;
+}
+
+body.home-page .home-guides-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+
+body.home-page .home-guides-grid > .guide-card:first-child {
+  grid-column: 1 / -1;
+  padding: 24px 26px;
+  background:
+    radial-gradient(ellipse 42% 130% at 8% 50%, rgba(92, 134, 255, 0.38), transparent 64%),
+    radial-gradient(ellipse 40% 130% at 92% 50%, rgba(238, 92, 178, 0.32), transparent 64%),
+    linear-gradient(
+      125deg,
+      rgba(208, 224, 255, 0.86) 0%,
+      rgba(224, 208, 255, 0.84) 52%,
+      rgba(252, 208, 238, 0.86) 100%
+    );
+}
+
+body.home-page .home-guides-grid > .guide-card:first-child .guide-tag {
+  background: linear-gradient(118deg, #4364dc 0%, #6b46c8 54%, #a63a96 100%);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.50);
+  font-weight: 800;
+}
+
+body.home-page .home-guides-grid > .guide-card:first-child h3 {
+  font-size: clamp(19px, 2vw, 23px);
+}
+
+body.home-page .home-guides-grid > .guide-card .guide-tag {
+  border-radius: 999px;
+  padding: 4px 12px;
+  border: 1px solid rgba(104, 78, 208, 0.28);
+  background: rgba(255, 255, 255, 0.84);
+  color: #4a30ab;
+  font-weight: 800;
+}
+
+body.home-page .home-guides-grid > .guide-card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+body.home-page .home-guides-grid > .guide-card p {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* ---------- 10. Medium Glass FAQ Section ---------- */
+body.home-page .faq-section {
+  width: min(1120px, calc(100% - 30px));
+  margin: 30px auto 30px;
+  padding: clamp(24px, 3.2vw, 38px);
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse 46% 44% at 10% 8%, rgba(92, 134, 255, 0.32), transparent 64%),
+    radial-gradient(ellipse 46% 44% at 92% 94%, rgba(238, 92, 178, 0.26), transparent 64%),
+    linear-gradient(
+      135deg,
+      rgba(218, 230, 255, 0.80) 0%,
+      rgba(228, 218, 255, 0.76) 52%,
+      rgba(250, 216, 242, 0.80) 100%
+    );
+  box-shadow:
+    0 18px 44px rgba(72, 52, 158, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+body.home-page .faq-section-heading h2 {
+  color: #161136;
+  font-weight: 800;
+}
+
+body.home-page .faq-section-heading p {
+  color: #2c254d;
+  font-weight: 600;
+}
+
+body.home-page .faq-item {
+  border-radius: 15px;
+  border: 1.5px solid rgba(255, 255, 255, 0.86);
+  background: linear-gradient(142deg, rgba(255, 255, 255, 0.78), rgba(234, 224, 255, 0.72) 60%, rgba(252, 226, 244, 0.74));
+  box-shadow: 0 6px 18px rgba(68, 52, 152, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+body.home-page .faq-item[open] {
+  border-color: rgba(110, 82, 220, 0.56);
+  background: linear-gradient(142deg, rgba(232, 240, 255, 0.92), rgba(236, 224, 255, 0.88) 60%, rgba(254, 224, 244, 0.90));
+  box-shadow: 0 10px 24px rgba(74, 52, 166, 0.16), inset 0 1px 0 #fff;
+}
+
+body.home-page .faq-item summary {
+  color: #161136;
+  font-weight: 800;
+}
+
+body.home-page .faq-item summary::after {
+  background: linear-gradient(135deg, #4364dc, #7446ce 58%, #b33c9a);
+  box-shadow: 0 4px 10px rgba(84, 58, 174, 0.28);
+}
+
+body.home-page .faq-item p {
+  color: #2a2448;
+  font-weight: 600;
+}
+
+/* ---------- 11. Social & Custom Sections ---------- */
+body.home-page .social-section {
+  width: min(1120px, calc(100% - 30px));
+  border-radius: 26px;
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  background:
+    radial-gradient(ellipse 46% 65% at 8% 10%, rgba(96, 138, 255, 0.36), transparent 62%),
+    radial-gradient(ellipse 46% 65% at 94% 92%, rgba(238, 92, 178, 0.30), transparent 62%),
+    linear-gradient(130deg, rgba(214, 228, 255, 0.82), rgba(228, 216, 255, 0.78) 55%, rgba(250, 212, 240, 0.82));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+body.home-page .custom-home-info-content {
+  border-radius: 20px;
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  background: linear-gradient(145deg, rgba(218, 230, 255, 0.82), rgba(234, 222, 255, 0.78) 55%, rgba(252, 222, 242, 0.80));
+  color: #262044;
+  font-weight: 600;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+body.home-page .back-to-top,
+body.all-prompts-page .back-to-top {
+  background: linear-gradient(135deg, #4364dc 0%, #6b46c8 58%, #a63a96 100%);
+  border: 1px solid rgba(255, 255, 255, 0.50);
+  box-shadow: 0 10px 26px rgba(68, 48, 152, 0.36);
+}
+
+/* ---------- 12. Dark Mode Medium Glassmorphism ---------- */
+:root[data-theme="dark"] body.home-page,
+:root[data-theme="dark"] body.all-prompts-page {
+  background-color: #0e0f22;
+  background-image:
+    radial-gradient(ellipse 58% 44% at 8% 6%, rgba(82, 122, 255, 0.30) 0%, transparent 68%),
+    radial-gradient(ellipse 54% 48% at 92% 16%, rgba(168, 85, 247, 0.28) 0%, transparent 68%),
+    radial-gradient(ellipse 48% 40% at 82% 56%, rgba(224, 52, 140, 0.22) 0%, transparent 70%),
+    radial-gradient(ellipse 56% 44% at 14% 78%, rgba(56, 139, 253, 0.20) 0%, transparent 68%),
+    linear-gradient(145deg, #0d0f24 0%, #151432 52%, #201235 100%);
+  color: #f6f4ff;
+}
+
+:root[data-theme="dark"] body.home-page > header.home-topbar,
+:root[data-theme="dark"] body.all-prompts-page > header.home-topbar {
+  background: linear-gradient(
+    120deg,
+    rgba(28, 30, 68, 0.86) 0%,
+    rgba(42, 30, 78, 0.84) 58%,
+    rgba(58, 28, 68, 0.86) 100%
+  );
+  border-bottom: 1.5px solid rgba(206, 190, 255, 0.26);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+}
+
+:root[data-theme="dark"] body.home-page .home-topbar-brand strong,
+:root[data-theme="dark"] body.all-prompts-page .home-topbar-brand strong {
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] body.home-page .home-topbar-brand small,
+:root[data-theme="dark"] body.all-prompts-page .home-topbar-brand small {
+  color: #d6cff4;
+}
+
+:root[data-theme="dark"] body.home-page .home-topbar .language-switch,
+:root[data-theme="dark"] body.home-page .home-topbar .theme-control,
+:root[data-theme="dark"] body.all-prompts-page .home-topbar .language-switch,
+:root[data-theme="dark"] body.all-prompts-page .home-topbar .theme-control {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(206, 190, 255, 0.28);
+}
+
+:root[data-theme="dark"] body.home-page .home-topbar .language-option,
+:root[data-theme="dark"] body.all-prompts-page .home-topbar .language-option {
+  color: #efeaff;
+}
+
+:root[data-theme="dark"] body.home-page .hero {
+  background:
+    radial-gradient(ellipse 46% 80% at 12% 18%, rgba(92, 146, 255, 0.40) 0%, transparent 66%),
+    radial-gradient(ellipse 48% 85% at 88% 82%, rgba(219, 52, 140, 0.36) 0%, transparent 64%),
+    linear-gradient(122deg, #2d42a6 0%, #4d349e 50%, #7f2978 100%);
+  border-bottom-color: rgba(214, 200, 255, 0.34);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.46);
+}
+
+:root[data-theme="dark"] body.home-page .search-wrap,
+:root[data-theme="dark"] body.all-prompts-page .all-prompts-search {
+  background: rgba(22, 20, 48, 0.50);
+  border-color: rgba(214, 200, 255, 0.34);
+}
+
+:root[data-theme="dark"] body.home-page .search-wrap input,
+:root[data-theme="dark"] body.all-prompts-page .all-prompts-search input {
+  background: rgba(24, 22, 50, 0.92);
+  border-color: rgba(206, 190, 255, 0.28);
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] body.home-page .search-wrap input::placeholder,
+:root[data-theme="dark"] body.all-prompts-page .all-prompts-search input::placeholder {
+  color: #bfb8df;
+}
+
+:root[data-theme="dark"] body.home-page .trending-title {
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] body.all-prompts-page .all-prompts-heading {
+  background:
+    radial-gradient(ellipse 48% 85% at 10% 10%, rgba(88, 128, 255, 0.34) 0%, transparent 65%),
+    radial-gradient(ellipse 46% 85% at 92% 90%, rgba(222, 82, 168, 0.30) 0%, transparent 65%),
+    linear-gradient(128deg, rgba(32, 34, 78, 0.88), rgba(46, 30, 88, 0.86) 54%, rgba(66, 28, 72, 0.88));
+  border-color: rgba(206, 190, 255, 0.30);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+}
+
+:root[data-theme="dark"] body.all-prompts-page .all-prompts-heading > p {
+  background: rgba(128, 102, 232, 0.30);
+  border-color: rgba(206, 190, 255, 0.34);
+  color: #ebe6ff;
+}
+
+:root[data-theme="dark"] body.all-prompts-page .all-prompts-heading h1 {
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] body.all-prompts-page .all-prompts-heading > span,
+:root[data-theme="dark"] body.all-prompts-page .all-prompts-loading {
+  color: #e4defc;
+}
+
+:root[data-theme="dark"] body.home-page .trending-card,
+:root[data-theme="dark"] body.home-page .prompt-card,
+:root[data-theme="dark"] body.home-page .home-sapua-card,
+:root[data-theme="dark"] body.home-page .home-guides-grid > .guide-card,
+:root[data-theme="dark"] body.all-prompts-page .prompt-card {
+  background:
+    radial-gradient(ellipse 90% 62% at 8% 0%, rgba(88, 128, 255, 0.32) 0%, transparent 64%),
+    radial-gradient(ellipse 90% 62% at 95% 100%, rgba(222, 82, 168, 0.28) 0%, transparent 64%),
+    linear-gradient(
+      148deg,
+      rgba(32, 34, 78, 0.86) 0%,
+      rgba(46, 30, 88, 0.84) 54%,
+      rgba(66, 28, 72, 0.86) 100%
+    );
+  border-color: rgba(206, 190, 255, 0.30);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme="dark"] body.home-page .trending-card:hover,
+:root[data-theme="dark"] body.home-page .prompt-card:hover,
+:root[data-theme="dark"] body.home-page .home-sapua-card:hover,
+:root[data-theme="dark"] body.home-page .home-guides-grid > .guide-card:hover,
+:root[data-theme="dark"] body.all-prompts-page .prompt-card:hover {
+  border-color: rgba(214, 198, 255, 0.56);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48), 0 0 26px rgba(154, 102, 250, 0.22);
+}
+
+:root[data-theme="dark"] body.home-page .trending-card img {
+  background: rgba(40, 36, 76, 0.90) !important;
+  border-bottom-color: rgba(206, 190, 255, 0.20);
+}
+
+:root[data-theme="dark"] body.home-page .card-image,
+:root[data-theme="dark"] body.all-prompts-page .card-image,
+:root[data-theme="dark"] body.home-page .home-sapua-card-image {
+  border-bottom-color: rgba(206, 190, 255, 0.20);
+}
+
+:root[data-theme="dark"] body.home-page .trending-card-title,
+:root[data-theme="dark"] body.home-page .card-body h3,
+:root[data-theme="dark"] body.all-prompts-page .card-body h3,
+:root[data-theme="dark"] body.home-page .home-sapua-card-content h3,
+:root[data-theme="dark"] body.home-page .home-guides-grid > .guide-card h3 {
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] body.home-page .trending-card-subtitle,
+:root[data-theme="dark"] body.home-page .card-body p,
+:root[data-theme="dark"] body.all-prompts-page .card-body p,
+:root[data-theme="dark"] body.home-page .home-guides-grid > .guide-card p,
+:root[data-theme="dark"] body.home-page #photo > .section-subtitle,
+:root[data-theme="dark"] body.home-page #video > .section-subtitle,
+:root[data-theme="dark"] body.home-page #latest .section-subtitle,
+:root[data-theme="dark"] body.home-page #homeGuidesSection > .section-subtitle {
+  color: #e6e0ff;
+}
+
+:root[data-theme="dark"] body.home-page .collection-heading-row,
+:root[data-theme="dark"] body.home-page #photo > h2,
+:root[data-theme="dark"] body.home-page #video > h2 {
+  background:
+    radial-gradient(ellipse 46% 120% at 6% 50%, rgba(92, 134, 255, 0.34), transparent 62%),
+    radial-gradient(ellipse 42% 120% at 94% 50%, rgba(222, 82, 168, 0.30), transparent 62%),
+    linear-gradient(118deg, rgba(34, 34, 78, 0.88), rgba(46, 30, 88, 0.86) 55%, rgba(66, 28, 72, 0.88));
+  border-color: rgba(206, 190, 255, 0.30);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme="dark"] body.home-page .collection-heading-row h2,
+:root[data-theme="dark"] body.home-page #photo > h2,
+:root[data-theme="dark"] body.home-page #video > h2 {
+  color: #ffffff !important;
+}
+
+:root[data-theme="dark"] body.home-page .how-section,
+:root[data-theme="dark"] body.home-page .faq-section,
+:root[data-theme="dark"] body.home-page .social-section {
+  background:
+    radial-gradient(ellipse 44% 54% at 8% 10%, rgba(92, 134, 255, 0.28), transparent 65%),
+    radial-gradient(ellipse 44% 54% at 92% 90%, rgba(222, 82, 168, 0.24), transparent 65%),
+    linear-gradient(132deg, rgba(28, 28, 66, 0.88), rgba(42, 30, 78, 0.84) 55%, rgba(58, 28, 68, 0.86)) !important;
+  border-color: rgba(206, 190, 255, 0.28) !important;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.42);
+}
+
+:root[data-theme="dark"] body.home-page .how-kicker,
+:root[data-theme="dark"] body.home-page .faq-kicker,
+:root[data-theme="dark"] body.home-page .home-guides-grid > .guide-card .guide-tag {
+  background: rgba(128, 102, 232, 0.32);
+  border-color: rgba(206, 190, 255, 0.34);
+  color: #efeaff;
+}
+
+:root[data-theme="dark"] body.home-page .how-section .how-step-one {
+  background: linear-gradient(152deg, rgba(32, 46, 92, 0.88), rgba(34, 56, 104, 0.82)) !important;
+  border-color: rgba(147, 197, 253, 0.30) !important;
+}
+
+:root[data-theme="dark"] body.home-page .how-section .how-step-two {
+  background: linear-gradient(152deg, rgba(24, 52, 76, 0.88), rgba(28, 66, 88, 0.82)) !important;
+  border-color: rgba(103, 232, 249, 0.28) !important;
+}
+
+:root[data-theme="dark"] body.home-page .how-section .how-step-three {
+  background: linear-gradient(152deg, rgba(64, 30, 70, 0.88), rgba(78, 34, 78, 0.82)) !important;
+  border-color: rgba(244, 114, 182, 0.30) !important;
+}
+
+:root[data-theme="dark"] body.home-page .how-section .how-step-four {
+  background: linear-gradient(152deg, rgba(46, 32, 88, 0.88), rgba(58, 38, 102, 0.82)) !important;
+  border-color: rgba(196, 181, 253, 0.32) !important;
+}
+
+:root[data-theme="dark"] body.home-page .how-section-heading h2,
+:root[data-theme="dark"] body.home-page .how-section .how-step-card h3,
+:root[data-theme="dark"] body.home-page .faq-section-heading h2,
+:root[data-theme="dark"] body.home-page .faq-item summary {
+  color: #ffffff !important;
+}
+
+:root[data-theme="dark"] body.home-page .how-section-heading > p,
+:root[data-theme="dark"] body.home-page .how-section .how-step-card p,
+:root[data-theme="dark"] body.home-page .faq-section-heading p,
+:root[data-theme="dark"] body.home-page .faq-item p {
+  color: #e6e0ff !important;
+}
+
+:root[data-theme="dark"] body.home-page .faq-item {
+  background: linear-gradient(142deg, rgba(38, 34, 76, 0.84), rgba(52, 32, 78, 0.80));
+  border-color: rgba(206, 190, 255, 0.24);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+
+:root[data-theme="dark"] body.home-page .faq-item[open] {
+  background: linear-gradient(142deg, rgba(48, 40, 96, 0.90), rgba(66, 36, 94, 0.88));
+  border-color: rgba(214, 198, 255, 0.50);
+}
+
+:root[data-theme="dark"] body.home-page .home-guides-grid > .guide-card:first-child {
+  background:
+    radial-gradient(ellipse 42% 130% at 8% 50%, rgba(92, 134, 255, 0.36), transparent 64%),
+    radial-gradient(ellipse 40% 130% at 92% 50%, rgba(222, 82, 168, 0.32), transparent 64%),
+    linear-gradient(125deg, rgba(34, 34, 82, 0.92), rgba(56, 32, 86, 0.90));
+}
+
+:root[data-theme="dark"] body.home-page .pagination button,
+:root[data-theme="dark"] body.home-page .fpl-pagination button,
+:root[data-theme="dark"] body.all-prompts-page .pagination button,
+:root[data-theme="dark"] body.all-prompts-page .fpl-pagination button {
+  background: linear-gradient(145deg, rgba(38, 34, 78, 0.88), rgba(58, 32, 80, 0.86));
+  border-color: rgba(206, 190, 255, 0.30);
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] body.home-page .custom-home-info-content {
+  background: linear-gradient(145deg, rgba(32, 30, 68, 0.86), rgba(48, 30, 76, 0.84));
+  border-color: rgba(206, 190, 255, 0.26);
+  color: #ebe6ff;
+}
+
+/* ---------- 13. Responsive Grid & Mobile Polish ---------- */
+@media (max-width: 960px) {
+  body.home-page .home-guides-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  body.home-page .hero {
+    min-height: 0;
+    padding: 20px 12px 22px;
+    border-radius: 0 0 24px 24px;
+  }
+
+  body.home-page .hero-subtitle {
+    font-size: 11px;
+    margin-top: 6px;
+  }
+
+  body.home-page .search-wrap,
+  body.all-prompts-page .all-prompts-search {
+    margin-top: 12px;
+    padding: 5px;
+    gap: 6px;
+    border-radius: 13px;
+  }
+
+  body.home-page .search-wrap input,
+  body.all-prompts-page .all-prompts-search input {
+    height: 34px;
+    font-size: 11.5px;
+    border-radius: 9px;
+  }
+
+  body.home-page .search-wrap button,
+  body.all-prompts-page .all-prompts-search button {
+    height: 34px;
+    min-width: 74px;
+    padding: 0 12px;
+    font-size: 11.5px;
+    border-radius: 9px;
+  }
+
+  body.all-prompts-page .all-prompts-heading {
+    padding: 22px 16px 20px;
+    border-radius: 20px;
+  }
+
+  body.home-page .collection-heading-row,
+  body.home-page #photo > h2,
+  body.home-page #video > h2 {
+    padding: 10px 13px;
+    border-radius: 13px;
+  }
+
+  body.home-page .collection-see-all {
+    padding: 6px 12px;
+    font-size: 11px;
+    min-height: 32px;
+  }
+
+  body.home-page .how-section,
+  body.home-page .faq-section,
+  body.home-page .social-section {
+    width: calc(100% - 24px);
+    border-radius: 20px !important;
+  }
+
+  body.home-page .home-guides-strip {
+    padding: 0 12px;
+  }
+
+  body.home-page .home-guides-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  body.home-page .home-guides-grid > .guide-card:first-child {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  body.home-page .collection-heading-row {
+    gap: 8px;
+  }
+
+  body.home-page .collection-heading-row h2 {
+    font-size: 14px !important;
+  }
+
+  body.home-page .search-wrap,
+  body.all-prompts-page .all-prompts-search {
+    flex-wrap: nowrap;
+  }
+}
