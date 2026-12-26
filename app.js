@@ -164,7 +164,7 @@ function applySiteLanguage(language) {
   setText('#noResults', text.noResults);
   setText('.how-grid article:nth-child(1) h3', text.chooseTitle); setText('.how-grid article:nth-child(1) p', text.chooseText);
   setText('.how-grid article:nth-child(2) h3', text.getTitle); setText('.how-grid article:nth-child(2) p', text.getText);
-  setText('.how-grid article:nth-child(3) h3', 'Upload your photo'); setText('.how-grid article:nth-child(3) p', 'When the prompt needs a reference, upload a clear, well-lit photo of your subject.');
+  setText('.how-grid article:nth-child(3) h3', currentSiteLanguage === 'hi' ? 'अपनी फोटो अपलोड करें' : 'Upload your photo'); setText('.how-grid article:nth-child(3) p', currentSiteLanguage === 'hi' ? 'जब प्रॉम्प्ट को रेफरेंस फोटो चाहिए, तो साफ़ और अच्छी रोशनी वाली फोटो अपलोड करें।' : 'When the prompt needs a reference, upload a clear, well-lit photo of your subject.');
   setText('.how-grid article:nth-child(4) h3', text.copyTitle || 'Paste & generate'); setText('.how-grid article:nth-child(4) p', text.copyText);
   setText('.hero-nav a:nth-child(1)', text.navLatest); setText('.hero-nav a:nth-child(2)', text.navPhoto);
   setText('.hero-nav a:nth-child(3)', text.navVideo); setText('.hero-nav a:nth-child(4)', text.navStory); setText('#trendingTitle', text.trendingTitle);
@@ -177,13 +177,14 @@ function applySiteLanguage(language) {
   setText('#searchComplaintLink', text.complaint);
   setText('#footerEmailLink', text.emailUs);
   const infoLinks = $('#footerInfoLinks');
-  if (infoLinks) infoLinks.innerHTML = `<a href="/guides">Guides</a><a href="/page?slug=about">${escapeText(text.footerAbout)}</a><a href="/page?slug=contact">${escapeText(text.footerContact)}</a><a href="/page?slug=privacy">${escapeText(text.footerPrivacy)}</a><a href="/page?slug=terms">${escapeText(text.footerTerms)}</a>`;
+  if (infoLinks) infoLinks.innerHTML = `<a href="/prompt-builder">${currentSiteLanguage === 'hi' ? 'प्रॉम्प्ट बिल्डर' : 'Prompt Builder'}</a><a href="/sapua">${currentSiteLanguage === 'hi' ? 'सपुआ वीडियो प्रॉम्प्ट' : 'Sapua Video Prompts'}</a><a href="/all-prompts">${currentSiteLanguage === 'hi' ? 'सभी फोटो प्रॉम्प्ट' : 'All Photo Prompts'}</a><a href="/guides">${currentSiteLanguage === 'hi' ? 'गाइड्स' : 'Guides'}</a><a href="/page?slug=about">${escapeText(text.footerAbout)}</a><a href="/page?slug=contact">${escapeText(text.footerContact)}</a><a href="/page?slug=privacy">${escapeText(text.footerPrivacy)}</a><a href="/page?slug=terms">${escapeText(text.footerTerms)}</a>`;
   const supportLinks = $('#footerSupportLinks');
-  if (supportLinks) supportLinks.innerHTML = `<a href="/page?slug=disclaimer">${escapeText(text.footerDisclaimer)}</a><a href="/page?slug=dmca">${escapeText(text.footerDmca)}</a><a href="/page?slug=contact#complaint">${escapeText(text.complaint)}</a><a href="/page?slug=contact">${escapeText(text.footerContact)}</a>`;
+  if (supportLinks) supportLinks.innerHTML = `<a href="/page?slug=disclaimer">${escapeText(text.footerDisclaimer)}</a><a href="/page?slug=dmca">${escapeText(text.footerDmca)}</a><a href="/page?slug=contact#complaint">${escapeText(text.complaint)}</a><a href="/track-complaint">${currentSiteLanguage === 'hi' ? 'शिकायत ट्रैक करें' : 'Track Complaint'}</a>`;
   const copyright = $('.copyright');
   if (copyright) {
     const year = $('#year')?.textContent || new Date().getFullYear();
-    copyright.innerHTML = `© <span id="year">${escapeText(year)}</span> AI Artist Craft. ${escapeText(text.footerCopyright)}`;
+    const creditPrefix = currentSiteLanguage === 'hi' ? 'निर्माता एवं संचालक:' : 'Created &amp; maintained by';
+    copyright.innerHTML = `© <span id="year">${escapeText(year)}</span> AI Artist Craft. ${escapeText(text.footerCopyright)}<span class="footer-creator-credit">${creditPrefix} <a href="/page?slug=about#creator">Dabhi Bharat</a></span>`;
   }
   const input = $('#searchInput');
   if (input) input.placeholder = currentSiteLanguage === 'hi' ? 'कपल, साड़ी, कार्टून या त्योहार के प्रॉम्प्ट खोजें…' : 'Search Couple, Saree, Cartoon, Festival Prompts...';
