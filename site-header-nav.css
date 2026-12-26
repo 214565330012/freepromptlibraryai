@@ -667,3 +667,69 @@
     border-bottom:1px solid rgba(190,176,255,.16)!important;
   }
 }
+
+/* Active page highlight on uniform frosted-glass nav buttons. */
+.sitewide-nav > a.is-active,
+.sitewide-nav .category-nav-button.is-active {
+  background:linear-gradient(135deg,rgba(104,84,210,.20) 0%,rgba(90,126,228,.18) 55%,rgba(196,92,164,.18) 100%)!important;
+  border-color:rgba(98,74,196,.55)!important;
+  color:#2d1f70!important;
+  box-shadow:0 4px 12px rgba(72,54,158,.16),inset 0 1px 0 rgba(255,255,255,.92)!important;
+}
+:root[data-theme="dark"] .sitewide-nav > a.is-active,
+:root[data-theme="dark"] .sitewide-nav .category-nav-button.is-active {
+  background:linear-gradient(135deg,rgba(148,128,244,.44) 0%,rgba(110,148,240,.38) 55%,rgba(202,130,224,.40) 100%)!important;
+  border-color:rgba(218,208,255,.55)!important;
+  color:#ffffff!important;
+}
+
+/* Crisp transparent floating 3D AI cube logo & footer lockup styling. */
+img.home-brand-mark,
+img.brand-symbol,
+body:has(> header.home-topbar) > header.home-topbar img.home-brand-mark,
+.home-topbar > .home-topbar-brand img.home-brand-mark,
+.detail-topbar > .detail-brand img.brand-symbol {
+  display:block!important;
+  width:44px!important;
+  height:44px!important;
+  flex:0 0 44px!important;
+  background:transparent!important;
+  border-radius:0!important;
+  object-fit:contain!important;
+  padding:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+@media (max-width:760px) {
+  img.home-brand-mark,
+  img.brand-symbol,
+  .home-topbar > .home-topbar-brand img.home-brand-mark,
+  .detail-topbar > .detail-brand img.brand-symbol,
+  body.sapua-site > header.home-topbar img.home-brand-mark {
+    width:38px!important;
+    height:38px!important;
+    flex:0 0 38px!important;
+  }
+}
+.content-page-header > .content-page-brand {
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  text-decoration:none;
+}
+.footer-logo,
+#detailFooter .footer-logo {
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:10px!important;
+}
+.footer-logo-mark {
+  display:block;
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  border-radius:0;
+  object-fit:contain;
+  box-shadow:none;
+  filter:none;
+}

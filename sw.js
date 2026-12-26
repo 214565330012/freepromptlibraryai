@@ -5,8 +5,8 @@ self.addEventListener('push', event => {
   const title = data.title || 'AI Artist Craft';
   const options = {
     body: data.body || 'A new AI prompt has been published. Tap to explore it.',
-    icon: '/assets/trending-all.svg',
-    badge: '/assets/trending-all.svg',
+    icon: '/assets/logo-icon.png?v=5',
+    badge: '/assets/favicon-64.png?v=5',
     data: { url: data.url || '/' },
     tag: data.tag || 'fpl-new-prompt',
     renotify: true

@@ -37,6 +37,18 @@
     const cleanPath=location.pathname.replace(/\.html$/i,''); const onTrack=cleanPath.endsWith('/track-complaint'); const onContact=cleanPath.endsWith('/page') && new URLSearchParams(location.search).get('slug')==='contact'; const lastLabel=onTrack?'Complaint Form':(onContact?'Complaint Status':'Complaint'); const lastHref=onTrack?'/page?slug=contact#complaint':(onContact?'/track-complaint':'/page?slug=contact#complaint'); nav.innerHTML='<a class="site-nav-home" href="/" aria-label="Home"><span aria-hidden="true">⌂</span> Home</a><a class="site-nav-sapua" href="/sapua">Sapua Video Prompt</a><a class="site-nav-photo" href="/all-prompts">Photo Prompt</a><a class="site-nav-builder" href="/prompt-builder">Prompt Builder</a><a class="site-nav-guides" href="/guides">Guides</a><div class="site-nav-category category-nav-wrap"><button type="button" class="category-nav-button" id="categoryNavButton" aria-expanded="false" aria-controls="categoryNavMenu">Category <span aria-hidden="true">⌄</span></button><div class="category-nav-menu" id="categoryNavMenu" hidden><span class="category-nav-loading">Loading categories…</span></div></div><a class="site-nav-complaint" href="'+lastHref+'">'+lastLabel+'</a><div class="site-nav-custom" aria-label="More navigation"></div>';
     const brand=header.querySelector('.home-topbar-brand,.detail-brand,.content-page-brand');
     const controls=header.querySelector('.site-controls,.back-link');
+    // Highlight the active page link so visitors always know where they are.
+    const markActive = (selector) => {
+      const el = nav.querySelector(selector);
+      if (el) { el.classList.add('is-active'); el.setAttribute('aria-current', 'page'); }
+    };
+    if (cleanPath === '/' || cleanPath === '/index') markActive('.site-nav-home');
+    else if (cleanPath.startsWith('/sapua')) markActive('.site-nav-sapua');
+    else if (cleanPath.startsWith('/all-prompts') || cleanPath.startsWith('/photo-prompts') || cleanPath.startsWith('/video-prompts')) markActive('.site-nav-photo');
+    else if (cleanPath.startsWith('/prompt-builder')) markActive('.site-nav-builder');
+    else if (cleanPath.startsWith('/guides')) markActive('.site-nav-guides');
+    else if (cleanPath.startsWith('/category') || cleanPath.startsWith('/categories')) markActive('.category-nav-button');
+    else if (onTrack || onContact) markActive('.site-nav-complaint');
 
     // Mobile-only drawer controls. The existing desktop navigation remains untouched.
     const menuButton=document.createElement('button');

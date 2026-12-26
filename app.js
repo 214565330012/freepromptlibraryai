@@ -399,7 +399,7 @@ function applyConfiguredSiteSettings(settings = loadedSiteSettings) {
   root.style.setProperty('--site-footer-font-size', `${Math.min(20,Math.max(10,Number(footer.fontSize)||13))}px`);
   const email = String(settings.contactEmail || '').trim();
   const emailLink = $('#footerEmailLink');
-  if (emailLink) { emailLink.href = '/page?slug=contact'; emailLink.textContent = email ? `Email: ${email}` : siteText('emailUs'); }
+  if (emailLink) { emailLink.href = email ? `mailto:${email}` : '/page?slug=contact'; emailLink.textContent = email || siteText('emailUs'); }
   renderConfiguredSocials(Array.isArray(settings.socials) ? settings.socials : []);
   if (Array.isArray(settings.trendingCards) && settings.trendingCards.length) {
     const host=document.querySelector('.trending-grid');
@@ -449,7 +449,7 @@ function renderConfiguredSocials(socials) {
     socialSection.hidden = !visible.length;
     grid.innerHTML = visible.map(item => { const key=String(item.platform||'').toLowerCase(); const mark=brand[key]||{letter:(item.platform||'S').slice(0,1).toUpperCase(),cls:'social-generic'}; return `<a class="social-link-card" href="${escapeText(item.url)}" target="_blank" rel="noopener noreferrer"><span class="social-link-icon ${mark.cls}">${mark.letter}</span><strong>${escapeText(item.platform||'Social')}</strong><span>Follow ↗</span></a>`; }).join('');
   }
-  if (footerGrid) footerGrid.innerHTML = visible.length ? visible.map(item => { const key=String(item.platform||'').toLowerCase(); const mark=brand[key]||{letter:(item.platform||'S').slice(0,1).toUpperCase(),cls:'social-generic'}; return `<a href="${escapeText(item.url)}" target="_blank" rel="noopener noreferrer"><span class="footer-social-mark ${mark.cls}">${mark.letter}</span>${escapeText(item.platform||'Social')} ↗</a>`; }).join('') : '<span class="footer-social-empty">Social links will appear here.</span>';
+  if (footerGrid) footerGrid.innerHTML = visible.length ? visible.map(item => { const key=String(item.platform||'').toLowerCase(); const mark=brand[key]||{letter:(item.platform||'S').slice(0,1).toUpperCase(),cls:'social-generic'}; return `<a href="${escapeText(item.url)}" target="_blank" rel="noopener noreferrer"><span class="footer-social-mark ${mark.cls}">${mark.letter}</span>${escapeText(item.platform||'Social')} ↗</a>`; }).join('') : '<a href="/page?slug=contact">Connect with us ↗</a>';
 }
 async function loadPublicSiteSettings() {
   if (!supabaseClient) return;
