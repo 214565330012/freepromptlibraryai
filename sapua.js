@@ -106,35 +106,7 @@ HINDI
      const aboutSource = String(item.about_text || '').trim() || DEFAULT_SAPUA_ABOUT;
      $('#sapuaAboutText').innerHTML = esc(aboutSource.replace(/FreePromptLibraryAI/gi,'AI Artist Craft')).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/\r?\n/g,'<br>');
      const prompt=item.prompt_text||DEFAULT_SAPUA_PROMPT;
-     const promptEl=$('#sapuaPromptText');
-     promptEl.textContent=prompt;
-     // Collapse long prompts cleanly with a soft fade + centered "See more" pill (full text remains in DOM for crawlers & Copy).
-     const oldMore=promptEl.nextElementSibling;
-     if(oldMore&&oldMore.classList.contains('sapua-prompt-see-more'))oldMore.remove();
-     promptEl.classList.remove('prompt-is-collapsed','prompt-is-expanded');
-     promptEl.style.maxHeight='none';
-     promptEl.style.overflow='visible';
-     if(promptEl.scrollHeight>228){
-       const isHi=localStorage.getItem('fpl-language')==='hi';
-       promptEl.style.maxHeight='';
-       promptEl.style.overflow='';
-       promptEl.classList.add('prompt-is-collapsed');
-       const moreBtn=document.createElement('button');
-       moreBtn.type='button';
-       moreBtn.className='sapua-prompt-see-more';
-       moreBtn.textContent=isHi?'और देखें':'See more';
-       moreBtn.setAttribute('aria-expanded','false');
-       moreBtn.addEventListener('click',()=>{
-         const expanded=promptEl.classList.toggle('prompt-is-expanded');
-         promptEl.classList.toggle('prompt-is-collapsed',!expanded);
-         moreBtn.textContent=expanded?(isHi?'कम देखें':'See less'):(isHi?'और देखें':'See more');
-         moreBtn.setAttribute('aria-expanded',String(expanded));
-       });
-       promptEl.insertAdjacentElement('afterend',moreBtn);
-     }else{
-       promptEl.style.maxHeight='';
-       promptEl.style.overflow='';
-     }
+     $('#sapuaPromptText').textContent=prompt;
      const words=String(prompt||'').trim().split(/\s+/).filter(Boolean).length;
      const wc=$('#sapuaSpecsWordCount');if(wc)wc.textContent=words?`${words} words`:'—';
      const ratioMatch=String(prompt||'').match(/\b(9:16|16:9|4:5|1:1|2:3)\b/);
