@@ -27,6 +27,13 @@ export async function onRequestGet(context) {
       ...(item.updated_at ? { dateModified: item.updated_at } : {})
     };
     const fallbackHtml = `<main><h1>${escapeHtml(item.title)}</h1><p>${escapeHtml(description)}</p>${item.about_text ? `<p>${escapeHtml(plainText(item.about_text))}</p>` : ""}${item.prompt_text ? `<pre>${escapeHtml(item.prompt_text)}</pre>` : ""}${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(item.title)} Sapua character reference" loading="lazy">` : ""}<nav><a href="/">Home</a> <a href="/sapua">Sapua Video Prompts</a> <a href="/guides/sapua-google-flow-video-tutorial">Sapua Google Flow Guide</a></nav></main>`;
+    let relatedSapua = [];
+    try {
+      const allSapua = await fetchRows("sapua_items", "select=id,title,thumbnail_url,image_url&is_published=eq.true&order=sort_order.asc,id.asc&limit=20");
+      relatedSapua = (allSapua || []).filter(entry => String(entry.id) !== String(item.id)).slice(0, 4);
+    } catch (_) {
+      relatedSapua = [];
+    }
     return await serveSeoPage(context, "/sapua.html", { title, description, canonical: `https://aiartistcraft.com${canonical}`, image, type: "article", schema, schemaId: "sapuaSchema" }, {
       sapuaDetail: {
         title: item.title,
@@ -34,7 +41,8 @@ export async function onRequestGet(context) {
         image,
         about: item.about_text || item.description || "",
         prompt: item.prompt_text || "",
-        sections: Array.isArray(item.content_sections) ? item.content_sections : []
+        sections: Array.isArray(item.content_sections) ? item.content_sections : [],
+        related: relatedSapua
       },
       fallbackHtml
     });

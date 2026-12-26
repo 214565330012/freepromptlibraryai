@@ -741,3 +741,725 @@ html:has(body.sapua-site) body.sapua-site > header.home-topbar + .sapua-main{
 :root[data-theme="dark"] body.sapua-site .sapua-empty{color:#c4c1d6!important;}
 :root[data-theme="dark"] body.sapua-site .sapua-prompt-box pre{background:#15172a!important;color:#eeeaf8!important;border-color:#41415e!important;}
 :root[data-theme="dark"] body.sapua-site .sapua-prompt-heading button{background:#30284d!important;color:#fff!important;border-color:#5a4c83!important;}
+
+/* =====================================================================
+   Sapua frosted-glass gradient surfaces (matches prompt-glass-v3.css)
+   + Collection guide, links, specs, FAQ, related cards & Creator card
+   ===================================================================== */
+body.sapua-site .sapua-main {
+  width: min(1080px, calc(100% - 36px)) !important;
+  max-width: 1080px !important;
+  margin: 24px auto 40px !important;
+  padding: 0 !important;
+}
+body.sapua-site .sapua-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: #5b5478;
+}
+body.sapua-site .sapua-breadcrumbs a {
+  color: #5641b8;
+  font-weight: 700;
+  text-decoration: none;
+}
+body.sapua-site .sapua-section-eyebrow {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5a44b8;
+}
+
+/* Shared frosted-glass card base */
+body.sapua-site .sapua-glass-header,
+body.sapua-site .sapua-content-box,
+body.sapua-site .sapua-about-box,
+body.sapua-site .sapua-prompt-box,
+body.sapua-site .sapua-extra-content-box,
+body.sapua-site .sapua-glass-card,
+body.sapua-site section.sapua-howto-box {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(255, 255, 255, 0.76) !important;
+  box-shadow: 0 12px 32px rgba(62, 46, 138, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  margin: 22px 0 !important;
+  padding: clamp(18px, 2.5vw, 28px) !important;
+  color: #16112c !important;
+}
+
+/* Heading / Title box — Soft Lavender-Pink Glass */
+body.sapua-site .sapua-glass-header,
+body.sapua-site .sapua-detail-heading {
+  background:
+    radial-gradient(circle at 10% 18%, rgba(167, 139, 250, 0.42), transparent 52%),
+    radial-gradient(circle at 90% 82%, rgba(244, 114, 182, 0.34), transparent 52%),
+    linear-gradient(135deg, rgba(236, 228, 255, 0.92) 0%, rgba(252, 232, 245, 0.90) 100%) !important;
+  margin-top: 0 !important;
+}
+body.sapua-site .sapua-detail-title {
+  margin: 4px 0 8px !important;
+  color: #120c29 !important;
+  font-size: clamp(21px, 2.6vw, 28px) !important;
+  font-weight: 800 !important;
+}
+
+/* About Box & Extra Content Boxes — Soft Lavender-Violet Glass */
+body.sapua-site .sapua-content-box,
+body.sapua-site .sapua-about-box,
+body.sapua-site .sapua-extra-content-box,
+body.sapua-site .sapua-collection-guide,
+body.sapua-site .sapua-faq-section {
+  background:
+    radial-gradient(circle at 10% 14%, rgba(167, 139, 250, 0.40), transparent 54%),
+    radial-gradient(circle at 90% 88%, rgba(196, 181, 253, 0.34), transparent 52%),
+    linear-gradient(135deg, rgba(238, 232, 255, 0.92) 0%, rgba(226, 218, 255, 0.90) 100%) !important;
+}
+
+/* Video Prompt Box — Sky-Blue / Periwinkle Glass (matches prompt-glass-v3.css!) */
+body.sapua-site .sapua-prompt-box {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(96, 165, 250, 0.42), transparent 52%),
+    radial-gradient(circle at 12% 90%, rgba(129, 140, 248, 0.30), transparent 54%),
+    linear-gradient(135deg, rgba(220, 236, 255, 0.94) 0%, rgba(226, 228, 255, 0.90) 100%) !important;
+}
+body.sapua-site .sapua-prompt-box pre,
+body.sapua-site #sapuaPromptText {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 14px 0 0 !important;
+  color: #110d24 !important;
+  font: 500 14.5px/1.75 Poppins, system-ui, -apple-system, sans-serif !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+}
+body.sapua-site .sapua-prompt-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(99, 102, 241, 0.22);
+}
+body.sapua-site .sapua-prompt-heading h2 {
+  margin: 0 !important;
+  color: #130f2b !important;
+}
+body.sapua-site .sapua-prompt-heading button {
+  background: linear-gradient(120deg, #5e78e8, #8a4cb8) !important;
+  color: #fff !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  padding: 10px 18px !important;
+  font: 700 13px Poppins, Arial, sans-serif !important;
+  box-shadow: 0 6px 16px rgba(96, 78, 189, 0.26) !important;
+  cursor: pointer;
+}
+body.sapua-site .sapua-about-box #sapuaAboutText,
+body.sapua-site .sapua-extra-description {
+  color: #1b1636 !important;
+  font-size: 14.5px !important;
+  line-height: 1.8 !important;
+}
+body.sapua-site .sapua-about-box h2,
+body.sapua-site .sapua-extra-content-box h2,
+body.sapua-site .sapua-glass-card h2 {
+  margin: 0 0 12px !important;
+  color: #140f2c !important;
+  font-size: clamp(18px, 2vw, 22px) !important;
+  font-weight: 800 !important;
+}
+
+/* How to Use / Specs / Links / Related — Soft Mint & Cool Lavender Glass */
+body.sapua-site section.sapua-howto-box,
+body.sapua-site .sapua-specs-box {
+  background:
+    radial-gradient(circle at 14% 84%, rgba(52, 211, 153, 0.30), transparent 52%),
+    radial-gradient(circle at 88% 16%, rgba(110, 231, 183, 0.26), transparent 50%),
+    linear-gradient(135deg, rgba(220, 250, 238, 0.92) 0%, rgba(227, 246, 252, 0.90) 100%) !important;
+}
+body.sapua-site .sapua-links-card,
+body.sapua-site .sapua-related-section {
+  background:
+    radial-gradient(circle at 14% 18%, rgba(139, 92, 246, 0.26), transparent 52%),
+    radial-gradient(circle at 86% 84%, rgba(96, 165, 250, 0.24), transparent 52%),
+    linear-gradient(135deg, rgba(237, 233, 254, 0.92) 0%, rgba(226, 236, 255, 0.90) 100%) !important;
+}
+body.sapua-site .sapua-related-section[hidden] {
+  display: none !important;
+}
+
+/* Bilingual Guide Columns */
+.sapua-guide-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.sapua-guide-col {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+.sapua-guide-col h3 {
+  margin: 12px 0 8px;
+  font-size: 15px;
+  color: #211a42;
+}
+.sapua-guide-col p,
+.sapua-guide-col li {
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: #272145;
+}
+.sapua-guide-col ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+.sapua-lang-pill {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(105, 89, 203, 0.14);
+  color: #4b38a3;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* Helpful Links Grid */
+.sapua-links-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.sapua-link-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  text-decoration: none;
+  color: #221c42;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.sapua-link-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(72, 56, 152, 0.12);
+}
+.sapua-link-tile strong {
+  font-size: 14.5px;
+  color: #4631a8;
+}
+.sapua-link-tile span {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #464065;
+}
+
+/* Specs Box */
+.sapua-specs-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+  color: #173c32;
+}
+.sapua-specs-links {
+  margin: 14px 0 0;
+  font-size: 13px;
+}
+.sapua-specs-links a {
+  color: #0e6953;
+  font-weight: 700;
+  text-decoration: none;
+}
+.sapua-specs-links a:hover {
+  text-decoration: underline;
+}
+
+/* FAQ Accordion */
+.sapua-faq-list {
+  display: grid;
+  gap: 10px;
+}
+.sapua-faq-item {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  padding: 13px 16px;
+}
+.sapua-faq-item summary {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1d173b;
+  cursor: pointer;
+}
+.sapua-faq-item p {
+  margin: 9px 0 0;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: #312b4f;
+}
+
+/* Related Sapua Video Prompts */
+.sapua-related-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.sapua-related-all {
+  color: #4631a8;
+  font-weight: 800;
+  font-size: 13px;
+  text-decoration: none;
+}
+.sapua-related-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.sapua-related-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  color: #1d173b;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.sapua-related-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(72, 56, 152, 0.12);
+}
+.sapua-related-card img {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  background: #e5e8f5;
+  display: block;
+}
+.sapua-related-card-body {
+  padding: 10px 12px;
+}
+.sapua-related-card-body h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.sapua-related-card-body span {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #5a42bf;
+}
+
+/* Creator Card width & spacing on Sapua */
+body.sapua-site .sapua-creator-section {
+  width: min(1080px, calc(100% - 36px));
+  max-width: 1080px;
+  margin: 12px auto 34px;
+  padding: 0;
+}
+
+/* Dark mode frosted glass overrides (matching prompt-glass-v3.css) */
+:root[data-theme="dark"] body.sapua-site .sapua-breadcrumbs { color: #c7c1df; }
+:root[data-theme="dark"] body.sapua-site .sapua-breadcrumbs a,
+:root[data-theme="dark"] body.sapua-site .sapua-section-eyebrow,
+:root[data-theme="dark"] body.sapua-site .sapua-related-all { color: #c7bcff; }
+
+:root[data-theme="dark"] body.sapua-site .sapua-glass-header,
+:root[data-theme="dark"] body.sapua-site .sapua-content-box,
+:root[data-theme="dark"] body.sapua-site .sapua-about-box,
+:root[data-theme="dark"] body.sapua-site .sapua-prompt-box,
+:root[data-theme="dark"] body.sapua-site .sapua-extra-content-box,
+:root[data-theme="dark"] body.sapua-site .sapua-glass-card,
+:root[data-theme="dark"] body.sapua-site section.sapua-howto-box {
+  border-color: rgba(185, 168, 255, 0.24) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.40) !important;
+  color: #f3f0ff !important;
+}
+:root[data-theme="dark"] body.sapua-site .sapua-glass-header,
+:root[data-theme="dark"] body.sapua-site .sapua-detail-heading {
+  background: linear-gradient(135deg, rgba(46, 30, 82, 0.94), rgba(68, 30, 74, 0.92)) !important;
+}
+:root[data-theme="dark"] body.sapua-site .sapua-content-box,
+:root[data-theme="dark"] body.sapua-site .sapua-about-box,
+:root[data-theme="dark"] body.sapua-site .sapua-extra-content-box,
+:root[data-theme="dark"] body.sapua-site .sapua-collection-guide,
+:root[data-theme="dark"] body.sapua-site .sapua-faq-section,
+:root[data-theme="dark"] body.sapua-site .sapua-links-card,
+:root[data-theme="dark"] body.sapua-site .sapua-related-section {
+  background: linear-gradient(135deg, rgba(32, 26, 62, 0.94), rgba(46, 34, 84, 0.92)) !important;
+}
+:root[data-theme="dark"] body.sapua-site .sapua-prompt-box {
+  background: linear-gradient(135deg, rgba(24, 34, 68, 0.94), rgba(32, 42, 92, 0.92)) !important;
+}
+:root[data-theme="dark"] body.sapua-site section.sapua-howto-box,
+:root[data-theme="dark"] body.sapua-site .sapua-specs-box {
+  background: linear-gradient(135deg, rgba(18, 44, 48, 0.94), rgba(22, 54, 62, 0.92)) !important;
+}
+:root[data-theme="dark"] body.sapua-site .sapua-prompt-box pre,
+:root[data-theme="dark"] body.sapua-site #sapuaPromptText {
+  background: transparent !important;
+  border: 0 !important;
+  color: #f3f0ff !important;
+}
+:root[data-theme="dark"] body.sapua-site .sapua-detail-title,
+:root[data-theme="dark"] body.sapua-site .sapua-about-box h2,
+:root[data-theme="dark"] body.sapua-site .sapua-prompt-heading h2,
+:root[data-theme="dark"] body.sapua-site .sapua-glass-card h2,
+:root[data-theme="dark"] body.sapua-site .sapua-guide-col h3,
+:root[data-theme="dark"] body.sapua-site .sapua-faq-item summary,
+:root[data-theme="dark"] body.sapua-site .sapua-link-tile strong,
+:root[data-theme="dark"] body.sapua-site .sapua-related-card-body h3 {
+  color: #f4f1ff !important;
+}
+:root[data-theme="dark"] body.sapua-site .sapua-about-box #sapuaAboutText,
+:root[data-theme="dark"] body.sapua-site .sapua-extra-description,
+:root[data-theme="dark"] body.sapua-site .sapua-guide-col p,
+:root[data-theme="dark"] body.sapua-site .sapua-guide-col li,
+:root[data-theme="dark"] body.sapua-site .sapua-faq-item p,
+:root[data-theme="dark"] body.sapua-site .sapua-link-tile span,
+:root[data-theme="dark"] body.sapua-site .sapua-specs-list {
+  color: #ddd8f2 !important;
+}
+:root[data-theme="dark"] body.sapua-site .sapua-guide-col,
+:root[data-theme="dark"] body.sapua-site .sapua-link-tile,
+:root[data-theme="dark"] body.sapua-site .sapua-faq-item,
+:root[data-theme="dark"] body.sapua-site .sapua-related-card {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(196, 181, 253, 0.18) !important;
+}
+:root[data-theme="dark"] body.sapua-site .sapua-specs-links a { color: #7ef2cd; }
+:root[data-theme="dark"] body.sapua-site .sapua-lang-pill { background: rgba(167, 139, 250, 0.22); color: #ddd6ff; }
+:root[data-theme="dark"] body.sapua-site .sapua-related-card-body span { color: #c4b5fd; }
+
+@media (max-width: 900px) {
+  .sapua-related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  body.sapua-site .sapua-main,
+  body.sapua-site .sapua-creator-section {
+    width: calc(100% - 24px) !important;
+  }
+  .sapua-guide-cols,
+  .sapua-links-grid,
+  .sapua-specs-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =====================================================================
+   V106 Polish: 3D Glossy Banners, Click-Here Pill Buttons, Rich About,
+   Prompt Specs Action Pills & True 3x2 Tall How-to-Use Cards
+   ===================================================================== */
+html { scroll-behavior: smooth; }
+#sapuaHowToSection,
+#sapuaCollectionHowToSection {
+  scroll-margin-top: 86px;
+}
+
+/* 1 & 3. Unified 3D glossy glass gradient banner (Home /sapua + Detail pages) */
+body.sapua-site .sapua-heading.sapua-glass-header.sapua-3d-banner,
+body.sapua-site .sapua-detail-heading.sapua-glass-header.sapua-3d-banner {
+  position: relative !important;
+  overflow: hidden !important;
+  padding: clamp(22px, 3vw, 32px) clamp(20px, 3vw, 34px) !important;
+  border-radius: 22px !important;
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(255, 255, 255, 0.30) 0%, transparent 48%),
+    radial-gradient(ellipse at 86% 100%, rgba(255, 166, 212, 0.32) 0%, transparent 50%),
+    linear-gradient(132deg, #3e52c9 0%, #6545ba 50%, #9b3e8e 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  box-shadow:
+    0 20px 42px rgba(62, 42, 134, 0.28),
+    0 6px 14px rgba(34, 20, 86, 0.20),
+    inset 0 2px 1px rgba(255, 255, 255, 0.48),
+    inset 0 -3px 10px rgba(30, 14, 72, 0.34) !important;
+  text-align: center !important;
+  margin: 0 0 22px !important;
+}
+body.sapua-site .sapua-3d-banner::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 0 52% 0 !important;
+  border-radius: 22px 22px 60% 60% !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.02) 100%) !important;
+  pointer-events: none !important;
+}
+body.sapua-site .sapua-3d-banner .sapua-banner-kicker,
+body.sapua-site .sapua-heading.sapua-3d-banner p.sapua-banner-kicker {
+  position: relative !important;
+  z-index: 1 !important;
+  display: inline-block !important;
+  margin: 0 0 8px !important;
+  padding: 4px 12px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
+  color: #f4f1ff !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+}
+body.sapua-site .sapua-3d-banner h1,
+body.sapua-site .sapua-heading.sapua-3d-banner h1,
+body.sapua-site .sapua-detail-heading.sapua-3d-banner h1 {
+  position: relative !important;
+  z-index: 1 !important;
+  margin: 0 !important;
+  color: #ffffff !important;
+  font-size: clamp(22px, 2.8vw, 32px) !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  text-shadow: 0 2px 10px rgba(18, 8, 52, 0.42) !important;
+}
+body.sapua-site .sapua-3d-banner .sapua-banner-sub,
+body.sapua-site .sapua-heading.sapua-3d-banner span.sapua-banner-sub,
+body.sapua-site .sapua-detail-heading.sapua-3d-banner p.sapua-banner-sub {
+  position: relative !important;
+  z-index: 1 !important;
+  display: block !important;
+  max-width: 780px !important;
+  margin: 9px auto 0 !important;
+  color: #f7f4ff !important;
+  font-size: clamp(13px, 1.2vw, 15px) !important;
+  font-weight: 500 !important;
+  line-height: 1.55 !important;
+  text-shadow: 0 1px 4px rgba(18, 8, 52, 0.32) !important;
+}
+
+/* 2 & 5. Unmistakable 3D glossy clickable pill buttons everywhere */
+body.sapua-site .sapua-link-tile {
+  justify-content: space-between;
+  gap: 10px;
+}
+body.sapua-site .sapua-tile-btn,
+body.sapua-site .sapua-pill-btn,
+body.sapua-site .sapua-related-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: flex-start !important;
+  margin-top: 6px !important;
+  padding: 9px 16px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #4b62dc 0%, #754ec7 55%, #b14d98 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+  font: 700 12.5px Poppins, Arial, sans-serif !important;
+  text-decoration: none !important;
+  box-shadow:
+    0 8px 18px rgba(84, 58, 168, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease !important;
+  cursor: pointer !important;
+}
+body.sapua-site .sapua-tile-btn:hover,
+body.sapua-site .sapua-pill-btn:hover,
+body.sapua-site .sapua-related-btn:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 12px 24px rgba(84, 58, 168, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.58) !important;
+  filter: brightness(1.06) !important;
+}
+body.sapua-site .sapua-pill-howto {
+  background: linear-gradient(135deg, #0d8a68 0%, #159482 55%, #2b7ab0 100%) !important;
+  box-shadow: 0 8px 18px rgba(15, 118, 94, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+body.sapua-site .sapua-action-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+body.sapua-site .sapua-action-pills .sapua-pill-btn,
+body.sapua-site .sapua-related-all {
+  margin-top: 0 !important;
+}
+body.sapua-site .sapua-related-btn {
+  width: 100% !important;
+  padding: 8px 12px !important;
+  font-size: 12px !important;
+  margin-top: 8px !important;
+  align-self: stretch !important;
+  box-sizing: border-box !important;
+}
+
+/* 4. Rich bilingual creator guide inside About Box */
+body.sapua-site .sapua-about-extra-guide {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1.5px dashed rgba(108, 86, 198, 0.28);
+}
+body.sapua-site .sapua-about-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+body.sapua-site .sapua-about-col {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.46);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+}
+body.sapua-site .sapua-about-col h3 {
+  margin: 12px 0 6px;
+  font-size: 14.5px;
+  color: #211842;
+}
+body.sapua-site .sapua-about-col p,
+body.sapua-site .sapua-about-col li {
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: #241e42;
+}
+body.sapua-site .sapua-about-col ul {
+  margin: 6px 0 10px;
+  padding-left: 18px;
+}
+
+/* 6. True 3x2 tall How to Use grid (3 top, 3 bottom on desktop!) */
+body.sapua-site section.sapua-howto-box .how-grid,
+body.sapua-site #sapuaHowToSection .how-grid,
+body.sapua-site #sapuaCollectionHowToSection .how-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  align-items: stretch !important;
+}
+body.sapua-site section.sapua-howto-box .how-step-card {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 225px !important;
+  padding: 20px 18px 18px !important;
+  border-radius: 18px !important;
+  box-shadow: 0 8px 20px rgba(24, 96, 82, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+body.sapua-site section.sapua-howto-box .how-step-card h3 {
+  font-size: 15px !important;
+  margin: 2px 0 8px !important;
+}
+body.sapua-site section.sapua-howto-box .how-step-card p {
+  font-size: 13px !important;
+  line-height: 1.62 !important;
+  margin: 0 !important;
+}
+body.sapua-site .sapua-step-tip {
+  margin-top: auto !important;
+  padding-top: 10px !important;
+  border-top: 1px dashed rgba(94, 78, 178, 0.22) !important;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+  color: #3f3668 !important;
+}
+body.sapua-site .sapua-step-tip strong {
+  color: #4f3ab5 !important;
+}
+body.sapua-site .sapua-howto-notes {
+  margin-top: 22px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.54);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+body.sapua-site .sapua-howto-notes h3 {
+  margin: 0 0 12px;
+  font-size: 15.5px;
+  color: #143f35;
+}
+body.sapua-site .sapua-notes-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+body.sapua-site .sapua-notes-cols ul {
+  margin: 0;
+  padding-left: 18px;
+}
+body.sapua-site .sapua-notes-cols li {
+  font-size: 13px;
+  line-height: 1.68;
+  color: #1f473d;
+  margin-bottom: 6px;
+}
+
+/* Dark mode polish for all V106 additions */
+:root[data-theme="dark"] body.sapua-site .sapua-heading.sapua-glass-header.sapua-3d-banner,
+:root[data-theme="dark"] body.sapua-site .sapua-detail-heading.sapua-glass-header.sapua-3d-banner {
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(167, 139, 250, 0.30) 0%, transparent 48%),
+    radial-gradient(ellipse at 86% 100%, rgba(236, 72, 153, 0.24) 0%, transparent 50%),
+    linear-gradient(132deg, #273282 0%, #442c7e 50%, #6d2864 100%) !important;
+  border-color: rgba(210, 198, 255, 0.30) !important;
+}
+:root[data-theme="dark"] body.sapua-site .sapua-about-col,
+:root[data-theme="dark"] body.sapua-site .sapua-howto-notes {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(196, 181, 253, 0.18) !important;
+}
+:root[data-theme="dark"] body.sapua-site .sapua-about-col h3,
+:root[data-theme="dark"] body.sapua-site .sapua-howto-notes h3 {
+  color: #f4f1ff !important;
+}
+:root[data-theme="dark"] body.sapua-site .sapua-about-col p,
+:root[data-theme="dark"] body.sapua-site .sapua-about-col li,
+:root[data-theme="dark"] body.sapua-site .sapua-notes-cols li,
+:root[data-theme="dark"] body.sapua-site .sapua-step-tip {
+  color: #dcd6f2 !important;
+}
+:root[data-theme="dark"] body.sapua-site .sapua-step-tip strong {
+  color: #c7b8ff !important;
+}
+:root[data-theme="dark"] body.sapua-site .sapua-about-extra-guide {
+  border-top-color: rgba(196, 181, 253, 0.22);
+}
+:root[data-theme="dark"] body.sapua-site .sapua-related-card-body span.sapua-related-btn {
+  color: #ffffff !important;
+}
+
+@media (max-width: 900px) {
+  body.sapua-site section.sapua-howto-box .how-grid,
+  body.sapua-site #sapuaHowToSection .how-grid,
+  body.sapua-site #sapuaCollectionHowToSection .how-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  body.sapua-site .sapua-about-cols,
+  body.sapua-site .sapua-notes-cols {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  body.sapua-site section.sapua-howto-box .how-grid,
+  body.sapua-site #sapuaHowToSection .how-grid,
+  body.sapua-site #sapuaCollectionHowToSection .how-grid {
+    grid-template-columns: 1fr !important;
+  }
+  body.sapua-site section.sapua-howto-box .how-step-card {
+    min-height: 0 !important;
+  }
+  body.sapua-site .sapua-action-pills .sapua-pill-btn {
+    width: 100%;
+  }
+}

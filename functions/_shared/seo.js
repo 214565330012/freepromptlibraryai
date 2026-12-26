@@ -348,8 +348,10 @@ export async function serveSeoPage(context, assetPath, seo, options = {}) {
   if (options.sapuaDetail) {
     const s = options.sapuaDetail;
     html = html
+      .replace(/<script\b[^>]*\bid=["']sapuaFaqSchema["'][^>]*>[\s\S]*?<\/script>\s*/i, "")
       .replace('<section id="sapuaCollectionView">', '<section id="sapuaCollectionView" hidden>')
       .replace('<section id="sapuaDetailView" hidden>', '<section id="sapuaDetailView">')
+      .replace(/<span id="sapuaCrumbTitle">[\s\S]*?<\/span>/i, `<span id="sapuaCrumbTitle">${htmlEscape(s.title)}</span>`)
       .replace(/<h1 id="sapuaDetailTitle" class="sapua-detail-title">[\s\S]*?<\/h1>/i, `<h1 id="sapuaDetailTitle" class="sapua-detail-title">${htmlEscape(s.title)}</h1>`)
       .replace(/<p id="sapuaDetailDescription" class="sapua-detail-description">[\s\S]*?<\/p>/i, `<p id="sapuaDetailDescription" class="sapua-detail-description">${htmlEscape(s.description || "")}</p>`)
       .replace(/<img id="sapuaDetailPhoto"[^>]*>/i, `<img id="sapuaDetailPhoto" class="sapua-detail-photo" src="${htmlEscape(s.image || "")}" alt="${htmlEscape(s.title)}" loading="eager" fetchpriority="high" decoding="async">`);
@@ -357,15 +359,28 @@ export async function serveSeoPage(context, assetPath, seo, options = {}) {
       html = html.replace(/<div id="sapuaAboutText">[\s\S]*?<\/div>/i, `<div id="sapuaAboutText">${formatRichTextHtml(s.about)}</div>`);
     }
     if (s.prompt) {
+      const wordCount = String(s.prompt).trim().split(/\s+/).filter(Boolean).length;
       html = html.replace(/<pre id="sapuaPromptText">[\s\S]*?<\/pre>/i, `<pre id="sapuaPromptText">${htmlEscape(s.prompt)}</pre>`);
+      html = html.replace(/<span id="sapuaSpecsWordCount">[\s\S]*?<\/span>/i, `<span id="sapuaSpecsWordCount">${wordCount} words</span>`);
     }
     if (Array.isArray(s.sections) && s.sections.length) {
       const extraHtml = s.sections.map((sec) => {
         const h = htmlEscape(sec?.heading || "");
         const d = formatRichTextHtml(sec?.description || "");
-        return `<section class="sapua-content-box sapua-extra-content-box">${h ? `<h2>${h}</h2>` : ""}${d ? `<div class="sapua-extra-description">${d}</div>` : ""}</section>`;
+        const linkTitle = htmlEscape(sec?.link_title || "");
+        const linkUrl = safePromptImage(sec?.link_url);
+        const imgUrl = safePromptImage(sec?.image_url);
+        return `<section class="sapua-content-box sapua-extra-content-box">${h ? `<h2>${h}</h2>` : ""}${d ? `<div class="sapua-extra-description">${d}</div>` : ""}${linkUrl && linkTitle ? `<h3 class="sapua-extra-link-heading"><a href="${htmlEscape(linkUrl)}" target="_blank" rel="noopener noreferrer">${linkTitle}</a></h3>` : ""}${imgUrl ? `<img class="sapua-extra-image" src="${htmlEscape(imgUrl)}" alt="${h}" loading="lazy" decoding="async">` : ""}</section>`;
       }).join("");
       html = html.replace(/<section id="sapuaExtraSections"[^>]*>[\s\S]*?<\/section>/i, `<section id="sapuaExtraSections" class="sapua-extra-sections" aria-label="Additional Sapua information">${extraHtml}</section>`);
+    }
+    if (Array.isArray(s.related) && s.related.length) {
+      const relatedHtml = s.related.map((r) => {
+        const rImg = safePromptImage(r?.thumbnail_url || r?.image_url);
+        return `<a class="sapua-related-card" href="${htmlEscape(sapuaPath(r))}">${rImg ? `<img src="${htmlEscape(rImg)}" alt="${htmlEscape(r.title || "Sapua prompt")}" loading="lazy" decoding="async">` : ""}<div class="sapua-related-card-body"><h3>${htmlEscape(r.title || "Sapua prompt")}</h3><span class="sapua-related-btn">Click Here · Open</span></div></a>`;
+      }).join("");
+      html = setPromptHidden(html, "sapuaRelatedSection", false);
+      html = setPromptElementContent(html, "sapuaRelatedGrid", relatedHtml);
     }
   }
   if (options.categoryGuideHtml && !html.includes('id="categoryGuideBox"')) {
