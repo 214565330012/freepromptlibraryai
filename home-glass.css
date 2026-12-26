@@ -212,28 +212,46 @@ body.all-prompts-page .all-prompts-search button:focus-visible {
   outline: none;
 }
 
-/* ---------- 4. See All Prompts Page Heading Glass Card ---------- */
+/* ---------- 4. See All Prompts Page — Rich 3D Hero-Type Glass Header ---------- */
 body.all-prompts-page .all-prompts-heading {
   position: relative;
   overflow: hidden;
-  padding: 30px 24px 26px;
+  padding: 32px 24px 28px;
   margin-bottom: 26px;
-  border-radius: 26px;
-  border: 1.5px solid rgba(255, 255, 255, 0.88);
-  background:
-    radial-gradient(ellipse 48% 85% at 10% 10%, rgba(102, 148, 255, 0.38) 0%, transparent 65%),
-    radial-gradient(ellipse 46% 85% at 92% 90%, rgba(238, 104, 192, 0.34) 0%, transparent 65%),
-    linear-gradient(
-      128deg,
-      rgba(212, 226, 255, 0.84) 0%,
-      rgba(226, 212, 255, 0.80) 52%,
-      rgba(252, 212, 240, 0.84) 100%
-    );
+  border-radius: 28px;
+  border: 1.5px solid rgba(255, 255, 255, 0.52);
+  background-color: #6146c4;
+  background-image:
+    radial-gradient(ellipse 48% 86% at 10% 14%, rgba(96, 178, 255, 0.58) 0%, transparent 62%),
+    radial-gradient(ellipse 48% 88% at 90% 88%, rgba(255, 108, 194, 0.52) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 66% at 50% -18%, rgba(255, 255, 255, 0.36) 0%, transparent 60%),
+    linear-gradient(118deg, #3c5bd4 0%, #6545c6 48%, #b33b96 100%);
   box-shadow:
-    0 18px 44px rgba(72, 52, 158, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+    0 20px 44px rgba(68, 46, 162, 0.28),
+    inset 0 2px 0 rgba(255, 255, 255, 0.52),
+    inset 0 -14px 32px rgba(28, 10, 72, 0.22);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+body.all-prompts-page .all-prompts-heading::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    154deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.06) 34%,
+    transparent 56%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+body.all-prompts-page .all-prompts-heading > * {
+  position: relative;
+  z-index: 1;
 }
 
 body.all-prompts-page .all-prompts-heading > p {
@@ -241,31 +259,37 @@ body.all-prompts-page .all-prompts-heading > p {
   padding: 5px 14px;
   margin: 0 0 10px;
   border-radius: 999px;
-  border: 1px solid rgba(104, 78, 208, 0.28);
-  background: rgba(255, 255, 255, 0.72);
-  color: #4b31ad;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  background: rgba(255, 255, 255, 0.20);
+  color: #ffffff;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.6px;
+  text-shadow: 0 1px 4px rgba(10, 4, 34, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
 }
 
 body.all-prompts-page .all-prompts-heading h1 {
-  color: #161136;
-  font-size: clamp(26px, 3.2vw, 36px);
+  color: #ffffff;
+  font-size: clamp(27px, 3.4vw, 38px);
   font-weight: 800;
   letter-spacing: -0.02em;
+  text-shadow: 0 2px 8px rgba(10, 4, 34, 0.62), 0 0 1px rgba(0, 0, 0, 0.45);
 }
 
 body.all-prompts-page .all-prompts-heading > span {
-  color: #2b244a;
+  color: #ffffff;
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(10, 4, 34, 0.62);
 }
 
 body.all-prompts-page .all-prompts-search {
-  background: rgba(255, 255, 255, 0.56);
-  border-color: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 10px 24px rgba(68, 48, 152, 0.14), inset 0 1px 0 #fff;
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.56);
+  box-shadow:
+    0 12px 28px rgba(26, 14, 78, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.60);
 }
 
 body.all-prompts-page .all-prompts-loading {
@@ -815,18 +839,23 @@ body.all-prompts-page .back-to-top {
 }
 
 :root[data-theme="dark"] body.all-prompts-page .all-prompts-heading {
-  background:
-    radial-gradient(ellipse 48% 85% at 10% 10%, rgba(88, 128, 255, 0.34) 0%, transparent 65%),
-    radial-gradient(ellipse 46% 85% at 92% 90%, rgba(222, 82, 168, 0.30) 0%, transparent 65%),
-    linear-gradient(128deg, rgba(32, 34, 78, 0.88), rgba(46, 30, 88, 0.86) 54%, rgba(66, 28, 72, 0.88));
-  border-color: rgba(206, 190, 255, 0.30);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+  background-color: #462a8f;
+  background-image:
+    radial-gradient(ellipse 48% 86% at 10% 14%, rgba(82, 148, 255, 0.48) 0%, transparent 62%),
+    radial-gradient(ellipse 48% 88% at 90% 88%, rgba(236, 72, 168, 0.44) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 66% at 50% -18%, rgba(220, 206, 255, 0.28) 0%, transparent 60%),
+    linear-gradient(118deg, #283da6 0%, #4e2f98 48%, #8f2872 100%);
+  border-color: rgba(220, 206, 255, 0.38);
+  box-shadow:
+    0 20px 46px rgba(0, 0, 0, 0.44),
+    inset 0 2px 0 rgba(255, 255, 255, 0.30),
+    inset 0 -14px 32px rgba(12, 6, 36, 0.34);
 }
 
 :root[data-theme="dark"] body.all-prompts-page .all-prompts-heading > p {
-  background: rgba(128, 102, 232, 0.30);
-  border-color: rgba(206, 190, 255, 0.34);
-  color: #ebe6ff;
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(220, 206, 255, 0.40);
+  color: #ffffff;
 }
 
 :root[data-theme="dark"] body.all-prompts-page .all-prompts-heading h1 {
