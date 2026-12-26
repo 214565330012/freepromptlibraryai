@@ -26,7 +26,7 @@
 
     <rect x="286" y="222" width="228" height="106" rx="16" fill="#3b8ea5"/>
     <text x="306" y="254" font-size="12" font-weight="800" fill="#d9f4fc">STEP 05</text>
-    <text x="306" y="280" font-size="18" font-weight="800" fill="#ffffff">Environment &amp; Depth</text>
+    <text x="306" y="280" font-size="18" font-weight="800" fill="#ffffff">Scene &amp; Depth</text>
     <text x="306" y="304" font-size="12.5" fill="#effbff">Café window, soft bokeh</text>
 
     <rect x="532" y="222" width="228" height="106" rx="16" fill="#2c7a62"/>

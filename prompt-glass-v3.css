@@ -6,7 +6,7 @@
    - Dark, crisp, high-contrast typography for effortless readability & AdSense quality. */
 
 html body #detailMain {
-  max-width: 960px !important;
+  max-width: 1080px !important;
   width: 100% !important;
   margin: 0 auto !important;
   padding: 18px 18px 56px !important;
@@ -386,7 +386,6 @@ html body #detailMain #detailContent .detail-layout > div.detail-content-column 
 html body #detailMain #detailContent .format-variants,
 html body #detailMain #detailContent .extra-sections,
 html body #detailMain #detailContent .content-blocks,
-html body #detailMain #detailContent .related-collection,
 html body #detailMain #detailContent .related-prompt-details,
 html body #detailMain #detailContent .format-variant-card,
 html body #detailMain #detailContent .content-block-card.content-block-prompt,
@@ -397,6 +396,13 @@ html body #detailMain #detailContent .related-prompt-detail {
   gap: 18px !important;
   width: 100% !important;
   box-sizing: border-box !important;
+}
+html body #detailMain #detailContent .format-variants[hidden],
+html body #detailMain #detailContent .extra-sections[hidden],
+html body #detailMain #detailContent .content-blocks[hidden],
+html body #detailMain #detailContent .related-collection,
+html body #detailMain #detailContent #relatedCollection {
+  display: none !important;
 }
 
 html body #detailMain #detailContent .format-variants,

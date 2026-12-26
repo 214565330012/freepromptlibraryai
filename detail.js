@@ -170,15 +170,10 @@ function renderContentBlocks(blocks,item={}){
   }));
 }
 function renderRelatedCollection(item){
+  const section=byId('relatedCollection');
   const host=byId('relatedPromptDetails');
-  const related=Array.isArray(item.related_prompts)?item.related_prompts:[];
-  host.innerHTML=related.map((entry,index)=>`<article class="related-prompt-detail"><div class="related-prompt-image">${entry.image_url?`<img src="${escapeHtml(entry.image_url)}" alt="${escapeHtml(entry.title||'Related prompt')}" loading="eager" decoding="async">`:'<span>✦</span>'}</div><div class="related-prompt-body"><span class="related-index">PROMPT ${index+1}</span><h3>${escapeHtml(entry.title||'Related prompt')}</h3>${entry.aspect_ratio?`<small>${detailText('aspectPrefix')} ${escapeHtml(entry.aspect_ratio)}</small>`:''}<pre>${escapeHtml(entry.prompt_text||'')}</pre><button class="copy-related" type="button" data-copy-related="${index}">${detailText('copyRelated')}</button></div></article>`).join('');
-  byId('relatedCollection').hidden=!related.length;
-  refreshPromptSeeMore(host);
-  host.querySelectorAll('[data-copy-related]').forEach(button=>button.addEventListener('click',async()=>{
-    const entry=related[Number(button.dataset.copyRelated)];
-    try{await navigator.clipboard.writeText(entry.prompt_text||'');button.textContent=detailText('copiedShort');setTimeout(()=>button.textContent=detailText('copyRelated'),1600);}catch{button.textContent=detailText('selectShort');}
-  }));
+  if(section) section.hidden=true;
+  if(host) host.innerHTML='';
 }
 function renderRelated(item){
   const allPrompts=window.PROMPTS||[];
