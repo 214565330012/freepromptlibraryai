@@ -401,7 +401,8 @@ html body #detailMain #detailContent .format-variants[hidden],
 html body #detailMain #detailContent .extra-sections[hidden],
 html body #detailMain #detailContent .content-blocks[hidden],
 html body #detailMain #detailContent .related-collection,
-html body #detailMain #detailContent #relatedCollection {
+html body #detailMain #detailContent #relatedCollection,
+html body #detailMain #detailContent #thumbnailAboutPanel {
   display: none !important;
 }
 
@@ -772,5 +773,181 @@ html[data-theme="dark"] body #detailMain #detailContent .related-card {
 @media (max-width: 460px) {
   html body #detailMain #detailContent .related-grid {
     grid-template-columns: 1fr !important;
+  }
+}
+
+/* =========================================================
+   V8 — Sapua-style 2-Column Bilingual About Guide, Specs Box
+   & Unmistakable 3D Glossy Click-Here Pill Buttons
+   ========================================================= */
+html { scroll-behavior: smooth; }
+#promptSection { scroll-margin-top: 86px; }
+
+/* Keep Prompt Box above About & How-to inside .detail-content-column (beats detail.css order rules). */
+html body #detailMain #detailContent .detail-layout > div.detail-content-column > #promptSection,
+html body #detailMain #detailContent .detail-layout > div.detail-content-column > .prompt-panel {
+  order: 1 !important;
+}
+html body #detailMain #detailContent .detail-layout > div.detail-content-column > #mainImageAboutPanel,
+html body #detailMain #detailContent .detail-layout > div.detail-content-column > .info-panel {
+  order: 2 !important;
+}
+html body #detailMain #detailContent .detail-layout > div.detail-content-column > .how-to-panel {
+  order: 3 !important;
+}
+
+html body #detailMain #detailContent .prompt-specs-panel {
+  background:
+    radial-gradient(circle at 14% 84%, rgba(52, 211, 153, 0.30), transparent 52%),
+    radial-gradient(circle at 88% 16%, rgba(110, 231, 183, 0.26), transparent 50%),
+    linear-gradient(135deg, rgba(220, 250, 238, 0.92) 0%, rgba(227, 246, 252, 0.90) 100%) !important;
+}
+html body #detailMain #detailContent .prompt-specs-panel h2 {
+  margin: 4px 0 12px !important;
+  font-size: clamp(18px, 2vw, 21px) !important;
+  font-weight: 800 !important;
+  color: #10382e !important;
+}
+html body #detailMain #detailContent .prompt-specs-list {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px 18px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+  font-size: 13.5px !important;
+  color: #173c32 !important;
+}
+html body #detailMain #detailContent .prompt-action-pills {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  margin-top: 16px !important;
+}
+html body #detailMain #detailContent .prompt-pill-btn,
+html body #detailMain #detailContent .view-all,
+html body #detailMain #detailContent .related-card .related-open {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 9px 16px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #4b62dc 0%, #754ec7 55%, #b14d98 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+  font: 700 12.5px Poppins, Arial, sans-serif !important;
+  text-decoration: none !important;
+  box-shadow: 0 8px 18px rgba(84, 58, 168, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease !important;
+  cursor: pointer !important;
+}
+html body #detailMain #detailContent .prompt-pill-jump {
+  background: linear-gradient(135deg, #0d8a68 0%, #159482 55%, #2b7ab0 100%) !important;
+  box-shadow: 0 8px 18px rgba(15, 118, 94, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+html body #detailMain #detailContent .prompt-pill-btn:hover,
+html body #detailMain #detailContent .view-all:hover,
+html body #detailMain #detailContent .related-card .related-open:hover {
+  transform: translateY(-2px) !important;
+  filter: brightness(1.06) !important;
+}
+html body #detailMain #detailContent .related-card .related-open {
+  margin: auto 12px 12px !important;
+  padding: 8px 12px !important;
+  font-size: 12px !important;
+  width: calc(100% - 24px) !important;
+  box-sizing: border-box !important;
+}
+
+/* Sapua-style 2-column bilingual guide inside About box */
+html body #detailMain #detailContent .photo-about-extra-guide {
+  margin-top: 20px !important;
+  padding-top: 20px !important;
+  border-top: 1.5px dashed rgba(108, 86, 198, 0.28) !important;
+}
+html body #detailMain #detailContent .photo-about-cols {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 18px !important;
+}
+html body #detailMain #detailContent .photo-about-col {
+  padding: 16px 18px !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.48) !important;
+  border: 1px solid rgba(255, 255, 255, 0.74) !important;
+}
+html body #detailMain #detailContent .photo-lang-pill {
+  display: inline-block !important;
+  margin-bottom: 8px !important;
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+  background: rgba(105, 89, 203, 0.14) !important;
+  color: #4b38a3 !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+}
+html body #detailMain #detailContent .photo-about-col h3 {
+  margin: 12px 0 6px !important;
+  font-size: 14.5px !important;
+  font-weight: 800 !important;
+  color: #211842 !important;
+}
+html body #detailMain #detailContent .photo-about-col p,
+html body #detailMain #detailContent .photo-about-col li {
+  font-size: 13.5px !important;
+  line-height: 1.72 !important;
+  color: #241e42 !important;
+}
+html body #detailMain #detailContent .photo-about-col ul {
+  margin: 6px 0 10px !important;
+  padding-left: 18px !important;
+}
+
+.prompt-creator-section {
+  width: min(1080px, calc(100% - 36px));
+  max-width: 1080px;
+  margin: 0 auto 34px;
+  padding: 0;
+}
+
+/* Dark mode */
+html[data-theme="dark"] body #detailMain #detailContent .prompt-specs-panel {
+  background: linear-gradient(135deg, rgba(18, 44, 48, 0.94), rgba(22, 54, 62, 0.92)) !important;
+}
+html[data-theme="dark"] body #detailMain #detailContent .prompt-specs-panel h2,
+html[data-theme="dark"] body #detailMain #detailContent .photo-about-col h3 {
+  color: #f4f1ff !important;
+}
+html[data-theme="dark"] body #detailMain #detailContent .prompt-specs-list,
+html[data-theme="dark"] body #detailMain #detailContent .photo-about-col p,
+html[data-theme="dark"] body #detailMain #detailContent .photo-about-col li {
+  color: #dcd6f2 !important;
+}
+html[data-theme="dark"] body #detailMain #detailContent .photo-about-col {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(196, 181, 253, 0.18) !important;
+}
+html[data-theme="dark"] body #detailMain #detailContent .photo-lang-pill {
+  background: rgba(167, 139, 250, 0.22) !important;
+  color: #ddd6ff !important;
+}
+html[data-theme="dark"] body #detailMain #detailContent .photo-about-extra-guide {
+  border-top-color: rgba(196, 181, 253, 0.22) !important;
+}
+html[data-theme="dark"] body #detailMain #detailContent .view-all,
+html[data-theme="dark"] body #detailMain #detailContent .related-card .related-open {
+  color: #ffffff !important;
+}
+
+@media (max-width: 760px) {
+  html body #detailMain #detailContent .prompt-specs-list,
+  html body #detailMain #detailContent .photo-about-cols {
+    grid-template-columns: 1fr !important;
+  }
+  html body #detailMain #detailContent .prompt-pill-btn {
+    width: 100% !important;
+  }
+  .prompt-creator-section {
+    width: calc(100% - 24px);
   }
 }

@@ -1175,6 +1175,7 @@ body.sapua-site .sapua-creator-section {
    Prompt Specs Action Pills & True 3x2 Tall How-to-Use Cards
    ===================================================================== */
 html { scroll-behavior: smooth; }
+#sapuaPromptSection,
 #sapuaHowToSection,
 #sapuaCollectionHowToSection {
   scroll-margin-top: 86px;

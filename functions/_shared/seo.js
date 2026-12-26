@@ -230,8 +230,10 @@ function renderPromptDetailHtml(html, sourceItem) {
   html = setPromptElementContent(html, "detailTitle", htmlEscape(title));
   html = setPromptElementContent(html, "crumbTitle", htmlEscape(title));
   html = setPromptElementContent(html, "detailTags", tags);
-  html = setPromptElementContent(html, "aboutContent", formatRichTextHtml(about));
-  html = setPromptElementContent(html, "thumbnailAboutContent", formatRichTextHtml(thumbnailAbout));
+  const sameAbout = thumbnailAbout && about && thumbnailAbout.toLowerCase().replace(/\s+/g, " ") === about.toLowerCase().replace(/\s+/g, " ");
+  const combinedAbout = about ? (thumbnailAbout && !sameAbout ? `${about}\n\n${thumbnailAbout}` : about) : thumbnailAbout;
+  html = setPromptElementContent(html, "aboutContent", formatRichTextHtml(combinedAbout));
+  html = setPromptElementContent(html, "thumbnailAboutContent", "");
   html = setPromptElementContent(html, "promptText", htmlEscape(prompt));
   html = setPromptElementContent(html, "howToUseContent", htmlEscape(how));
   const variantsHtml = (Array.isArray(item.prompt_variants) ? item.prompt_variants : []).map(function (variant) {
@@ -277,8 +279,8 @@ function renderPromptDetailHtml(html, sourceItem) {
   html = setPromptElementContent(html, "previewCategory", htmlEscape(String(item.category || "").toUpperCase() + (isVideo ? " VIDEO PROMPT" : " PHOTO PROMPT")));
   html = setPromptHidden(html, "notFound", true);
   html = setPromptHidden(html, "detailThumbnailPanel", !thumbnail);
-  html = setPromptHidden(html, "thumbnailAboutPanel", !thumbnailAbout);
-  html = setPromptHidden(html, "mainImageAboutPanel", !about);
+  html = setPromptHidden(html, "thumbnailAboutPanel", true);
+  html = setPromptHidden(html, "mainImageAboutPanel", !combinedAbout);
   html = setPromptHidden(html, "relatedSection", true);
 
   if (item.show_how_to_use === false) {
@@ -305,6 +307,20 @@ function renderPromptDetailHtml(html, sourceItem) {
     });
   }
 
+  // Populate the SSR Prompt Specifications box above About on every prompt page.
+  const specWordCount = prompt ? prompt.split(/\s+/).filter(Boolean).length : 0;
+  const specRatio = item.aspect_ratio || (isVideo ? "9:16 Vertical" : "4:5 Portrait");
+  html = setPromptElementContent(html, "specType", isVideo ? "AI Video Prompt" : "AI Photo Editing Prompt");
+  html = setPromptElementContent(html, "specCategory", htmlEscape(item.category || (isVideo ? "Video" : "Portrait")));
+  html = setPromptElementContent(html, "specRatio", htmlEscape(specRatio));
+  html = setPromptElementContent(html, "specTools", isVideo ? "Google Flow · Veo · AI Video Apps" : "Gemini · ChatGPT · AI Image Editors");
+  html = setPromptElementContent(html, "specWordCount", specWordCount ? `${specWordCount} words` : "—");
+  html = setPromptElementContent(html, "specPlatforms", isVideo ? "Instagram Reels · YouTube Shorts · Status" : "Instagram Feed · WhatsApp DP · Classic Print");
+  if (isVideo && item.duration) {
+    html = setPromptElementContent(html, "specDuration", htmlEscape(item.duration));
+    html = setPromptHidden(html, "specDurationItem", false);
+  }
+
   const json = JSON.stringify(item).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
   if (hasPromptGuide(item.seo_article)) {
     const articleHtml = renderPromptGuideHtml(item.seo_article, item);
@@ -313,23 +329,6 @@ function renderPromptDetailHtml(html, sourceItem) {
     }
     const faqJson = buildFaqSchema(item.seo_article);
     if (faqJson) html = setSchema(html, faqJson, "faqSchema");
-  } else {
-    // Avoid duplicating identical category boilerplate paragraphs across prompts.
-    // Instead render a compact, prompt-specific technical summary and helpful links.
-    const wordCount = prompt ? prompt.split(/\s+/).filter(Boolean).length : 0;
-    const ratio = item.aspect_ratio || (isVideo ? "9:16" : "4:5");
-    const specs = [
-      `<li><strong>Format:</strong> ${isVideo ? "AI Video Prompt" : "AI Photo Editing Prompt"}</li>`,
-      item.category ? `<li><strong>Category:</strong> ${htmlEscape(item.category)}</li>` : "",
-      `<li><strong>Aspect Ratio:</strong> ${htmlEscape(ratio)}</li>`,
-      isVideo && item.duration ? `<li><strong>Suggested Duration:</strong> ${htmlEscape(item.duration)}</li>` : "",
-      wordCount ? `<li><strong>Prompt Length:</strong> ${wordCount} words</li>` : "",
-      `<li><strong>Compatible Tools:</strong> ${isVideo ? "Google Flow, Veo &amp; AI video generators" : "Gemini, ChatGPT &amp; AI image editors"}</li>`
-    ].filter(Boolean).join("");
-    const insightHtml = `<section class="prompt-insight-box" id="promptSpecsBox" aria-label="Prompt specifications and customization links"><h2>Prompt Specifications</h2><ul class="cat-guide-specs">${specs}</ul><p><a class="cat-guide-link" href="/prompt-builder">Customize this style in our Interactive Prompt Builder →</a> · <a class="cat-guide-link" href="/guides">Read Step-by-Step Editing Guides →</a></p></section>`;
-    if (!html.includes('id="promptSpecsBox"')) {
-      html = html.replace('<section class="related-section"', insightHtml + '\n    <section class="related-section"');
-    }
   }
   const script = '<script type="application/json" id="serverPromptData">' + json + '</script>';
   if (!html.includes('id="serverPromptData"')) {

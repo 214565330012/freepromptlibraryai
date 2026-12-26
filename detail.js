@@ -190,7 +190,7 @@ function renderRelated(item){
     const colors=paletteByCategory[candidate.category]||['#8d82d5','#c58bb5'];
     const imageUrl=candidate.thumbnail_url||candidate.image_url||'';
     const image=imageUrl?`<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(candidate.title)}" loading="eager" decoding="async" width="640" height="480">`:'';
-    return `<a class="related-card" href="${buildPromptPath(candidate)}"><span class="related-art" style="--related-a:${colors[0]};--related-b:${colors[1]}">${image}</span><span class="related-type">${escapeHtml(candidate.type)} · ${escapeHtml(candidate.category)}</span><strong>${escapeHtml(candidate.title)}</strong><span class="related-open">${detailText('viewPrompt')}</span></a>`;
+    return `<a class="related-card" href="${buildPromptPath(candidate)}"><span class="related-art" style="--related-a:${colors[0]};--related-b:${colors[1]}">${image}</span><span class="related-type">${escapeHtml(candidate.type)} · ${escapeHtml(candidate.category)}</span><strong>${escapeHtml(candidate.title)}</strong><span class="related-open">Click Here · Open</span></a>`;
   }).join('');
   byId('relatedSection').hidden=!related.length;
 }
@@ -210,11 +210,98 @@ function renderDetail(item){
   if(item.image_url){sample.loading='eager';sample.decoding='async';sample.alt=`${item.title} ${isVideo?'video':'photo'} prompt example`;sample.src=item.image_url;sample.hidden=false;byId('previewArt').classList.add('has-sample-image');byId('previewNote').hidden=true;byId('previewNote').textContent='';byId('previewIcon').hidden=true;byId('previewCategory').hidden=true;byId('previewName').hidden=true;byId('previewLabel').hidden=true;}
   else{sample.hidden=true;sample.removeAttribute('src');byId('previewArt').classList.remove('has-sample-image');byId('previewNote').hidden=false;byId('previewNote').textContent=detailText('previewNote');byId('previewIcon').hidden=false;byId('previewCategory').hidden=false;byId('previewName').hidden=false;byId('previewLabel').hidden=false;byId('previewIcon').textContent='✦';byId('previewCategory').textContent=`${String(item.category||'').toUpperCase()} ${isVideo?'VIDEO':'PHOTO'} PROMPT`;byId('previewName').textContent=getDisplayTitle(item);}
   const thumbnailAbout=(item.thumbnail_about_text||'').trim();
-  byId('thumbnailAboutContent').innerHTML=formatRichAbout(thumbnailAbout);
-  byId('thumbnailAboutPanel').hidden=!thumbnailAbout;
   const mainAbout=(item.about_text||item.about||'').trim();
-  byId('aboutContent').innerHTML=formatRichAbout(mainAbout);
-  byId('mainImageAboutPanel').hidden=!mainAbout;
+  const sameAbout = thumbnailAbout && mainAbout && thumbnailAbout.toLowerCase().replace(/\s+/g,' ') === mainAbout.toLowerCase().replace(/\s+/g,' ');
+  const combinedAbout = mainAbout
+    ? (thumbnailAbout && !sameAbout ? `${mainAbout}\n\n${thumbnailAbout}` : mainAbout)
+    : thumbnailAbout;
+  const thumbPanel = byId('thumbnailAboutPanel'), thumbText = byId('thumbnailAboutContent');
+  if (thumbText) thumbText.innerHTML = '';
+  if (thumbPanel) thumbPanel.hidden = true;
+  byId('aboutContent').innerHTML=formatRichAbout(combinedAbout);
+  byId('mainImageAboutPanel').hidden=!combinedAbout;
+  // Mount the Sapua-style 2-column bilingual creator guide inside the single visible About panel (once).
+  document.querySelectorAll('.photo-about-extra-guide').forEach(node=>node.remove());
+  const activeAboutPanel = combinedAbout ? byId('mainImageAboutPanel') : null;
+  if (activeAboutPanel) {
+    const ratioLabel = item.aspect_ratio || (isVideo ? '9:16' : '4:5');
+    const guideMarkup = isVideo
+      ? `<div class="photo-about-extra-guide"><div class="photo-about-cols">
+          <div class="photo-about-col">
+            <span class="photo-lang-pill">English Creator Guide</span>
+            <h3>What This AI Video Prompt Includes</h3>
+            <p>Designed for smooth <strong>${escapeHtml(ratioLabel)}</strong> vertical motion, this prompt balances consistent subject appearance, clear action pacing, and cinematic camera movement for Reels, Shorts, or status clips.</p>
+            <h3>How to Build the Best Result</h3>
+            <ul>
+              <li><strong>Upload a sharp reference:</strong> Start with a clear, well-lit image so identity and outfits stay steady across every second.</li>
+              <li><strong>Match format &amp; duration:</strong> Set aspect ratio to <code>${escapeHtml(ratioLabel)}</code> and follow the suggested clip length above.</li>
+              <li><strong>Paste completely:</strong> Copy the full prompt below without dropping identity or lighting lines.</li>
+              <li><strong>Finish cleanly:</strong> Trim dead pauses, add voice/SFX, and export in 1080×1920 HD.</li>
+            </ul>
+            <h3>Common Mistakes to Avoid</h3>
+            <p>Mixing two different lighting moods inside one clip or requesting crowded multi-character motions can cause flickering. Keep one calm, consistent scene per generation.</p>
+          </div>
+          <div class="photo-about-col" lang="hi">
+            <span class="photo-lang-pill">हिन्दी गाइड</span>
+            <h3>इस AI वीडियो प्रॉम्प्ट में क्या शामिल है</h3>
+            <p>यह प्रॉम्प्ट <strong>${escapeHtml(ratioLabel)}</strong> फ़ॉर्मेट में स्मूद मोशन, साफ़ कैमरा मूवमेंट और स्थिर कैरेक्टर लुक के लिए बनाया गया है ताकि Reels और Shorts क्लिप पेशेवर दिखें।</p>
+            <h3>आसान स्टेप्स</h3>
+            <ul>
+              <li><strong>साफ़ रेफरेंस फोटो चुनें:</strong> बिना ब्लर या भारी फ़िल्टर वाली तस्वीर अपलोड करें।</li>
+              <li><strong>सही सेटिंग रखें:</strong> ऊपर Specifications के अनुसार <code>${escapeHtml(ratioLabel)}</code> रेशियो और समय सेट करें।</li>
+              <li><strong>पूरा प्रॉम्प्ट पेस्ट करें:</strong> नीचे के <em>Copy Prompt</em> बटन से पूरा टेक्स्ट कॉपी करें।</li>
+              <li><strong>फाइनल एडिट:</strong> किसी भी मोबाइल ऐप में हल्के साउंड इफेक्ट्स और कैप्शन जोड़ें।</li>
+            </ul>
+            <h3>किन गलतियों से बचें</h3>
+            <p>एक ही क्लिप में दो अलग रोशनी की शर्तें न मिलाएं और सोशल मीडिया पर AI-generated लेबल चालू रखें।</p>
+          </div>
+        </div></div>`
+      : `<div class="photo-about-extra-guide"><div class="photo-about-cols">
+          <div class="photo-about-col">
+            <span class="photo-lang-pill">English Creator Guide</span>
+            <h3>What This Photo Edit Includes</h3>
+            <p>This <strong>${escapeHtml(item.category || 'AI Photo Editing')}</strong> prompt is structured in <code>${escapeHtml(ratioLabel)}</code> framing to protect your exact facial identity while applying authentic outfit textures, natural pose, balanced depth, and cohesive lighting.</p>
+            <h3>How to Build the Best Result</h3>
+            <ul>
+              <li><strong>Use a clear daylight photo:</strong> Upload a sharp, front-facing reference image without heavy beauty filters, masks, or sunglasses.</li>
+              <li><strong>Set the right ratio:</strong> Keep <code>${escapeHtml(ratioLabel)}</code> inside Gemini, ChatGPT, or your editor so clothing and head framing stay clean.</li>
+              <li><strong>Copy the complete prompt:</strong> Paste the full prompt below first before making follow-up edits in the same chat.</li>
+              <li><strong>Iterate one line at a time:</strong> Once the face matches well, tweak only color, background blur, or warmth individually.</li>
+            </ul>
+            <h3>Common Mistakes to Avoid</h3>
+            <p>Avoid stacking buzzwords like "16K masterpiece" or mixing "bright midday sun" with "dark neon night" in one prompt—they create waxy CGI skin and pasted-on lighting. Ask for natural skin pores and fabric creases instead.</p>
+          </div>
+          <div class="photo-about-col" lang="hi">
+            <span class="photo-lang-pill">हिन्दी गाइड</span>
+            <h3>इस फोटो प्रॉम्प्ट में क्या-क्या शामिल है</h3>
+            <p>यह <strong>${escapeHtml(item.category || 'AI Photo Editing')}</strong> प्रॉम्प्ट <code>${escapeHtml(ratioLabel)}</code> फ़ॉर्मेट के लिए बनाया गया है ताकि आपकी असली पहचान, चेहरे के अनुपात और स्किन टोन सुरक्षित रखते हुए असली कपड़े, पोज़ और रोशनी तैयार हो सके।</p>
+            <h3>बेहतर फोटो आसानी से कैसे बनाएं</h3>
+            <ul>
+              <li><strong>साफ़ रेफरेंस फोटो अपलोड करें:</strong> दिन की रोशनी में ली गई, बिना फ़िल्टर वाली स्पष्ट सीधी फोटो चुनें।</li>
+              <li><strong>सही रेशियो रखें:</strong> Gemini या ChatGPT में <code>${escapeHtml(ratioLabel)}</code> बताकर जनरेट करें ताकि सिर या कपड़े न कटें।</li>
+              <li><strong>पूरा प्रॉम्प्ट एक साथ पेस्ट करें:</strong> नीचे के <em>Copy Prompt</em> बटन से पूरा टेक्स्ट बिना लाइन काटे पेस्ट करें।</li>
+              <li><strong>एक बार में एक बदलाव करें:</strong> चेहरा सही आने के बाद उसी चैट में हल्का रंग या बैकग्राउंड ब्लर सुधारें।</li>
+            </ul>
+            <h3>किन गलतियों से बचें</h3>
+            <p>"8K/16K masterpiece" जैसे शब्द बार-बार लिखने से त्वचा प्लास्टिक जैसी दिखती है। हमेशा नेचुरल स्किन टेक्सचर रखें और ऑनलाइन पोस्ट करते समय पारदर्शिता के लिए <em>AI-generated</em> लेबल ऑन रखें।</p>
+          </div>
+        </div></div>`;
+    activeAboutPanel.insertAdjacentHTML('beforeend', guideMarkup);
+  }
+  const activePromptText = getMainPromptText(item) || '';
+  const wordCount = activePromptText.trim() ? activePromptText.trim().split(/\s+/).filter(Boolean).length : 0;
+  const setSpec = (id, val) => { const el = byId(id); if (el) el.textContent = val; };
+  setSpec('specType', isVideo ? 'AI Video Prompt' : 'AI Photo Editing Prompt');
+  setSpec('specCategory', item.category || (isVideo ? 'Video' : 'Portrait'));
+  setSpec('specRatio', item.aspect_ratio || (isVideo ? '9:16 Vertical' : '4:5 Portrait'));
+  setSpec('specTools', isVideo ? 'Google Flow · Veo · AI Video Apps' : 'Gemini · ChatGPT · AI Image Editors');
+  setSpec('specWordCount', wordCount ? `${wordCount} words` : '—');
+  setSpec('specPlatforms', isVideo ? 'Instagram Reels · YouTube Shorts · Status' : 'Instagram Feed · WhatsApp DP · Classic Print');
+  const durItem = byId('specDurationItem');
+  if (durItem) {
+    if (isVideo && item.duration) { setSpec('specDuration', item.duration); durItem.hidden = false; }
+    else durItem.hidden = true;
+  }
   const facts=[[detailText('type'),item.type],[detailText('category'),item.category],[detailText('aspect'),item.aspect_ratio||detailText('notSpecified')]];if(isVideo&&item.duration)facts.push([detailText('duration'),item.duration]);
   byId('quickFacts').innerHTML=facts.map(([label,value])=>`<div class="fact-row"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join('');byId('quickFacts').hidden=true;
   setActivePrompt(getMainPromptText(item),item.aspect_ratio||'');renderVariants(item);
@@ -301,7 +388,7 @@ function applyDetailLanguage(language) {
   setText('.how-to-panel h2', t.how); setText('.how-to-panel .section-eyebrow', t.howEyebrow);
   setText('.related-collection h2', t.relatedCollection); setText('.related-collection .section-eyebrow', t.collectionEyebrow);
   setText('.related-section h2', t.related); setText('.related-section .section-eyebrow', t.relatedEyebrow);
-  setText('.related-section .view-all', t.viewAll);
+  setText('.related-section .view-all', 'Click Here · View All');
   setText('.detail-footer p', t.footerDescription);
   setText('#notFound h1', t.notFound);
   setText('#notFound p', t.notFoundDesc);
