@@ -481,3 +481,290 @@
 :root[data-theme="dark"] .guide-diagram figcaption {
   color: #bfb9db;
 }
+
+/* =====================================================================
+   Guides Hub & Article Pages — Matching Glass Gradient + Bold Readability
+   - Guides Hub (.guides-hero, .guide-card): medium blue-purple-pink glass
+   - Guide Articles (.article-card): soft airy glass for long reading
+   ===================================================================== */
+.guides-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  border: 1.5px solid rgba(255, 255, 255, 0.52);
+  background-color: #6146c4;
+  background-image:
+    radial-gradient(ellipse 48% 86% at 10% 14%, rgba(96, 178, 255, 0.56) 0%, transparent 62%),
+    radial-gradient(ellipse 48% 88% at 90% 88%, rgba(255, 108, 194, 0.50) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 66% at 50% -18%, rgba(255, 255, 255, 0.34) 0%, transparent 60%),
+    linear-gradient(118deg, #3c5bd4 0%, #6545c6 48%, #b33b96 100%);
+  box-shadow:
+    0 20px 44px rgba(68, 46, 162, 0.26),
+    inset 0 2px 0 rgba(255, 255, 255, 0.50),
+    inset 0 -14px 30px rgba(28, 10, 72, 0.20);
+}
+
+.guides-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(154deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 34%, transparent 56%);
+  pointer-events: none;
+}
+
+.guides-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.guides-eyebrow {
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  font-weight: 800;
+  text-shadow: 0 1px 4px rgba(10, 4, 34, 0.55);
+}
+
+.guides-hero h1 {
+  font-weight: 800;
+  text-shadow: 0 2px 7px rgba(10, 4, 34, 0.62);
+}
+
+.guides-hero p {
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(10, 4, 34, 0.58);
+}
+
+.guides-grid .guide-card {
+  border-radius: 18px;
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  background:
+    radial-gradient(ellipse 92% 65% at 6% 0%, rgba(108, 150, 255, 0.32) 0%, transparent 66%),
+    radial-gradient(ellipse 92% 65% at 96% 100%, rgba(236, 118, 198, 0.28) 0%, transparent 66%),
+    linear-gradient(146deg, rgba(216, 229, 255, 0.84) 0%, rgba(228, 216, 255, 0.80) 52%, rgba(250, 214, 240, 0.84) 100%);
+  box-shadow: 0 12px 28px rgba(72, 50, 158, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.guides-grid .guide-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(114, 86, 224, 0.68);
+  box-shadow: 0 18px 36px rgba(78, 52, 178, 0.22), inset 0 1px 0 #ffffff;
+}
+
+.guides-grid .guide-tag {
+  border: 1px solid rgba(104, 78, 208, 0.28);
+  background: rgba(255, 255, 255, 0.84);
+  color: #462ca8;
+  font-weight: 800;
+}
+
+.guides-grid .guide-card h2 {
+  color: #161136;
+  font-weight: 800;
+}
+
+.guides-grid .guide-card p {
+  color: #272145;
+  font-weight: 600;
+}
+
+.guides-grid .guide-card-meta {
+  color: #3f289e;
+  font-weight: 800;
+}
+
+/* Soft light frosted glass for long-form guide articles (high readability) */
+.article-breadcrumb {
+  color: #2f2850;
+  font-weight: 700;
+}
+
+.article-breadcrumb a {
+  color: #432bb0;
+  font-weight: 800;
+}
+
+.article-card {
+  border-radius: 24px;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  background:
+    radial-gradient(ellipse 64% 40% at 6% 0%, rgba(118, 158, 255, 0.18) 0%, transparent 64%),
+    radial-gradient(ellipse 60% 40% at 96% 100%, rgba(238, 128, 204, 0.16) 0%, transparent 64%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.90) 0%, rgba(244, 241, 255, 0.88) 54%, rgba(253, 242, 250, 0.90) 100%);
+  box-shadow: 0 16px 40px rgba(68, 50, 152, 0.12), inset 0 1px 0 #ffffff;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.article-card h1,
+.article-card h2,
+.article-card h3 {
+  color: #151034;
+  font-weight: 800;
+}
+
+.article-card p,
+.article-card li {
+  color: #221c40;
+  font-weight: 600;
+}
+
+.article-meta {
+  color: #3d365f;
+  font-weight: 700;
+  border-bottom-color: rgba(116, 94, 214, 0.20);
+}
+
+.article-callout {
+  background: linear-gradient(135deg, rgba(226, 234, 255, 0.78), rgba(240, 226, 255, 0.78));
+  border-left: 4px solid #6146c4;
+  border-top: 1px solid rgba(255, 255, 255, 0.88);
+  border-right: 1px solid rgba(255, 255, 255, 0.88);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.88);
+  color: #201a3d;
+  font-weight: 600;
+}
+
+.article-callout strong {
+  color: #341e94;
+  font-weight: 800;
+}
+
+.article-table th {
+  background: linear-gradient(118deg, rgba(214, 228, 255, 0.90), rgba(232, 216, 255, 0.90));
+  color: #161136;
+  font-weight: 800;
+}
+
+.article-table td {
+  background: rgba(255, 255, 255, 0.65);
+  color: #221c40;
+  font-weight: 600;
+}
+
+.article-related-links a {
+  border: 1.5px solid rgba(255, 255, 255, 0.90);
+  background: linear-gradient(135deg, rgba(222, 234, 255, 0.82), rgba(248, 222, 244, 0.82));
+  color: #22165c;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(68, 50, 152, 0.10), inset 0 1px 0 #ffffff;
+}
+
+.article-related-links a:hover {
+  border-color: rgba(114, 86, 224, 0.58);
+  transform: translateY(-2px);
+}
+
+.guide-diagram {
+  border: 1.5px solid rgba(255, 255, 255, 0.90);
+  background: linear-gradient(145deg, rgba(242, 245, 255, 0.88), rgba(250, 240, 252, 0.86));
+  box-shadow: 0 8px 22px rgba(68, 50, 152, 0.10);
+}
+
+.guide-diagram figcaption {
+  color: #362e5a;
+  font-weight: 700;
+}
+
+/* Soft glass category guide box (used on category.html) */
+.cat-guide-box {
+  border-radius: 20px;
+  border: 1.5px solid rgba(255, 255, 255, 0.90);
+  background: linear-gradient(148deg, rgba(232, 238, 255, 0.86), rgba(240, 230, 255, 0.84) 54%, rgba(252, 232, 246, 0.86));
+  box-shadow: 0 12px 30px rgba(68, 50, 152, 0.12), inset 0 1px 0 #ffffff;
+  backdrop-filter: blur(12px);
+}
+
+.cat-guide-col h2 {
+  color: #161136;
+  font-weight: 800;
+}
+
+.cat-guide-col p,
+.cat-guide-col li {
+  color: #241e42;
+  font-weight: 600;
+}
+
+/* Dark Mode for Guides Hub & Guide Articles */
+:root[data-theme="dark"] .guides-hero {
+  background-image:
+    radial-gradient(ellipse 48% 86% at 10% 14%, rgba(82, 148, 255, 0.48) 0%, transparent 62%),
+    radial-gradient(ellipse 48% 88% at 90% 88%, rgba(236, 72, 168, 0.44) 0%, transparent 62%),
+    linear-gradient(118deg, #283da6 0%, #4e2f98 48%, #8f2872 100%);
+  border-color: rgba(220, 206, 255, 0.36);
+}
+
+:root[data-theme="dark"] .guides-grid .guide-card {
+  background:
+    radial-gradient(ellipse 90% 62% at 8% 0%, rgba(88, 128, 255, 0.30) 0%, transparent 64%),
+    radial-gradient(ellipse 90% 62% at 95% 100%, rgba(222, 82, 168, 0.26) 0%, transparent 64%),
+    linear-gradient(148deg, rgba(32, 34, 78, 0.88) 0%, rgba(46, 30, 88, 0.86) 54%, rgba(66, 28, 72, 0.88) 100%);
+  border-color: rgba(206, 190, 255, 0.28);
+}
+
+:root[data-theme="dark"] .guides-grid .guide-card h2,
+:root[data-theme="dark"] .article-card h1,
+:root[data-theme="dark"] .article-card h2,
+:root[data-theme="dark"] .article-card h3,
+:root[data-theme="dark"] .cat-guide-col h2 {
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .guides-grid .guide-card p,
+:root[data-theme="dark"] .article-card p,
+:root[data-theme="dark"] .article-card li,
+:root[data-theme="dark"] .cat-guide-col p,
+:root[data-theme="dark"] .cat-guide-col li {
+  color: #e8e2ff;
+}
+
+:root[data-theme="dark"] .guides-grid .guide-tag,
+:root[data-theme="dark"] .guides-grid .guide-card-meta,
+:root[data-theme="dark"] .article-breadcrumb a {
+  color: #dcd4ff;
+}
+
+:root[data-theme="dark"] .article-breadcrumb,
+:root[data-theme="dark"] .article-meta {
+  color: #d6cff2;
+}
+
+:root[data-theme="dark"] .article-card,
+:root[data-theme="dark"] .cat-guide-box {
+  background:
+    radial-gradient(ellipse 64% 40% at 6% 0%, rgba(88, 128, 255, 0.20) 0%, transparent 64%),
+    radial-gradient(ellipse 60% 40% at 96% 100%, rgba(222, 82, 168, 0.16) 0%, transparent 64%),
+    linear-gradient(155deg, rgba(26, 24, 54, 0.90) 0%, rgba(34, 26, 62, 0.88) 54%, rgba(44, 22, 54, 0.90) 100%);
+  border-color: rgba(206, 190, 255, 0.24);
+}
+
+:root[data-theme="dark"] .article-callout {
+  background: linear-gradient(135deg, rgba(44, 38, 86, 0.86), rgba(58, 34, 82, 0.86));
+  border-color: rgba(196, 181, 253, 0.24);
+  border-left-color: #a78bfa;
+  color: #efeaff;
+}
+
+:root[data-theme="dark"] .article-table td {
+  background: rgba(28, 25, 52, 0.72);
+  color: #ece7ff;
+}
+
+:root[data-theme="dark"] .article-related-links a {
+  background: linear-gradient(135deg, rgba(38, 34, 78, 0.88), rgba(58, 32, 78, 0.86));
+  border-color: rgba(206, 190, 255, 0.26);
+  color: #f3efff;
+}
+
+:root[data-theme="dark"] .guide-diagram {
+  background: linear-gradient(145deg, rgba(26, 24, 52, 0.88), rgba(40, 26, 58, 0.86));
+  border-color: rgba(206, 190, 255, 0.22);
+}
+
+:root[data-theme="dark"] .guide-diagram figcaption {
+  color: #e0daf8;
+}

@@ -1118,3 +1118,76 @@ body footer#detailFooter.site-footer .copyright .footer-creator-credit a:hover {
     overflow-wrap: anywhere !important;
   }
 }
+
+/* =====================================================================
+   Shared Ambient Mesh Background & Frosted Glass Topbar (Public Pages)
+   Skips admin/index.html and 404.html (they do not load this sheet).
+   ===================================================================== */
+body:not(.home-page):not(.all-prompts-page):not(.sapua-site) {
+  min-height: 100vh;
+  background-color: #ebefff !important;
+  background-image:
+    radial-gradient(ellipse 60% 46% at 6% 4%, rgba(86, 128, 255, 0.36) 0%, transparent 68%),
+    radial-gradient(ellipse 56% 48% at 95% 12%, rgba(176, 108, 255, 0.32) 0%, transparent 68%),
+    radial-gradient(ellipse 48% 40% at 86% 52%, rgba(242, 104, 180, 0.24) 0%, transparent 70%),
+    radial-gradient(ellipse 56% 44% at 14% 72%, rgba(88, 170, 255, 0.26) 0%, transparent 68%),
+    linear-gradient(135deg, #e4edff 0%, #eee7ff 44%, #fae6f4 78%, #e8efff 100%) !important;
+  background-attachment: fixed !important;
+}
+
+header.home-topbar,
+header.content-page-header {
+  background: linear-gradient(
+    118deg,
+    rgba(224, 234, 255, 0.82) 0%,
+    rgba(232, 222, 255, 0.80) 54%,
+    rgba(252, 224, 244, 0.82) 100%
+  ) !important;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.90) !important;
+  box-shadow:
+    0 10px 28px rgba(72, 52, 158, 0.12),
+    inset 0 -1px 0 rgba(124, 104, 214, 0.18) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+}
+
+header.home-topbar .home-topbar-brand strong,
+header.content-page-header .content-page-brand {
+  color: #161136 !important;
+  font-weight: 800 !important;
+}
+
+header.home-topbar .home-topbar-brand small {
+  color: #382f60 !important;
+  font-weight: 800 !important;
+}
+
+:root[data-theme="dark"] body:not(.home-page):not(.all-prompts-page):not(.sapua-site) {
+  background-color: #0e0f22 !important;
+  background-image:
+    radial-gradient(ellipse 58% 44% at 8% 6%, rgba(82, 122, 255, 0.28) 0%, transparent 68%),
+    radial-gradient(ellipse 54% 48% at 92% 16%, rgba(168, 85, 247, 0.26) 0%, transparent 68%),
+    radial-gradient(ellipse 48% 40% at 82% 56%, rgba(224, 52, 140, 0.20) 0%, transparent 70%),
+    linear-gradient(145deg, #0d0f24 0%, #151432 52%, #201235 100%) !important;
+}
+
+:root[data-theme="dark"] header.home-topbar,
+:root[data-theme="dark"] header.content-page-header {
+  background: linear-gradient(
+    120deg,
+    rgba(28, 30, 68, 0.88) 0%,
+    rgba(42, 30, 78, 0.86) 58%,
+    rgba(58, 28, 68, 0.88) 100%
+  ) !important;
+  border-bottom-color: rgba(206, 190, 255, 0.26) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38) !important;
+}
+
+:root[data-theme="dark"] header.home-topbar .home-topbar-brand strong,
+:root[data-theme="dark"] header.content-page-header .content-page-brand {
+  color: #ffffff !important;
+}
+
+:root[data-theme="dark"] header.home-topbar .home-topbar-brand small {
+  color: #d6cff4 !important;
+}

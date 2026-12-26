@@ -360,3 +360,191 @@
 :root[data-theme="dark"] .pb-anatomy {
   border-top-color: #3c3661;
 }
+
+/* =====================================================================
+   Prompt Builder — 3D Glass Header + Medium Gradient Glass + Bold Text
+   ===================================================================== */
+.pb-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  border: 1.5px solid rgba(255, 255, 255, 0.52);
+  background-color: #6146c4;
+  background-image:
+    radial-gradient(ellipse 48% 86% at 10% 14%, rgba(96, 178, 255, 0.56) 0%, transparent 62%),
+    radial-gradient(ellipse 48% 88% at 90% 88%, rgba(255, 108, 194, 0.50) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 66% at 50% -18%, rgba(255, 255, 255, 0.34) 0%, transparent 60%),
+    linear-gradient(118deg, #3c5bd4 0%, #6545c6 48%, #b33b96 100%);
+  box-shadow:
+    0 20px 44px rgba(68, 46, 162, 0.26),
+    inset 0 2px 0 rgba(255, 255, 255, 0.50),
+    inset 0 -14px 30px rgba(28, 10, 72, 0.20);
+}
+
+.pb-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(154deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 34%, transparent 56%);
+  pointer-events: none;
+}
+
+.pb-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.pb-eyebrow {
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  font-weight: 800;
+  text-shadow: 0 1px 4px rgba(10, 4, 34, 0.55);
+}
+
+.pb-hero h1 {
+  font-weight: 800;
+  text-shadow: 0 2px 7px rgba(10, 4, 34, 0.62);
+}
+
+.pb-hero p {
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(10, 4, 34, 0.58);
+}
+
+.pb-card {
+  border-radius: 22px;
+  border: 1.5px solid rgba(255, 255, 255, 0.90);
+  background:
+    radial-gradient(ellipse 84% 58% at 6% 0%, rgba(108, 150, 255, 0.28) 0%, transparent 66%),
+    radial-gradient(ellipse 84% 58% at 96% 100%, rgba(236, 118, 198, 0.24) 0%, transparent 66%),
+    linear-gradient(148deg, rgba(218, 230, 255, 0.84) 0%, rgba(230, 218, 255, 0.82) 52%, rgba(250, 216, 242, 0.84) 100%);
+  box-shadow: 0 14px 34px rgba(72, 50, 158, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.pb-card h2,
+.pb-edu h2,
+.pb-anatomy h3 {
+  color: #161136;
+  font-weight: 800;
+}
+
+.pb-field label,
+.pb-check strong {
+  color: #1f1748;
+  font-weight: 800;
+}
+
+.pb-field select,
+.pb-field input[type="text"],
+.pb-output-box {
+  border: 1.5px solid rgba(255, 255, 255, 0.90);
+  background: rgba(255, 255, 255, 0.86);
+  color: #161136;
+  font-weight: 600;
+  box-shadow: inset 0 1px 2px rgba(68, 50, 152, 0.08);
+}
+
+.pb-seg-btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.72);
+  color: #261b60;
+  font-weight: 800;
+}
+
+.pb-seg-btn.active,
+.pb-btn-primary {
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  border-radius: 999px;
+  background: linear-gradient(118deg, #4364dc 0%, #6b46c8 54%, #a63a96 100%);
+  color: #ffffff;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(78, 52, 168, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.44);
+}
+
+.pb-btn-secondary {
+  border: 1.5px solid rgba(255, 255, 255, 0.90);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  color: #2a1d6c;
+  font-weight: 800;
+}
+
+.pb-check {
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.68);
+  color: #241e44;
+  font-weight: 600;
+}
+
+.pb-ratio-badge {
+  border: 1px solid rgba(104, 78, 208, 0.26);
+  background: rgba(255, 255, 255, 0.84);
+  color: #3f289e;
+  font-weight: 800;
+}
+
+.pb-meta-bar,
+.pb-anatomy-list,
+.pb-edu p,
+.pb-edu li {
+  color: #262044;
+  font-weight: 600;
+}
+
+:root[data-theme="dark"] .pb-hero {
+  background-image:
+    radial-gradient(ellipse 48% 86% at 10% 14%, rgba(82, 148, 255, 0.48) 0%, transparent 62%),
+    radial-gradient(ellipse 48% 88% at 90% 88%, rgba(236, 72, 168, 0.44) 0%, transparent 62%),
+    linear-gradient(118deg, #283da6 0%, #4e2f98 48%, #8f2872 100%);
+  border-color: rgba(220, 206, 255, 0.36);
+}
+
+:root[data-theme="dark"] .pb-card {
+  background:
+    radial-gradient(ellipse 84% 58% at 6% 0%, rgba(88, 128, 255, 0.28) 0%, transparent 66%),
+    radial-gradient(ellipse 84% 58% at 96% 100%, rgba(222, 82, 168, 0.24) 0%, transparent 66%),
+    linear-gradient(148deg, rgba(32, 34, 78, 0.88) 0%, rgba(46, 30, 88, 0.86) 54%, rgba(66, 28, 72, 0.88) 100%);
+  border-color: rgba(206, 190, 255, 0.28);
+}
+
+:root[data-theme="dark"] .pb-card h2,
+:root[data-theme="dark"] .pb-edu h2,
+:root[data-theme="dark"] .pb-field label,
+:root[data-theme="dark"] .pb-check strong,
+:root[data-theme="dark"] .pb-anatomy h3 {
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .pb-meta-bar,
+:root[data-theme="dark"] .pb-anatomy-list,
+:root[data-theme="dark"] .pb-edu p,
+:root[data-theme="dark"] .pb-edu li,
+:root[data-theme="dark"] .pb-check {
+  color: #e8e2ff;
+}
+
+:root[data-theme="dark"] .pb-field select,
+:root[data-theme="dark"] .pb-field input[type="text"],
+:root[data-theme="dark"] .pb-output-box {
+  background: rgba(20, 18, 44, 0.88);
+  border-color: rgba(206, 190, 255, 0.28);
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .pb-seg-btn,
+:root[data-theme="dark"] .pb-btn-secondary,
+:root[data-theme="dark"] .pb-check {
+  background: rgba(38, 34, 74, 0.82);
+  border-color: rgba(206, 190, 255, 0.26);
+  color: #f3efff;
+}
+
+:root[data-theme="dark"] .pb-ratio-badge {
+  background: rgba(128, 102, 232, 0.30);
+  border-color: rgba(206, 190, 255, 0.34);
+  color: #efeaff;
+}
