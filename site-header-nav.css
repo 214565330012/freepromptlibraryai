@@ -1191,3 +1191,115 @@ header.home-topbar .home-topbar-brand small {
 :root[data-theme="dark"] header.home-topbar .home-topbar-brand small {
   color: #d6cff4 !important;
 }
+
+/* =====================================================================
+   Mobile Topbar Controls — Uniform 34px Frosted Glass Pills (All Pages)
+   Makes English/Hindi, Theme toggle, and 3-line Menu identical height/style.
+   ===================================================================== */
+@media (max-width: 760px) {
+  .home-topbar > .site-controls,
+  .detail-topbar > .site-controls,
+  .content-page-header > .site-controls {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    margin: 0 0 0 auto !important;
+    flex: 0 0 auto !important;
+  }
+
+  .home-topbar .language-switch,
+  .detail-topbar .language-switch,
+  .content-page-header .language-switch {
+    height: 34px !important;
+    padding: 3px !important;
+    gap: 2px !important;
+    border-radius: 11px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(232, 224, 255, 0.82)) !important;
+    border: 1.5px solid rgba(124, 102, 216, 0.30) !important;
+    box-shadow: 0 4px 10px rgba(68, 50, 150, 0.10), inset 0 1px 0 #ffffff !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+  }
+
+  .home-topbar .language-option,
+  .detail-topbar .language-option,
+  .content-page-header .language-option {
+    height: 26px !important;
+    padding: 0 7px !important;
+    font-size: 9.5px !important;
+    font-weight: 800 !important;
+    border-radius: 8px !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .home-topbar #themeToggle.theme-control,
+  .detail-topbar #themeToggle.theme-control,
+  .content-page-header #themeToggle.theme-control {
+    flex: 0 0 34px !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    border-radius: 11px !important;
+    font-size: 14px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(232, 224, 255, 0.82)) !important;
+    border: 1.5px solid rgba(124, 102, 216, 0.30) !important;
+    color: #2b2060 !important;
+    box-shadow: 0 4px 10px rgba(68, 50, 150, 0.10), inset 0 1px 0 #ffffff !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+  }
+
+  .home-topbar > .site-mobile-menu-toggle,
+  .detail-topbar > .site-mobile-menu-toggle,
+  .content-page-header > .site-mobile-menu-toggle {
+    flex: 0 0 34px !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    margin: 0 0 0 5px !important;
+    padding: 0 !important;
+    border-radius: 11px !important;
+    font-size: 18px !important;
+    line-height: 1 !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(232, 224, 255, 0.82)) !important;
+    border: 1.5px solid rgba(124, 102, 216, 0.30) !important;
+    color: #2b2060 !important;
+    box-shadow: 0 4px 10px rgba(68, 50, 150, 0.10), inset 0 1px 0 #ffffff !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+  }
+
+  .home-topbar > .site-mobile-menu-toggle span,
+  .detail-topbar > .site-mobile-menu-toggle span,
+  .content-page-header > .site-mobile-menu-toggle span {
+    transform: translateY(-0.5px) !important;
+  }
+
+  body > nav.site-mobile-drawer .site-mobile-drawer-head {
+    background: linear-gradient(118deg, #3c5bd4 0%, #6545c6 52%, #b33b96 100%) !important;
+  }
+
+  :root[data-theme="dark"] .home-topbar .language-switch,
+  :root[data-theme="dark"] .detail-topbar .language-switch,
+  :root[data-theme="dark"] .content-page-header .language-switch,
+  :root[data-theme="dark"] .home-topbar #themeToggle.theme-control,
+  :root[data-theme="dark"] .detail-topbar #themeToggle.theme-control,
+  :root[data-theme="dark"] .content-page-header #themeToggle.theme-control,
+  :root[data-theme="dark"] .home-topbar > .site-mobile-menu-toggle,
+  :root[data-theme="dark"] .detail-topbar > .site-mobile-menu-toggle,
+  :root[data-theme="dark"] .content-page-header > .site-mobile-menu-toggle {
+    background: linear-gradient(135deg, rgba(122, 106, 214, 0.30), rgba(94, 130, 224, 0.24)) !important;
+    border-color: rgba(206, 190, 255, 0.32) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  }
+}

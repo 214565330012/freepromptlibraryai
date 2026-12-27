@@ -196,6 +196,78 @@
   opacity: 0.95;
 }
 
+/* Single-row original brand social icons inside the Creator card */
+.creator-social-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.creator-social-icon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(48, 32, 108, 0.22);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.creator-social-icon:hover,
+.creator-social-icon:focus-visible {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 10px 20px rgba(48, 32, 108, 0.32);
+  filter: brightness(1.06);
+  outline: none;
+}
+
+.creator-social-icon.is-instagram {
+  border-radius: 11px;
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+}
+
+.creator-social-icon.is-facebook {
+  background: #1877f2;
+}
+
+.creator-social-icon.is-threads {
+  background: #111111;
+}
+
+.creator-social-icon.is-whatsapp {
+  background: #25d366;
+}
+
+.creator-social-icon.is-youtube {
+  background: #ff0000;
+  border-radius: 11px;
+}
+
+.creator-social-icon.is-telegram {
+  background: #26a5e4;
+}
+
+.creator-social-icon.is-x {
+  background: #111111;
+}
+
+.creator-social-icon.is-generic {
+  background: linear-gradient(125deg, #4364dc, #6b46c8 54%, #a63a96);
+}
+
+@media (max-width: 680px) {
+  .creator-social-row {
+    justify-content: center;
+  }
+}
+
 .footer-creator-credit a {
   color: inherit;
   font-weight: 600;
