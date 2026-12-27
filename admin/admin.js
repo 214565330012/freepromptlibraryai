@@ -18,13 +18,15 @@
 
   const SEO_PAGE_DEFINITIONS = {
     home: { label: 'Homepage', path: '/' },
-    all_prompts: { label: 'All Prompts Page', path: '/all-prompts.html' },
-    photo_prompts: { label: 'All Photo Prompts Page', path: '/all-prompts.html?view=photo' },
-    video_prompts: { label: 'All Video Prompts Page', path: '/all-prompts.html?view=video' },
-    celebration_prompts: { label: 'Celebration Prompts Page', path: '/all-prompts.html?view=celebration' },
-    sapua_collection: { label: 'Sapua Collection Page', path: '/sapua.html' },
-    story: { label: 'AI Story Page', path: '/story.html' },
-    category_directory: { label: 'Category Directory Page', path: '/category.html' }
+    all_prompts: { label: 'All Prompts Page', path: '/all-prompts' },
+    photo_prompts: { label: 'All Photo Prompts Page', path: '/all-prompts' },
+    video_prompts: { label: 'All Video Prompts Page', path: '/sapua' },
+    celebration_prompts: { label: 'Celebration Prompts Page', path: '/all-prompts?view=celebration' },
+    sapua_collection: { label: 'Sapua Collection Page', path: '/sapua' },
+    guides: { label: 'Guides Hub Page', path: '/guides' },
+    prompt_builder: { label: 'Prompt Builder Tool', path: '/prompt-builder' },
+    story: { label: 'AI Story Page', path: '/story' },
+    category_directory: { label: 'Category Directory Page', path: '/category' }
   };
 
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -299,7 +301,7 @@
   });
 
   // Navigation.
-  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', seo: 'SEO Manager', media: 'Media library', homepage: 'Homepage builder', 'social-section': 'Social Media Section', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', 'sapua-howto': 'Sapua How to Use', creator: 'About the Creator', complaints: 'Complaints & suggestions', analytics: 'Website Analytics' };
+  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', seo: 'SEO Manager', media: 'Media library', homepage: 'Homepage builder', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', 'sapua-howto': 'Sapua How to Use', creator: 'About the Creator', complaints: 'Complaints & suggestions', analytics: 'Website Analytics' };
   function switchView(view) {
     const validViews = new Set(Object.keys(viewTitles));
     const activeView = validViews.has(view) ? view : 'overview';
@@ -871,6 +873,7 @@
     if (prompt) {
       $('#promptId').value = prompt.id;
       $('#title').value = prompt.title || '';
+      if ($('#titleHi')) $('#titleHi').value = prompt.title_hi || '';
       $('#promptSeoTitleEn').value = prompt.seo_title_en || '';
       $('#promptSeoTitleHi').value = prompt.seo_title_hi || '';
       $('#promptSeoDescriptionEn').value = prompt.seo_description_en || '';
@@ -883,6 +886,7 @@
       $('#thumbnailAboutText').value = prompt.thumbnail_about_text || '';
       updateDetailImageWidthControl(prompt.detail_image_width ?? 80);
       $('#promptEn').value = prompt.content_text || prompt.prompt_en || '';
+      if ($('#promptHi')) $('#promptHi').value = prompt.prompt_hi || '';
       $('#howToUse').value = prompt.how_to_use || DEFAULT_HOW_TO_USE;
       $('#showHowToUse').checked = prompt.show_how_to_use !== false;
       $('#aspectRatio').value = prompt.aspect_ratio || '16:9';
@@ -1105,12 +1109,12 @@
       const oldPrompt = state.editingPrompt || {};
       const seoArticle = collectPromptGuideForm();
       const payload = {
-        title: $('#title').value.trim(), title_hi: '', type: $('#type').value, category: $('#category').value.trim() || 'General',
+        title: $('#title').value.trim(), title_hi: $('#titleHi')?.value.trim() || '', type: $('#type').value, category: $('#category').value.trim() || 'General',
         seo_title_en: $('#promptSeoTitleEn').value.trim(), seo_title_hi: $('#promptSeoTitleHi').value.trim(),
         seo_description_en: $('#promptSeoDescriptionEn').value.trim(), seo_description_hi: $('#promptSeoDescriptionHi').value.trim(),
         seo_search_phrases: $('#promptSeoSearchPhrases').value.trim(),
         seo_article: seoArticle,
-        prompt_en: promptText, prompt_hi: '', content_text: promptText, about_text: $('#aboutText').value.trim(), thumbnail_about_text: $('#thumbnailAboutText').value.trim(), how_to_use: $('#howToUse').value.trim() || DEFAULT_HOW_TO_USE, show_how_to_use: $('#showHowToUse').checked,
+        prompt_en: promptText, prompt_hi: $('#promptHi')?.value.trim() || '', content_text: promptText, about_text: $('#aboutText').value.trim(), thumbnail_about_text: $('#thumbnailAboutText').value.trim(), how_to_use: $('#howToUse').value.trim() || DEFAULT_HOW_TO_USE, show_how_to_use: $('#showHowToUse').checked,
         // Preserve legacy arrays for prompts created before the ordered section builder existed.
         prompt_variants: promptVariants,
         related_prompts: Array.isArray(oldPrompt.related_prompts) ? oldPrompt.related_prompts : [],
@@ -1253,6 +1257,9 @@
         $('#homeContactEmail').value=state.siteSettings.contactEmail||'';
         const socialMap=Object.fromEntries(state.siteSettings.socials.map(x=>[String(x.platform||'').toLowerCase(),x.url||'']));
         $('#homeSocialWhatsapp').value=socialMap.whatsapp||'';$('#homeSocialInstagram').value=socialMap.instagram||'';$('#homeSocialFacebook').value=socialMap.facebook||'';$('#homeSocialThreads').value=socialMap.threads||'';
+        if($('#homeSocialYoutube'))$('#homeSocialYoutube').value=socialMap.youtube||'';
+        if($('#homeSocialTelegram'))$('#homeSocialTelegram').value=socialMap.telegram||'';
+        if($('#homeSocialX'))$('#homeSocialX').value=socialMap.x||socialMap.twitter||'';
         const how=state.siteSettings.howToUse||{};
         const steps=Array.isArray(how.steps)?how.steps:[];
         $('#homeHowTitle').value=how.title||'How to Use Our Prompts';
@@ -1762,7 +1769,7 @@ HINDI
     }catch(error){setMessage(message,error.message||'Could not load Social Media section settings.',true);}
   }
 
-  $('#socialSectionSettingsForm').addEventListener('submit',async event=>{
+  $('#socialSectionSettingsForm')?.addEventListener('submit',async event=>{
     event.preventDefault();
     const button=$('#saveSocialSectionSettingsBtn');
     button.disabled=true;
@@ -1805,7 +1812,15 @@ HINDI
         footer:{background:$('#homeFooterBg').value,textColor:$('#homeFooterText').value,fontFamily:$('#homeFooterFont').value,fontSize:Number($('#homeFooterFontSize').value)||13},
         contactEmail:$('#homeContactEmail').value.trim(),
         socialSection:mergeSettings(defaultHomepageSettings.socialSection,current.socialSection),
-        socials:[{platform:'WhatsApp',url:$('#homeSocialWhatsapp').value.trim()},{platform:'Instagram',url:$('#homeSocialInstagram').value.trim()},{platform:'Facebook',url:$('#homeSocialFacebook').value.trim()},{platform:'Threads',url:$('#homeSocialThreads').value.trim()}],
+        socials:[
+          {platform:'WhatsApp',url:$('#homeSocialWhatsapp').value.trim()},
+          {platform:'Instagram',url:$('#homeSocialInstagram').value.trim()},
+          {platform:'Facebook',url:$('#homeSocialFacebook').value.trim()},
+          {platform:'Threads',url:$('#homeSocialThreads').value.trim()},
+          {platform:'YouTube',url:$('#homeSocialYoutube')?.value.trim()||''},
+          {platform:'Telegram',url:$('#homeSocialTelegram')?.value.trim()||''},
+          {platform:'X',url:$('#homeSocialX')?.value.trim()||''}
+        ],
         howToUse:{
           title:$('#homeHowTitle').value.trim()||'How to Use Our Prompts',
           intro:$('#homeHowIntro').value.trim(),

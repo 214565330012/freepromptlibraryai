@@ -4,16 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="theme-color" content="#17152d">
-  <title>Admin Studio | FreePromptLibraryAI</title>
+  <meta name="theme-color" content="#4e3aa8">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png?v=5">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png?v=5">
+  <title>Admin Studio | AI Artist Craft</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=81">
+  <link rel="stylesheet" href="../creator-card.css?v=4">
+  <link rel="stylesheet" href="admin.css?v=82">
 </head>
 <body>
   <section class="auth-screen" id="loginView">
-    <div class="auth-brand"><span class="brand-mark">FP</span><span>FreePrompt<span class="brand-accent">LibraryAI</span></span></div>
+    <div class="auth-brand"><img class="brand-cube-logo" src="../assets/apple-touch-icon.png?v=5" alt="" width="44" height="44"><span>AI Artist<span class="brand-accent">Craft</span></span></div>
     <div class="auth-card">
       <div class="auth-kicker">PRIVATE WORKSPACE</div>
       <h1>Welcome back</h1>
@@ -29,7 +32,7 @@
   </section>
 
   <section class="auth-screen" id="recoveryView" hidden>
-    <div class="auth-brand"><span class="brand-mark">FP</span><span>FreePrompt<span class="brand-accent">LibraryAI</span></span></div>
+    <div class="auth-brand"><img class="brand-cube-logo" src="../assets/apple-touch-icon.png?v=5" alt="" width="44" height="44"><span>AI Artist<span class="brand-accent">Craft</span></span></div>
     <div class="auth-card recovery-card">
       <div class="auth-kicker">ACCOUNT RECOVERY</div>
       <h1>Reset your password</h1>
@@ -55,20 +58,19 @@
       </form>
       <button class="link-button" id="backToLoginBtn" type="button">← Back to sign in</button>
     </div>
-    <p class="auth-foot">FreePromptLibraryAI · Secure account recovery</p>
+    <p class="auth-foot">AI Artist Craft · Secure account recovery</p>
   </section>
 
   <div class="app-shell" id="dashboardView" hidden>
     <aside class="sidebar" id="sidebar">
-      <a class="sidebar-brand" href="/" aria-label="AI Artist Craft home"><span class="brand-mark">A</span><span class="brand-name">AI Artist<span>Craft</span></span></a>
+      <a class="sidebar-brand" href="/" aria-label="AI Artist Craft home"><img class="brand-cube-logo" src="../assets/apple-touch-icon.png?v=5" alt="" width="38" height="38"><span class="brand-name">AI Artist<span>Craft</span></span></a>
       <div class="workspace-label">WORKSPACE</div>
       <nav class="side-nav" aria-label="Admin navigation">
         <button class="nav-item active" type="button" data-view="overview"><span class="nav-icon">▦</span><span>Dashboard</span></button>
-        <button class="nav-item" type="button" data-view="prompts"><span class="nav-icon">▤</span><span>All prompts</span><span class="nav-count" id="navPromptCount">52</span></button>
+        <button class="nav-item" type="button" data-view="prompts"><span class="nav-icon">▤</span><span>All prompts</span><span class="nav-count" id="navPromptCount">—</span></button>
         <button class="nav-item" type="button" data-view="categories"><span class="nav-icon">▦</span><span>Categories</span></button>
         <button class="nav-item" type="button" data-view="seo"><span class="nav-icon">⌕</span><span>SEO Manager</span></button>
         <button class="nav-item" type="button" data-view="homepage"><span class="nav-icon">▦</span><span>Homepage builder</span></button>
-        <button class="nav-item" type="button" data-view="social-section"><span class="nav-icon">◎</span><span>Social Media Section</span></button>
         <button class="nav-item" type="button" data-view="trending"><span class="nav-icon">✦</span><span>Trending Cards Management</span></button>
         <button class="nav-item" type="button" data-view="home-buttons"><span class="nav-icon">☷</span><span>Homepage Buttons Management</span></button>
         <button class="nav-item" type="button" data-view="sapua"><span class="nav-icon">▶</span><span>Sapua Collection</span></button>
@@ -79,7 +81,7 @@
         <button class="nav-item" type="button" data-view="media"><span class="nav-icon">▧</span><span>Media library</span></button>
       </nav>
       <div class="sidebar-bottom">
-        <a class="sidebar-site-link" href="../index.html" target="_blank" rel="noopener"><span>↗</span> View live website</a>
+        <a class="sidebar-site-link" href="/" target="_blank" rel="noopener"><span>↗</span> View live website</a>
         <div class="admin-profile"><span class="profile-avatar" id="profileInitials">A</span><span class="profile-copy"><strong id="profileEmail">Admin</strong><small>Administrator</small></span><button id="signOutBtn" type="button" class="signout-icon" title="Sign out" aria-label="Sign out">⇥</button></div>
       </div>
     </aside>
@@ -88,7 +90,7 @@
       <header class="topbar">
         <button class="mobile-menu-btn" id="mobileMenuButton" type="button" aria-label="Open navigation">☰</button>
         <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="breadcrumbTitle">Dashboard</strong></div>
-        <div class="topbar-actions"><span class="live-indicator"><i></i> Connected</span><a class="topbar-site" href="../index.html" target="_blank" rel="noopener">View website ↗</a></div>
+        <div class="topbar-actions"><span class="live-indicator"><i></i> Connected</span><a class="topbar-site" href="/" target="_blank" rel="noopener">View website ↗</a></div>
       </header>
 
       <main class="content-area">
@@ -161,6 +163,8 @@
                 <option value="video_prompts">All Video Prompts Page</option>
                 <option value="celebration_prompts">Celebration Prompts Page</option>
                 <option value="sapua_collection">Sapua Collection Page</option>
+                <option value="guides">Guides Hub Page</option>
+                <option value="prompt_builder">Prompt Builder Tool</option>
                 <option value="story">AI Story Page</option>
                 <option value="category_directory">Category Directory Page</option>
               </select></label>
@@ -176,18 +180,6 @@
           <section class="content-card"><div class="card-heading"><div><h2>How to manage SEO</h2><p>For individual prompt cards, use All Prompts → Edit Prompt → SEO Settings. For category pages, use Categories → Edit Category → SEO Settings. For Sapua cards, use Sapua Collection → Edit Card → SEO Settings.</p></div></div></section>
         </section>
 
-        <section class="view-panel" data-panel="social-section">
-          <div class="page-heading"><div><div class="eyebrow">HOMEPAGE SOCIAL CONTENT</div><h1>Social Media Section</h1><p>Edit the heading and description displayed below the FAQ section on the homepage. Social profile URLs remain managed in Homepage Builder → Follow Us.</p></div></div>
-          <section class="content-card homepage-builder-card">
-            <div class="card-heading"><div><h2>Follow Us on Social Media</h2><p>These text fields update the public homepage section after FAQ. Your Instagram, Facebook, Threads and WhatsApp links are preserved.</p></div></div>
-            <form id="socialSectionSettingsForm" class="builder-settings-form">
-              <label class="full-span">Section heading<input id="socialSectionHeading" maxlength="120" value="Follow Us on Social Media" required></label>
-              <label class="full-span">Section description<textarea id="socialSectionDescription" rows="3" maxlength="350">Connect with FreePromptLibraryAI on your favourite platforms.</textarea></label>
-              <div class="builder-form-actions"><p id="socialSectionSettingsMessage" class="form-message" role="status" aria-live="polite"></p><button class="btn btn-primary" type="submit" id="saveSocialSectionSettingsBtn">Save Social Media Section</button></div>
-            </form>
-          </section>
-        </section>
-
         <section class="view-panel" data-panel="trending">
           <div class="page-heading"><div><div class="eyebrow">HOMEPAGE FEATURED CONTENT</div><h1>Trending Cards Management</h1><p>Card #1 is permanently reserved for Sapua. Manage the other cards by selecting existing prompts or creating a new card.</p></div><button class="btn btn-primary" id="addTrendingCardBtn" type="button">＋ Add new trending card</button></div>
           <div id="trendingManagementGrid" class="trend-manage-grid"></div>
@@ -201,7 +193,7 @@
                 <input type="hidden" id="trendPromptId">
               </div>
               <label>Card title<input id="trendTitle" maxlength="90" required placeholder="Write the card title"></label>
-              <label>Short description <span class="field-hint">This appears below the title, limited to two lines on the website.</span><textarea id="trendSubtitle" rows="2" maxlength="240" placeholder="Write a short two-line description"></textarea></label>
+              <label>Short description <span class="field-hint">Shown below the title (up to 2 lines desktop, 3 lines on mobile pill card).</span><textarea id="trendSubtitle" rows="2" maxlength="240" placeholder="Write a short description"></textarea></label>
               <div class="form-grid"><label class="full-span">Upload card thumbnail <span class="field-hint">JPG, PNG, WebP or AVIF · Maximum 5 MB</span><input id="trendImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><span id="trendImagePreview" class="image-preview-line">No thumbnail uploaded.</span></label></div>
               <input type="hidden" id="trendImage">
               <label id="trendUrlField">Click destination / page link<input id="trendUrl" maxlength="500" required placeholder="#latest or sapua.html"></label>
@@ -223,7 +215,7 @@
             <div class="builder-dialog-head"><div><span class="eyebrow">HOMEPAGE BUTTON</span><h2 id="homeButtonDialogTitle">Edit homepage button</h2></div><button class="builder-dialog-close" type="button" id="closeHomeButtonDialog" aria-label="Close">×</button></div>
             <form id="homeButtonForm" class="builder-settings-form">
               <label>Button name<input id="homeButtonLabel" maxlength="70" required placeholder="e.g. New Prompts"></label>
-              <label>What should it open?<select id="homeButtonDestination"><option value="#latest">New Prompts section</option><option value="#photo">Photo Prompts section</option><option value="sapua.html">Sapua Video Collection</option><option value="story.html">AI Story Coming Soon page</option><option value="prompt">A selected prompt card</option><option value="custom">Custom URL</option></select></label>
+              <label>What should it open?<select id="homeButtonDestination"><option value="#latest">New Prompts section</option><option value="#photo">Photo Prompts section</option><option value="/all-prompts">All Photo Prompts page</option><option value="/sapua">Sapua Video Collection</option><option value="/prompt-builder">Interactive Prompt Builder</option><option value="/guides">Guides Hub page</option><option value="/story">AI Story Coming Soon page</option><option value="prompt">A selected prompt card</option><option value="custom">Custom URL</option></select></label>
               <label id="homeButtonPromptField" hidden>Choose prompt card<select id="homeButtonPromptId"></select></label>
               <label id="homeButtonCustomField" hidden>Custom destination<input id="homeButtonCustomUrl" maxlength="500" placeholder="https://example.com or page.html?slug=about"></label>
               <label class="toggle-field"><span><b>Show this button</b><small>Uncheck to hide it from the homepage.</small></span><input type="checkbox" id="homeButtonEnabled" checked></label>
@@ -233,7 +225,7 @@
         </section>
 
         <section class="view-panel" data-panel="sapua">
-          <div class="page-heading"><div><div class="eyebrow">SAPUA VIDEO LIBRARY</div><h1>Sapua Collection Management</h1><p>અહીંથી Sapua ના Portrait Cards, video links, thumbnails, About અને Prompt મેનેજ કરો.</p></div><button class="btn btn-primary" id="addSapuaItemBtn" type="button">＋ Add Sapua card</button></div>
+          <div class="page-heading"><div><div class="eyebrow">SAPUA VIDEO LIBRARY</div><h1>Sapua Collection Management</h1><p>Manage Sapua portrait cards, video links, thumbnails, About guides, and ready-to-copy Google Flow prompts.</p></div><button class="btn btn-primary" id="addSapuaItemBtn" type="button">＋ Add Sapua card</button></div>
           <div id="sapuaAdminGrid" class="sapua-admin-grid"><div class="loading-row">Loading Sapua cards…</div></div>
           <dialog id="sapuaEditorDialog" class="sapua-editor-modal">
             <div class="builder-dialog-head"><div><span class="eyebrow">SAPUA COLLECTION</span><h2 id="sapuaEditorHeading">Add Sapua card</h2></div><button class="builder-dialog-close" id="closeSapuaDialog" type="button">×</button></div>
@@ -346,20 +338,23 @@
                 <label>Button second colour<input id="homeSearchButtonEnd" type="color" value="#874bb0"></label>
                 <label class="toggle-field"><span><b>Gradient hover animation</b><small>Animate the search button when visitors hover or tap.</small></span><input id="homeSearchHover" type="checkbox" checked></label>
               </div>
-              <div class="builder-settings-subhead"><strong>Footer appearance</strong><span>Adjust the dark footer size, colour and font style.</span></div>
+              <div class="builder-settings-subhead"><strong>Footer settings (legacy fallback)</strong><span>The live site now uses the full-width 3D blue–purple–pink glass footer automatically. Font &amp; size below apply where supported.</span></div>
               <div class="form-grid form-grid-small">
-                <label>Footer background<input id="homeFooterBg" type="color" value="#071a33"></label>
-                <label>Footer text colour<input id="homeFooterText" type="color" value="#f5f7ff"></label>
+                <label>Footer background<input id="homeFooterBg" type="color" value="#6b45c7"></label>
+                <label>Footer text colour<input id="homeFooterText" type="color" value="#ffffff"></label>
                 <label>Footer font<select id="homeFooterFont"><option value="Poppins">Poppins</option><option value="DM Sans">DM Sans</option><option value="Manrope">Manrope</option><option value="Arial">Arial</option></select></label>
                 <label>Footer font size (px)<input id="homeFooterFontSize" type="number" min="10" max="20" value="13"></label>
               </div>
-              <div class="builder-settings-subhead"><strong>Follow Us</strong><span>Edit your contact email and WhatsApp, Instagram, Facebook and Threads links.</span></div>
+              <div class="builder-settings-subhead"><strong>Follow Us links (Creator Card pill &amp; Footer)</strong><span>Original brand icons appear inside the About the Creator card pill and in the footer.</span></div>
               <div class="form-grid">
-                <label class="full-span">Contact email<input id="homeContactEmail" type="email" placeholder="your-email@example.com"></label>
+                <label class="full-span">Contact email<input id="homeContactEmail" type="email" placeholder="contact@aiartistcraft.com"></label>
                 <label>WhatsApp URL<input id="homeSocialWhatsapp" type="url" placeholder="https://wa.me/91…"></label>
                 <label>Instagram URL<input id="homeSocialInstagram" type="url" placeholder="https://instagram.com/…"></label>
                 <label>Facebook URL<input id="homeSocialFacebook" type="url" placeholder="https://facebook.com/…"></label>
                 <label>Threads URL<input id="homeSocialThreads" type="url" placeholder="https://www.threads.net/@…"></label>
+                <label>YouTube URL<input id="homeSocialYoutube" type="url" placeholder="https://youtube.com/@…"></label>
+                <label>Telegram URL<input id="homeSocialTelegram" type="url" placeholder="https://t.me/…"></label>
+                <label>X / Twitter URL<input id="homeSocialX" type="url" placeholder="https://x.com/…"></label>
               </div>
               <div class="builder-settings-subhead"><strong>How to Use section</strong><span>Edit the professional four-step guide shown near the bottom of the homepage.</span></div>
               <div class="form-grid">
@@ -426,7 +421,7 @@
           <section class="content-card analytics-card"><div class="card-heading"><div><h2>Most viewed prompts</h2><p>Which prompt detail pages generated the recorded views.</p></div><select id="analyticsYearFilter" aria-label="Filter prompt analytics by year"><option value="all">All years</option></select></div><div id="promptAnalytics" class="analytics-table-wrap"><div class="loading-row">Loading prompt analytics…</div></div></section>
         </section>
       </main>
-      <footer class="app-footer"><span>FreePromptLibraryAI Admin Studio</span><span>Secure content management</span></footer>
+      <footer class="app-footer"><span>AI Artist Craft Admin Studio</span><span>Secure content management</span></footer>
     </div>
   </div>
 
@@ -450,12 +445,12 @@
           </div>
         </div>
         <div class="form-grid thumbnail-about-editor">
-          <label class="full-span">About the thumbnail<textarea id="thumbnailAboutText" rows="3" placeholder="Write a separate description for the landscape thumbnail…"></textarea><span class="field-hint">This About box appears directly below the landscape thumbnail on the website.</span></label>
+          <label class="full-span">Extra About notes (merged into About &amp; Complete Guide)<textarea id="thumbnailAboutText" rows="3" placeholder="Optional extra description merged into the single About &amp; Complete Guide box…"></textarea><span class="field-hint">On the live photo prompt page, this merges cleanly with "About this prompt" into a single About box (no duplicate boxes).</span></label>
         </div>
-        <div class="editor-section-title"><span>01</span><div><h3>Basic information</h3><p>Title, type and category</p></div></div>
-        <div class="form-grid"><label>Prompt title<input id="title" required maxlength="180" placeholder="e.g. Birthday Portrait Collection"></label><label>Prompt type<select id="type"><option>Photo</option><option>Video</option></select></label><label class="full-span">Category<select id="category" required><option value="">Select a category</option></select><small class="helper-note">Manage or add categories from the Categories section.</small></label></div>
-        <div class="editor-section-title"><span>02</span><div><h3>Prompt content</h3><p>Use one box. You can write in any language.</p></div></div>
-        <div class="form-grid"><label class="full-span">About this prompt<textarea id="aboutText" rows="3" placeholder="Explain what this prompt is for, in any language…"></textarea></label><label class="full-span">Prompt<textarea id="promptEn" rows="6" required placeholder="Write the complete prompt in the language you prefer…"></textarea></label><div class="full-span how-to-shared-row">
+        <div class="editor-section-title"><span>01</span><div><h3>Basic information</h3><p>Title, optional Hindi title, type and category</p></div></div>
+        <div class="form-grid"><label>Prompt title (English)<input id="title" required maxlength="180" placeholder="e.g. Birthday Portrait Collection"></label><label>Prompt title (हिन्दी — optional)<input id="titleHi" maxlength="180" placeholder="हिंदी शीर्षक (वैकल्पिक)"></label><label>Prompt type<select id="type"><option>Photo</option><option>Video</option></select></label><label>Category<select id="category" required><option value="">Select a category</option></select><small class="helper-note">Manage or add categories from the Categories section.</small></label></div>
+        <div class="editor-section-title"><span>02</span><div><h3>Prompt content</h3><p>English primary prompt + optional Hindi version (preserved when saving).</p></div></div>
+        <div class="form-grid"><label class="full-span">About this prompt<textarea id="aboutText" rows="3" placeholder="Explain what this prompt is for, in any language…"></textarea></label><label class="full-span">Prompt (English)<textarea id="promptEn" rows="6" required placeholder="Write the complete prompt in the language you prefer…"></textarea></label><label class="full-span">Prompt (हिन्दी — optional)<textarea id="promptHi" rows="4" placeholder="वैकल्पिक हिंदी प्रॉम्प्ट — खाली छोड़ने पर भी पुराना डेटा नहीं मिटेगा"></textarea></label><div class="full-span how-to-shared-row">
             <label class="how-to-editor-label">How to use (shown ONCE near the top of this prompt page)<textarea id="howToUse" rows="4">1. Copy the prompt.
 2. Open your preferred AI image or video generator.
 3. Upload your reference photo if the prompt requires one.
@@ -564,8 +559,8 @@
   <script src="../image-performance.js?v=56"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../supabase-config.js"></script>
-  <script src="../creator-card.js?v=1"></script>
+  <script src="../creator-card.js?v=4"></script>
   <script src="../prompt-guide.js?v=1"></script>
-  <script src="admin.js?v=84"></script>
+  <script src="admin.js?v=85"></script>
 </body>
 </html>
