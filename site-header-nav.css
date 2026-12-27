@@ -1463,9 +1463,6 @@ header.home-topbar .home-topbar-brand small {
   :root[data-theme="dark"] .home-topbar #themeToggle.theme-control,
   :root[data-theme="dark"] .detail-topbar #themeToggle.theme-control,
   :root[data-theme="dark"] .content-page-header #themeToggle.theme-control,
-  :root[data-theme="dark"] .home-topbar #headerPwaBtn.header-pwa-btn,
-  :root[data-theme="dark"] .detail-topbar #headerPwaBtn.header-pwa-btn,
-  :root[data-theme="dark"] .content-page-header #headerPwaBtn.header-pwa-btn,
   :root[data-theme="dark"] .home-topbar > .site-mobile-menu-toggle,
   :root[data-theme="dark"] .detail-topbar > .site-mobile-menu-toggle,
   :root[data-theme="dark"] .content-page-header > .site-mobile-menu-toggle {
@@ -1473,63 +1470,5 @@ header.home-topbar .home-topbar-brand small {
     border-color: rgba(206, 190, 255, 0.32) !important;
     color: #ffffff !important;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
-  }
-}
-
-/* Compact Header Install App icon button matching theme toggle (Desktop + Mobile) */
-.home-topbar #headerPwaBtn.header-pwa-btn,
-.detail-topbar #headerPwaBtn.header-pwa-btn,
-.content-page-header #headerPwaBtn.header-pwa-btn {
-  flex: 0 0 34px !important;
-  width: 34px !important;
-  min-width: 34px !important;
-  height: 34px !important;
-  padding: 0 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  border-radius: 50% !important;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.90), rgba(232, 224, 255, 0.84)) !important;
-  border: 1.5px solid rgba(124, 102, 216, 0.30) !important;
-  color: #36207f !important;
-  cursor: pointer !important;
-  box-shadow: 0 4px 10px rgba(68, 50, 150, 0.10), inset 0 1px 0 #ffffff !important;
-  transition: transform 0.18s ease, box-shadow 0.18s ease !important;
-}
-
-.home-topbar #headerPwaBtn.header-pwa-btn:hover,
-.detail-topbar #headerPwaBtn.header-pwa-btn:hover,
-.content-page-header #headerPwaBtn.header-pwa-btn:hover,
-.home-topbar #headerPwaBtn.header-pwa-btn:focus-visible,
-.detail-topbar #headerPwaBtn.header-pwa-btn:focus-visible,
-.content-page-header #headerPwaBtn.header-pwa-btn:focus-visible {
-  transform: translateY(-1px) !important;
-  box-shadow: 0 7px 16px rgba(68, 50, 150, 0.20), inset 0 1px 0 #ffffff !important;
-  outline: none;
-}
-
-:root[data-theme="dark"] .home-topbar #headerPwaBtn.header-pwa-btn,
-:root[data-theme="dark"] .detail-topbar #headerPwaBtn.header-pwa-btn,
-:root[data-theme="dark"] .content-page-header #headerPwaBtn.header-pwa-btn {
-  background: linear-gradient(135deg, rgba(122, 106, 214, 0.30), rgba(94, 130, 224, 0.24)) !important;
-  border-color: rgba(206, 190, 255, 0.32) !important;
-  color: #ffffff !important;
-}
-
-@media (max-width: 760px) {
-  .home-topbar #headerPwaBtn.header-pwa-btn,
-  .detail-topbar #headerPwaBtn.header-pwa-btn,
-  .content-page-header #headerPwaBtn.header-pwa-btn {
-    border-radius: 11px !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
-  }
-}
-
-@media (max-width: 390px) {
-  .home-topbar #headerPwaBtn.header-pwa-btn,
-  .detail-topbar #headerPwaBtn.header-pwa-btn,
-  .content-page-header #headerPwaBtn.header-pwa-btn {
-    display: none !important;
   }
 }

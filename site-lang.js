@@ -472,13 +472,10 @@
     let deferredPrompt = null;
     let tipNode = null;
     let btnNode = null;
-    let headerBtnNode = null;
 
     const removeUi = () => {
       if (btnNode && btnNode.parentElement) btnNode.parentElement.remove();
-      if (headerBtnNode) headerBtnNode.remove();
       btnNode = null;
-      headerBtnNode = null;
       tipNode = null;
     };
 
@@ -489,7 +486,7 @@
       tipNode.hidden = false;
     };
 
-    const triggerInstall = async (fromHeader = false) => {
+    const triggerInstall = async () => {
       if (deferredPrompt) {
         const promptEvt = deferredPrompt;
         deferredPrompt = null;
@@ -506,40 +503,10 @@
           ? 'On iPhone: tap Share (↑) → Add to Home Screen.'
           : 'Open your browser menu (⋮) → Install app or Add to Home Screen.'
       );
-      if (fromHeader && btnNode) {
-        btnNode.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    };
-
-    const syncHeaderLabel = () => {
-      if (!headerBtnNode) return;
-      const label = getLang() === 'hi' ? 'ऐप इंस्टॉल करें' : 'Install App';
-      headerBtnNode.title = label;
-      headerBtnNode.setAttribute('aria-label', label);
-    };
-
-    const mountHeaderBtn = () => {
-      if (isStandalone() || document.getElementById('headerPwaBtn')) return;
-      const controls = document.querySelector('.home-topbar > .site-controls, .detail-topbar > .site-controls, .content-page-header > .site-controls');
-      if (!controls) return;
-
-      const hBtn = document.createElement('button');
-      hBtn.type = 'button';
-      hBtn.id = 'headerPwaBtn';
-      hBtn.className = 'site-control header-pwa-btn';
-      hBtn.innerHTML =
-        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>';
-      hBtn.addEventListener('click', () => triggerInstall(true));
-      controls.appendChild(hBtn);
-      headerBtnNode = hBtn;
-      syncHeaderLabel();
     };
 
     const mount = () => {
-      if (isStandalone()) return;
-      mountHeaderBtn();
-      if (document.getElementById('pwaInstallBtn')) return;
+      if (isStandalone() || document.getElementById('pwaInstallBtn')) return;
       const col = document.querySelector('footer#footer .footer-brand-column, footer#detailFooter .footer-brand-column');
       if (!col) return;
 
@@ -561,7 +528,7 @@
       tip.hidden = true;
       tip.setAttribute('role', 'status');
 
-      btn.addEventListener('click', () => triggerInstall(false));
+      btn.addEventListener('click', triggerInstall);
 
       wrap.appendChild(btn);
       wrap.appendChild(tip);
@@ -571,12 +538,6 @@
 
       if (getLang() === 'hi') applyGlobalLanguage('hi', false);
     };
-
-    document.addEventListener('click', e => {
-      if (e.target.closest && e.target.closest('[data-language]')) {
-        setTimeout(syncHeaderLabel, 40);
-      }
-    }, true);
 
     window.addEventListener('beforeinstallprompt', e => {
       e.preventDefault();
