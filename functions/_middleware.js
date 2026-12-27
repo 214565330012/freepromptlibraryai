@@ -172,10 +172,24 @@ function injectInfoPageContent(html, slug, page) {
 export async function onRequest(context) {
   const request = context.request;
   const method = request.method.toUpperCase();
-  if (method !== "GET" && method !== "HEAD") return context.next();
-
   const url = new URL(request.url);
   const path = url.pathname;
+  const lowerPath = path.toLowerCase();
+
+  // Block direct public access to SQL migration/schema files
+  if (lowerPath === "/supabase" || lowerPath.startsWith("/supabase/") || lowerPath.endsWith(".sql")) {
+    return new Response("Not Found", {
+      status: 404,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow"
+      }
+    });
+  }
+
+  if (method !== "GET" && method !== "HEAD") return context.next();
+
   const search = url.searchParams;
 
   // 1. Legacy homepage & guides .html redirects + SSR homepage prompt grids

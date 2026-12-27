@@ -67,9 +67,10 @@ export async function onRequestPost({ request, env }) {
     const bodyText = 'A new prompt has just been published on AI Artist Craft.';
     const insertResponse = await fetch(`${env.SUPABASE_URL}/rest/v1/site_notifications`, { method:'POST', headers:{ apikey:env.SUPABASE_SERVICE_ROLE_KEY, authorization:`Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, 'content-type':'application/json', Prefer:'return=representation' }, body:JSON.stringify({ prompt_id:promptId, title, body:bodyText, url, is_published:true }) });
     if (!insertResponse.ok) {
-      const detail = await insertResponse.text();
+      const detail = await insertResponse.text().catch(() => '');
       if (insertResponse.status === 409 || detail.includes('site_notifications_prompt_id_unique')) return json({ ok:true, duplicate:true, sent:0 });
-      return json({ error:`Could not save the site notification: ${detail}` }, 502);
+      console.error('Site notification insert failed:', insertResponse.status, detail.slice(0, 500));
+      return json({ error:'Could not save the site notification.' }, 502);
     }
     const subscriptionsResponse = await fetch(`${env.SUPABASE_URL}/rest/v1/push_subscriptions?select=endpoint,p256dh,auth`, { headers:{ apikey:env.SUPABASE_SERVICE_ROLE_KEY, authorization:`Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` } });
     if (!subscriptionsResponse.ok) return json({ error:'Notification saved, but subscriptions could not be loaded.' }, 502);
@@ -86,5 +87,8 @@ export async function onRequestPost({ request, env }) {
       } catch (_) { failed++; }
     }
     return json({ ok:true, siteNotification:true, subscriptions:subscriptions.length, sent, expired, failed });
-  } catch (error) { return json({ error:error?.message || 'Push notification failed.' }, 500); }
+  } catch (error) {
+    console.error('Push notification error:', error?.message);
+    return json({ error:'Push notification failed.' }, 500);
+  }
 }
