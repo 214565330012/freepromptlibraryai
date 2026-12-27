@@ -250,6 +250,9 @@
     ['Install App', 'ऐप इंस्टॉल करें'],
     ['On iPhone: tap Share (↑) → Add to Home Screen.', 'iPhone पर: Share (↑) → Add to Home Screen दबाएँ।'],
     ['Open your browser menu (⋮) → Install app or Add to Home Screen.', 'ब्राउज़र मेनू (⋮) → Install app या Add to Home Screen चुनें।'],
+    ['Add AI Artist Craft App', 'AI Artist Craft ऐप जोड़ें'],
+    ['Quick home screen shortcut — free & fast.', 'होम स्क्रीन पर तेज़ शॉर्टकट — बिल्कुल मुफ़्त।'],
+    ['Install', 'इंस्टॉल'],
 
     // Guides hub & articles
     ['ORIGINAL TUTORIALS & LEARNING HUB', 'मूल ट्यूटोरियल और लर्निंग हब'],
@@ -469,24 +472,39 @@
       window.navigator.standalone === true;
     if (isStandalone()) return;
 
+    const DISMISS_KEY = 'aac-pwa-dismissed-at';
+    const DISMISS_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
     let deferredPrompt = null;
     let tipNode = null;
     let btnNode = null;
+    let bannerNode = null;
+    let bannerTipNode = null;
+
+    const isDismissedRecently = () => {
+      try {
+        const ts = Number(localStorage.getItem(DISMISS_KEY) || 0);
+        return ts > 0 && (Date.now() - ts) < DISMISS_DAYS_MS;
+      } catch { return false; }
+    };
 
     const removeUi = () => {
       if (btnNode && btnNode.parentElement) btnNode.parentElement.remove();
+      if (bannerNode) bannerNode.remove();
       btnNode = null;
       tipNode = null;
+      bannerNode = null;
+      bannerTipNode = null;
     };
 
-    const showTip = (enText) => {
-      if (!tipNode) return;
+    const showTip = (enText, targetTip) => {
+      const node = targetTip || tipNode;
+      if (!node) return;
       const isHi = getLang() === 'hi';
-      tipNode.textContent = isHi && EXACT_HI.has(enText) ? EXACT_HI.get(enText) : enText;
-      tipNode.hidden = false;
+      node.textContent = isHi && EXACT_HI.has(enText) ? EXACT_HI.get(enText) : enText;
+      node.hidden = false;
     };
 
-    const triggerInstall = async () => {
+    const triggerInstall = async (targetTip) => {
       if (deferredPrompt) {
         const promptEvt = deferredPrompt;
         deferredPrompt = null;
@@ -501,8 +519,47 @@
       showTip(
         isIos
           ? 'On iPhone: tap Share (↑) → Add to Home Screen.'
-          : 'Open your browser menu (⋮) → Install app or Add to Home Screen.'
+          : 'Open your browser menu (⋮) → Install app or Add to Home Screen.',
+        targetTip
       );
+    };
+
+    const mountBanner = () => {
+      if (isStandalone() || isDismissedRecently() || document.getElementById('pwaInstallBanner')) return;
+      const card = document.createElement('aside');
+      card.id = 'pwaInstallBanner';
+      card.className = 'pwa-install-banner';
+      card.setAttribute('role', 'region');
+      card.setAttribute('aria-label', 'Install AI Artist Craft app');
+      card.innerHTML =
+        '<div class="pwa-banner-row">' +
+          '<img class="pwa-banner-icon" src="/assets/pwa-icon-192.png?v=1" alt="" width="40" height="40">' +
+          '<div class="pwa-banner-text">' +
+            '<strong>Add AI Artist Craft App</strong>' +
+            '<span>Quick home screen shortcut — free &amp; fast.</span>' +
+          '</div>' +
+          '<button type="button" class="pwa-banner-install">Install</button>' +
+          '<button type="button" class="pwa-banner-close" aria-label="Close">×</button>' +
+        '</div>' +
+        '<p class="pwa-banner-tip" hidden role="status"></p>';
+
+      const installBtn = card.querySelector('.pwa-banner-install');
+      const closeBtn = card.querySelector('.pwa-banner-close');
+      const bTip = card.querySelector('.pwa-banner-tip');
+
+      installBtn.addEventListener('click', () => triggerInstall(bTip));
+      closeBtn.addEventListener('click', () => {
+        try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch {}
+        card.remove();
+        bannerNode = null;
+        bannerTipNode = null;
+      });
+
+      document.body.appendChild(card);
+      bannerNode = card;
+      bannerTipNode = bTip;
+
+      if (getLang() === 'hi') applyGlobalLanguage('hi', false);
     };
 
     const mount = () => {
@@ -528,7 +585,7 @@
       tip.hidden = true;
       tip.setAttribute('role', 'status');
 
-      btn.addEventListener('click', triggerInstall);
+      btn.addEventListener('click', () => triggerInstall(tip));
 
       wrap.appendChild(btn);
       wrap.appendChild(tip);
@@ -537,12 +594,15 @@
       tipNode = tip;
 
       if (getLang() === 'hi') applyGlobalLanguage('hi', false);
+      // Show subtle non-blocking bottom toast after 3.5s (AdSense & Core Web Vitals friendly)
+      setTimeout(mountBanner, 3500);
     };
 
     window.addEventListener('beforeinstallprompt', e => {
       e.preventDefault();
       deferredPrompt = e;
       if (tipNode) tipNode.hidden = true;
+      if (bannerTipNode) bannerTipNode.hidden = true;
       mount();
     });
 
