@@ -1873,7 +1873,37 @@ HINDI
     const rows=state.complaints;$('#complaintsTotal').textContent=rows.length;$('#complaintsNew').textContent=rows.filter(x=>x.status==='new').length;$('#complaintsProgress').textContent=rows.filter(x=>['in_progress','waiting_customer'].includes(x.status)).length;$('#complaintsResolved').textContent=rows.filter(x=>['resolved','closed'].includes(x.status)).length;$('#navComplaintCount').textContent=rows.filter(x=>x.status==='new').length;
     const host=$('#complaintsList');
     const statusLabel={new:'New',in_progress:'In Progress',waiting_customer:'Waiting for Customer',resolved:'Resolved',closed:'Closed'};
-    host.innerHTML=rows.length?rows.map(item=>`<article class="complaint-admin-card"><div class="complaint-admin-main"><div class="complaint-admin-top"><strong>${escapeHtml(item.complaint_number||'Ticket pending')} · ${escapeHtml(item.subject)}</strong><span class="complaint-date">${new Date(item.created_at).toLocaleString()}</span></div><div class="complaint-admin-contact"><b>${escapeHtml(item.name)}</b><a href="mailto:${escapeHtml(item.email)}">${escapeHtml(item.email)}</a></div><p class="complaint-admin-message">${escapeHtml(item.message)}</p><label class="complaint-reply-label">Admin reply<textarea data-reply-text="${item.id}" rows="4" maxlength="5000" placeholder="Write a clear reply to the customer…">${escapeHtml(item.admin_reply||'')}</textarea></label><div class="complaint-reply-meta">${item.replied_at?'Last replied: '+new Date(item.replied_at).toLocaleString():'No reply sent yet'}</div></div><div class="complaint-admin-actions"><label>Status<select data-complaint-status="${item.id}" aria-label="Complaint status"><option value="new" ${item.status==='new'?'selected':''}>New</option><option value="in_progress" ${item.status==='in_progress'?'selected':''}>In Progress</option><option value="waiting_customer" ${item.status==='waiting_customer'?'selected':''}>Waiting for Customer</option><option value="resolved" ${item.status==='resolved'?'selected':''}>Resolved</option><option value="closed" ${item.status==='closed'?'selected':''}>Closed</option></select></label><button type="button" class="btn btn-primary" data-send-complaint-reply="${item.id}">Save &amp; Email Reply</button><button type="button" class="delete-btn" data-delete-complaint="${item.id}">Delete</button></div></article>`).join(''):'<div class="empty-state">No complaints or suggestions have been received yet.</div>';
+    host.innerHTML=rows.length?rows.map(item=>{
+      const st=String(item.status||'new');
+      const stText=statusLabel[st]||st;
+      return `<article class="complaint-admin-card" data-status="${escapeHtml(st)}">
+        <div class="complaint-admin-main">
+          <div class="complaint-admin-top">
+            <div class="complaint-title-group">
+              <span class="complaint-ticket-pill">${escapeHtml(item.complaint_number||'Ticket pending')}</span>
+              <strong class="complaint-subject">${escapeHtml(item.subject)}</strong>
+              <span class="complaint-status-badge status-${escapeHtml(st)}">${escapeHtml(stText)}</span>
+            </div>
+            <span class="complaint-date">${new Date(item.created_at).toLocaleString()}</span>
+          </div>
+          <div class="complaint-message-box">
+            <div class="complaint-admin-contact"><b>${escapeHtml(item.name)}</b><a href="mailto:${escapeHtml(item.email)}">${escapeHtml(item.email)}</a></div>
+            <p class="complaint-admin-message">${escapeHtml(item.message)}</p>
+          </div>
+          <label class="complaint-reply-label">Admin reply<textarea data-reply-text="${item.id}" rows="3" maxlength="5000" placeholder="Write a clear reply to the customer…">${escapeHtml(item.admin_reply||'')}</textarea></label>
+        </div>
+        <div class="complaint-footer-bar">
+          <div class="complaint-footer-left">
+            <label class="complaint-status-field"><span>Status</span><select data-complaint-status="${item.id}" aria-label="Complaint status"><option value="new" ${st==='new'?'selected':''}>New</option><option value="in_progress" ${st==='in_progress'?'selected':''}>In Progress</option><option value="waiting_customer" ${st==='waiting_customer'?'selected':''}>Waiting for Customer</option><option value="resolved" ${st==='resolved'?'selected':''}>Resolved</option><option value="closed" ${st==='closed'?'selected':''}>Closed</option></select></label>
+            <span class="complaint-reply-meta">${item.replied_at?'Last replied: '+new Date(item.replied_at).toLocaleString():'No reply sent yet'}</span>
+          </div>
+          <div class="complaint-admin-actions">
+            <button type="button" class="btn complaint-delete-btn" data-delete-complaint="${item.id}">Delete</button>
+            <button type="button" class="btn btn-primary complaint-save-btn" data-send-complaint-reply="${item.id}">Save &amp; Email Reply</button>
+          </div>
+        </div>
+      </article>`;
+    }).join(''):'<div class="empty-state">No complaints or suggestions have been received yet.</div>';
   }
   async function loadComplaints(){
     $('#complaintsList').innerHTML='<div class="loading-row">Loading complaints…</div>';
