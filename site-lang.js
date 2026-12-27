@@ -43,6 +43,7 @@
     ['Information', 'जानकारी'],
     ['Support', 'सहायता'],
     ['Follow Us', 'हमें फ़ॉलो करें'],
+    ['Follow us on', 'हमें फ़ॉलो करें'],
     ['Sapua Video Prompts', 'सपुआ वीडियो प्रॉम्प्ट'],
     ['All Photo Prompts', 'सभी फोटो प्रॉम्प्ट'],
     ['About Us', 'हमारे बारे में'],

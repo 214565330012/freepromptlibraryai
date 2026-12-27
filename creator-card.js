@@ -67,12 +67,12 @@
   function buildSocialRow(socials) {
     const list = (Array.isArray(socials) ? socials : []).filter(item => item && /^https?:\/\//i.test(String(item.url || '').trim()));
     if (!list.length) return '';
-    return `<div class="creator-social-row" aria-label="Follow us on social media">${list.map(item => {
+    return `<div class="creator-social-bar" aria-label="Follow us on social media"><span class="creator-social-label">Follow us on</span><div class="creator-social-icons">${list.map(item => {
       const label = String(item.platform || 'Social').trim();
       const key = label.toLowerCase();
       const match = SOCIAL_SVGS[key] || { cls: 'is-generic', svg: FALLBACK_SOCIAL_SVG };
       return `<a class="creator-social-icon ${match.cls}" href="${esc(String(item.url).trim())}" target="_blank" rel="noopener noreferrer" aria-label="Follow on ${esc(label)}" title="${esc(label)}">${match.svg}</a>`;
-    }).join('')}</div>`;
+    }).join('')}</div></div>`;
   }
 
   function renderInto(host, profile, socials) {
