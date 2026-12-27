@@ -242,6 +242,11 @@
     ['More Photo Prompts', 'अन्य फोटो प्रॉम्प्ट'],
     ['Prompt', 'प्रॉम्प्ट'],
     ['Back', 'वापस'],
+    ['New to AI photo editing? Read our complete step-by-step guides:', 'AI फोटो एडिटिंग में नए हैं? हमारी पूरी स्टेप-बाय-स्टेप गाइड्स पढ़ें:'],
+    ['Beginner\'s Gemini Guide (EN/HI) →', 'शुरुआती Gemini गाइड (हिन्दी/EN) →'],
+    ['Keep Exact Face Identity →', 'असली चेहरा एक जैसा रखें →'],
+    ['Fix Face & Hand Errors →', 'चेहरे व हाथ की गलतियाँ सुधारें →'],
+    ['Try Prompt Builder Tool →', 'प्रॉम्प्ट बिल्डर टूल आज़माएँ →'],
 
     // Guides hub & articles
     ['ORIGINAL TUTORIALS & LEARNING HUB', 'मूल ट्यूटोरियल और लर्निंग हब'],
@@ -334,7 +339,7 @@
 
   function translateTextNode(node, toHindi) {
     if (!node || node.nodeType !== 3) return;
-    if (node.parentElement && node.parentElement.closest('script, style, pre, textarea, code, .language-switch, #sapuaPromptText, #promptText, .prompt-code')) return;
+    if (node.parentElement && node.parentElement.closest('script, style, pre, textarea, code, .language-switch, .bilingual-always, #sapuaPromptText, #promptText, .prompt-code')) return;
     const raw = node.nodeValue;
     if (!raw || !raw.trim()) return;
     if (toHindi) {

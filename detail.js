@@ -338,6 +338,19 @@ function renderDetail(item){
   renderRelated(item);
 }
 byId('copyPrompt').addEventListener('click',copyCurrentPrompt);
+document.querySelectorAll('#detailMain a[href^="#"]').forEach(link=>{
+  const hash=link.getAttribute('href')||'';
+  if(hash.length<2)return;
+  const targetId=hash.slice(1);
+  link.setAttribute('href',`${location.pathname}${location.search}#${targetId}`);
+  link.addEventListener('click',event=>{
+    const target=byId(targetId);
+    if(!target)return;
+    event.preventDefault();
+    target.scrollIntoView({behavior:'smooth',block:'start'});
+    history.replaceState(null,'',`${location.pathname}${location.search}#${targetId}`);
+  });
+});
 byId('detailYear').textContent=new Date().getFullYear();
 const DETAIL_UI = {
   en: {

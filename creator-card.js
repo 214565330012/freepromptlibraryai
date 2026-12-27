@@ -163,9 +163,45 @@
     return hosts;
   }
 
+  function upgradeFooterSocialIcons() {
+    const container = document.getElementById('footerSocialLinks');
+    if (!container) return;
+    container.querySelectorAll('a').forEach(link => {
+      if (link.dataset.svgUpgraded === '1') return;
+      const mark = link.querySelector('.footer-social-mark');
+      if (!mark) return;
+      const rawLabel = (link.textContent || '').replace(/↗/g, '').trim();
+      const classHit = ['instagram', 'facebook', 'threads', 'whatsapp', 'youtube', 'telegram', 'twitter', 'x']
+        .find(k => mark.classList.contains(k));
+      const key = (classHit || rawLabel.replace(/^[A-Za-z]\s+/, '')).toLowerCase().trim();
+      const cleanKey = Object.keys(SOCIAL_SVGS).find(k => key === k || key.includes(k));
+      if (cleanKey) {
+        const match = SOCIAL_SVGS[cleanKey];
+        mark.classList.add(match.cls);
+        mark.innerHTML = match.svg;
+        const label = cleanKey.charAt(0).toUpperCase() + cleanKey.slice(1);
+        if (!link.getAttribute('aria-label')) link.setAttribute('aria-label', `Follow on ${label}`);
+        if (!link.getAttribute('title')) link.setAttribute('title', label);
+      } else {
+        mark.innerHTML = FALLBACK_SOCIAL_SVG;
+        if (rawLabel && !link.getAttribute('aria-label')) link.setAttribute('aria-label', rawLabel);
+      }
+      link.dataset.svgUpgraded = '1';
+    });
+  }
+
+  function observeFooterSocials() {
+    upgradeFooterSocialIcons();
+    const container = document.getElementById('footerSocialLinks');
+    if (!container || typeof MutationObserver === 'undefined') return;
+    const obs = new MutationObserver(() => upgradeFooterSocialIcons());
+    obs.observe(container, { childList: true });
+  }
+
   const hosts = getHosts();
   hosts.forEach(host => renderInto(host, DEFAULT_CREATOR, []));
   updateFooterCredit(DEFAULT_CREATOR);
+  observeFooterSocials();
 
   const client = window.supabaseClient || null;
   if (!client) return;
@@ -176,6 +212,7 @@
       const socials = Array.isArray(data.settings.socials) ? data.settings.socials : [];
       hosts.forEach(host => renderInto(host, merged, socials));
       updateFooterCredit(merged);
+      upgradeFooterSocialIcons();
       if (window.FPLGetLanguage && window.FPLGetLanguage() === 'hi' && window.FPLApplyGlobalLanguage) {
         window.FPLApplyGlobalLanguage('hi', false);
       }
