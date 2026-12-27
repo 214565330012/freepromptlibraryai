@@ -247,6 +247,9 @@
     ['Keep Exact Face Identity →', 'असली चेहरा एक जैसा रखें →'],
     ['Fix Face & Hand Errors →', 'चेहरे व हाथ की गलतियाँ सुधारें →'],
     ['Try Prompt Builder Tool →', 'प्रॉम्प्ट बिल्डर टूल आज़माएँ →'],
+    ['Install App', 'ऐप इंस्टॉल करें'],
+    ['On iPhone: tap Share (↑) → Add to Home Screen.', 'iPhone पर: Share (↑) → Add to Home Screen दबाएँ।'],
+    ['Open your browser menu (⋮) → Install app or Add to Home Screen.', 'ब्राउज़र मेनू (⋮) → Install app या Add to Home Screen चुनें।'],
 
     // Guides hub & articles
     ['ORIGINAL TUTORIALS & LEARNING HUB', 'मूल ट्यूटोरियल और लर्निंग हब'],
@@ -458,4 +461,95 @@
       navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
     });
   }
+
+  // AdSense-safe PWA Install App button in the footer brand column (all 20 public pages)
+  (function initPwaInstallButton() {
+    const isStandalone = () =>
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true;
+    if (isStandalone()) return;
+
+    let deferredPrompt = null;
+    let tipNode = null;
+    let btnNode = null;
+
+    const removeUi = () => {
+      if (btnNode && btnNode.parentElement) btnNode.parentElement.remove();
+      btnNode = null;
+      tipNode = null;
+    };
+
+    const showTip = (enText) => {
+      if (!tipNode) return;
+      const isHi = getLang() === 'hi';
+      tipNode.textContent = isHi && EXACT_HI.has(enText) ? EXACT_HI.get(enText) : enText;
+      tipNode.hidden = false;
+    };
+
+    const mount = () => {
+      if (isStandalone() || document.getElementById('pwaInstallBtn')) return;
+      const col = document.querySelector('footer#footer .footer-brand-column, footer#detailFooter .footer-brand-column');
+      if (!col) return;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'footer-pwa-install';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'pwaInstallBtn';
+      btn.className = 'footer-pwa-btn';
+      btn.setAttribute('aria-label', 'Install AI Artist Craft web app');
+      btn.innerHTML =
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>' +
+        '<span>Install App</span>';
+
+      const tip = document.createElement('p');
+      tip.className = 'footer-pwa-tip';
+      tip.hidden = true;
+      tip.setAttribute('role', 'status');
+
+      btn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          const promptEvt = deferredPrompt;
+          deferredPrompt = null;
+          try {
+            promptEvt.prompt();
+            const choice = await promptEvt.userChoice;
+            if (choice && choice.outcome === 'accepted') removeUi();
+          } catch {}
+          return;
+        }
+        const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        showTip(
+          isIos
+            ? 'On iPhone: tap Share (↑) → Add to Home Screen.'
+            : 'Open your browser menu (⋮) → Install app or Add to Home Screen.'
+        );
+      });
+
+      wrap.appendChild(btn);
+      wrap.appendChild(tip);
+      col.appendChild(wrap);
+      btnNode = btn;
+      tipNode = tip;
+
+      if (getLang() === 'hi') applyGlobalLanguage('hi', false);
+    };
+
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (tipNode) tipNode.hidden = true;
+      mount();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      removeUi();
+    });
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+    else mount();
+  })();
 })();
