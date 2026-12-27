@@ -594,8 +594,10 @@
       tipNode = tip;
 
       if (getLang() === 'hi') applyGlobalLanguage('hi', false);
-      // Show subtle non-blocking bottom toast after 3.5s (AdSense & Core Web Vitals friendly)
-      setTimeout(mountBanner, 3500);
+      // On iOS Safari (no beforeinstallprompt), show the Add to Home Screen card after 3.5s.
+      // On Chrome/Edge, wait for beforeinstallprompt so tapping "Install" always triggers the real native dialog!
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (isIos) setTimeout(mountBanner, 3500);
     };
 
     window.addEventListener('beforeinstallprompt', e => {
@@ -604,6 +606,7 @@
       if (tipNode) tipNode.hidden = true;
       if (bannerTipNode) bannerTipNode.hidden = true;
       mount();
+      setTimeout(mountBanner, 800);
     });
 
     window.addEventListener('appinstalled', () => {
