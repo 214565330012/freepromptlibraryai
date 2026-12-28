@@ -57,7 +57,7 @@ export async function onRequestGet(context) {
     const fallbackHtml = `<main><h1>${escapeHtml(category.name)} AI Prompts</h1><p>${escapeHtml(description)}</p>${guideHtml}<section>${cards}</section></main>`;
     const visibleCardsHtml = renderPromptListHtml(prompts.slice(0, 24));
     const stateText = prompts.length ? `Showing 1–${Math.min(24, prompts.length)} of ${prompts.length} prompts` : "No published prompts are linked to this category yet.";
-    return await serveSeoPage(context, "/category.html", { title, description, canonical: `https://aiartistcraft.com${canonical}`, type: "website", schema, schemaId: "categorySchema" }, { fallbackHtml, categoryGuideHtml: guideHtml, categoryHeading: category.name, categoryDesc: description, categoryCardsHtml: visibleCardsHtml, categoryStateText: stateText });
+    return await serveSeoPage(context, "/category.html", { title, description, canonical: `https://aiartistcraft.com${canonical}`, type: "website", robots: prompts.length ? undefined : "noindex,follow", schema, schemaId: "categorySchema" }, { fallbackHtml, categoryGuideHtml: guideHtml, categoryHeading: category.name, categoryDesc: description, categoryCardsHtml: visibleCardsHtml, categoryStateText: stateText });
   } catch (error) {
     console.error("Category SEO route failed", error);
     return temporaryError();

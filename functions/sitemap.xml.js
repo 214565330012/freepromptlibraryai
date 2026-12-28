@@ -40,11 +40,23 @@ function urlEntry(loc, lastmod) {
 
 export async function onRequestGet() {
   try {
-    const [prompts, categories, sapuaItems] = await Promise.all([
-      fetchAll("prompts", "select=id,title,type,updated_at&status=eq.published"),
+    const [prompts, categories, sapuaItems, categoryLinks] = await Promise.all([
+      fetchAll("prompts", "select=id,title,type,category,updated_at&status=eq.published"),
       fetchAll("prompt_categories", "select=id,name,updated_at&is_published=eq.true"),
-      fetchAll("sapua_items", "select=id,title,updated_at&is_published=eq.true")
+      fetchAll("sapua_items", "select=id,title,updated_at&is_published=eq.true"),
+      fetchAll("prompt_category_items", "select=category_id,prompt_id").catch(() => [])
     ]);
+
+    const publishedPromptIds = new Set(prompts.map(p => String(p.id)));
+    const linkedCategoryIds = new Set();
+    for (const link of categoryLinks) {
+      if (publishedPromptIds.has(String(link.prompt_id))) {
+        linkedCategoryIds.add(String(link.category_id));
+      }
+    }
+    const promptCategoryNames = new Set(
+      prompts.map(p => String(p.category || "").trim().toLowerCase()).filter(Boolean)
+    );
 
     const entries = new Map();
     const add = (path, updatedAt) => {
@@ -77,7 +89,9 @@ export async function onRequestGet() {
     }
     for (const category of categories) {
       if (category.id !== null && category.id !== undefined && category.name) {
-        add(categoryPath(category), category.updated_at);
+        const hasPrompts = linkedCategoryIds.has(String(category.id))
+          || promptCategoryNames.has(String(category.name).trim().toLowerCase());
+        if (hasPrompts) add(categoryPath(category), category.updated_at);
       }
     }
     for (const item of sapuaItems) {

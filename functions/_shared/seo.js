@@ -110,7 +110,7 @@ function setSchema(html, schema, id = "seoSchema") {
 export function applySeo(html, seo) {
   let output = setTitle(html, seo.title);
   output = setMeta(output, "name", "description", seo.description);
-  output = setMeta(output, "name", "robots", "index,follow,max-image-preview:large");
+  output = setMeta(output, "name", "robots", seo.robots || "index,follow,max-image-preview:large");
   output = setMeta(output, "property", "og:type", seo.type || "website");
   output = setMeta(output, "property", "og:site_name", "AI Artist Craft");
   output = setMeta(output, "property", "og:title", seo.title);
