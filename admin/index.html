@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../creator-card.css?v=4">
-  <link rel="stylesheet" href="admin.css?v=83">
+  <link rel="stylesheet" href="admin.css?v=86">
 </head>
 <body>
   <section class="auth-screen" id="loginView">
@@ -66,6 +66,7 @@
       <a class="sidebar-brand" href="/" aria-label="AI Artist Craft home"><img class="brand-cube-logo" src="../assets/apple-touch-icon.png?v=5" alt="" width="38" height="38"><span class="brand-name">AI Artist<span>Craft</span></span></a>
       <div class="workspace-label">WORKSPACE</div>
       <nav class="side-nav" aria-label="Admin navigation">
+        <button class="nav-item" type="button" data-view="analytics"><span class="nav-icon">⌁</span><span>Website Analytics</span></button>
         <button class="nav-item active" type="button" data-view="overview"><span class="nav-icon">▦</span><span>Dashboard</span></button>
         <button class="nav-item" type="button" data-view="prompts"><span class="nav-icon">▤</span><span>All prompts</span><span class="nav-count" id="navPromptCount">—</span></button>
         <button class="nav-item" type="button" data-view="categories"><span class="nav-icon">▦</span><span>Categories</span></button>
@@ -77,7 +78,6 @@
         <button class="nav-item" type="button" data-view="sapua-howto"><span class="nav-icon">☷</span><span>Sapua How to Use</span></button>
         <button class="nav-item" type="button" data-view="creator"><span class="nav-icon">☺</span><span>About the Creator</span></button>
         <button class="nav-item" type="button" data-view="complaints"><span class="nav-icon">✉</span><span>Complaints</span><span class="nav-count" id="navComplaintCount">0</span></button>
-        <button class="nav-item" type="button" data-view="analytics"><span class="nav-icon">⌁</span><span>Website Analytics</span></button>
         <button class="nav-item" type="button" data-view="media"><span class="nav-icon">▧</span><span>Media library</span></button>
       </nav>
       <div class="sidebar-bottom">
@@ -252,6 +252,14 @@
                 <div id="sapuaContentSectionsList" class="sapua-content-sections-list"></div>
               </div>
               <label class="toggle-field"><span><b>Publish on website</b><small>Uncheck to keep this card as a draft.</small></span><input id="sapuaPublished" type="checkbox" checked></label>
+              <label class="schedule-publish-field">
+                <span><b>Schedule publish date &amp; time</b><small>Optional — leave empty to publish immediately. Auto-publishes when this exact time arrives (your local timezone).</small></span>
+                <div class="schedule-input-row">
+                  <input id="sapuaPublishAt" type="datetime-local">
+                  <button class="btn btn-quiet btn-small" id="clearSapuaPublishAtBtn" type="button">Clear</button>
+                </div>
+                <small id="sapuaPublishAtHint" class="schedule-hint"></small>
+              </label>
               <div class="builder-form-actions"><p id="sapuaEditorMessage" class="form-message" role="status"></p><button class="btn btn-secondary" id="cancelSapuaEdit" type="button">Cancel</button><button class="btn btn-primary" type="submit">Save Sapua card</button></div>
             </form>
           </dialog>
@@ -414,11 +422,117 @@
         </section>
 
         <section class="view-panel" data-panel="analytics">
-          <div class="page-heading"><div><div class="eyebrow">LIVE WEBSITE MEASUREMENT</div><h1>Website Analytics</h1><p>Only page loads successfully recorded in your database are counted. All totals start fresh after the reset.</p></div><button class="btn btn-secondary" id="refreshAnalyticsBtn" type="button">↻ Refresh</button></div><div class="analytics-explainer"><strong>How to understand these numbers</strong><span><b>Page views</b> = each recorded page load, including refreshes. <b>Visitors</b> = unique browser IDs, not verified individual people. One person on two devices may count twice.</span><span><b>Traffic source</b> = referring website or UTM campaign when available; otherwise Direct. Some browsers hide referrers, so source totals may be incomplete.</span></div>
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">LIVE WEBSITE MEASUREMENT</div>
+              <h1>Website Analytics</h1>
+              <p>Only page loads successfully recorded in your database are counted.</p>
+            </div>
+            <div class="analytics-head-actions">
+              <div class="analytics-mode-tabs" role="tablist" aria-label="Analytics sections">
+                <button type="button" class="analytics-mode-tab active" data-analytics-tab="overview" role="tab" aria-selected="true">Live Overview</button>
+                <button type="button" class="analytics-mode-tab" data-analytics-tab="report" role="tab" aria-selected="false">Monthly Report</button>
+              </div>
+              <button class="btn btn-secondary" id="refreshAnalyticsBtn" type="button">↻ Refresh</button>
+            </div>
+          </div>
+
+          <div id="analyticsOverviewPane">
+          <div class="analytics-explainer"><strong>How to understand these numbers</strong><span><b>Page views</b> = each recorded page load, including refreshes. <b>Visitors</b> = unique browser IDs, not verified individual people. One person on two devices may count twice.</span><span><b>Traffic source</b> = referring website or UTM campaign when available; otherwise Direct. Some browsers hide referrers, so source totals may be incomplete.</span></div>
           <div class="analytics-grid" id="analyticsMetrics"><article class="metric-card"><span class="metric-label">TOTAL PAGE VIEWS</span><strong id="analyticsViews">—</strong><small>Recorded page loads</small></article><article class="metric-card"><span class="metric-label">TOTAL VISITORS</span><strong id="analyticsTotal">—</strong><small>Unique browsers recorded</small></article><article class="metric-card"><span class="metric-label">TODAY VISITORS</span><strong id="analyticsToday">—</strong><small>India time</small></article><article class="metric-card"><span class="metric-label">YESTERDAY VISITORS</span><strong id="analyticsYesterday">—</strong><small>India time</small></article><article class="metric-card"><span class="metric-label">THIS MONTH VISITORS</span><strong id="analyticsMonth">—</strong><small>India time</small></article><article class="metric-card"><span class="metric-label">THIS YEAR VISITORS</span><strong id="analyticsYear">—</strong><small>India time</small></article></div>
           <section class="content-card analytics-card"><div class="card-heading"><div><h2>Most viewed pages</h2><p>See which website pages generated the recorded views.</p></div></div><div id="pageAnalytics" class="analytics-table-wrap"><div class="loading-row">Loading page analytics…</div></div></section>
           <section class="content-card analytics-card"><div class="card-heading"><div><h2>Where visitors came from</h2><p>Recorded referring domains and campaign sources.</p></div></div><div id="sourceAnalytics" class="analytics-table-wrap"><div class="loading-row">Loading traffic sources…</div></div></section><section class="content-card analytics-card"><div class="card-heading"><div><h2>Yearly activity</h2><p>Recorded page loads and unique browsers by calendar year.</p></div></div><div id="yearlyAnalytics" class="analytics-table-wrap"><div class="loading-row">Loading yearly analytics…</div></div></section>
           <section class="content-card analytics-card"><div class="card-heading"><div><h2>Most viewed prompts</h2><p>Which prompt detail pages generated the recorded views.</p></div><select id="analyticsYearFilter" aria-label="Filter prompt analytics by year"><option value="all">All years</option></select></div><div id="promptAnalytics" class="analytics-table-wrap"><div class="loading-row">Loading prompt analytics…</div></div></section>
+          </div>
+
+          <div id="analyticsReportPane" hidden>
+          <div class="report-subhead">
+            <div>
+              <h2>Monthly Report</h2>
+              <p>Complete monthly breakdown of visitors, page views, top pages, traffic sources (Direct, Google, Instagram, Facebook…) and daily trend in India time (IST).</p>
+            </div>
+            <div class="report-toolbar">
+              <select id="reportMonthSelect" aria-label="Select report month"><option value="">Loading months…</option></select>
+              <button class="btn btn-secondary" id="refreshReportBtn" type="button">↻ Refresh</button>
+              <button class="btn btn-outline" id="exportReportCsvBtn" type="button">⬇ Export CSV</button>
+              <button class="btn btn-primary" id="printReportBtn" type="button">🖨 Print / PDF</button>
+            </div>
+          </div>
+
+          <div class="report-kpi-grid">
+            <article class="report-kpi-card is-blue">
+              <span class="report-kpi-label">MONTHLY VISITORS</span>
+              <strong id="reportVisitors">—</strong>
+              <small id="reportVisitorsDelta">Unique browsers</small>
+            </article>
+            <article class="report-kpi-card is-purple">
+              <span class="report-kpi-label">TOTAL PAGE VIEWS</span>
+              <strong id="reportViews">—</strong>
+              <small id="reportViewsDelta">Recorded page loads</small>
+            </article>
+            <article class="report-kpi-card is-pink">
+              <span class="report-kpi-label">AVG VIEWS / VISITOR</span>
+              <strong id="reportAvgViews">—</strong>
+              <small id="reportPeakDay">Peak day: —</small>
+            </article>
+            <article class="report-kpi-card is-teal">
+              <span class="report-kpi-label">TOP TRAFFIC SOURCE</span>
+              <strong id="reportTopSource">—</strong>
+              <small id="reportTopSourceMeta">Share of views</small>
+            </article>
+            <article class="report-kpi-card is-amber">
+              <span class="report-kpi-label">TOP OPENED PAGE</span>
+              <strong id="reportTopPage" class="report-kpi-path">—</strong>
+              <small id="reportTopPageMeta">Views recorded</small>
+            </article>
+          </div>
+
+          <section class="content-card analytics-card report-chart-card">
+            <div class="card-heading">
+              <div>
+                <h2 id="reportChartTitle">Daily traffic trend</h2>
+                <p>Hover any day bar to see exact page views and unique visitors (IST).</p>
+              </div>
+              <div class="report-chart-toggle" role="group" aria-label="Chart metric">
+                <button type="button" class="report-toggle-btn active" data-report-metric="views">Page Views</button>
+                <button type="button" class="report-toggle-btn" data-report-metric="visitors">Visitors</button>
+              </div>
+            </div>
+            <div id="reportDailyChart" class="report-daily-chart"><div class="loading-row">Loading monthly chart…</div></div>
+          </section>
+
+          <div class="report-two-col">
+            <section class="content-card analytics-card">
+              <div class="card-heading">
+                <div><h2>Traffic sources</h2><p>Direct, Google, Instagram, Facebook, Threads, WhatsApp and more.</p></div>
+                <span class="subtle-chip" id="reportSourcesCount">0 sources</span>
+              </div>
+              <div id="reportSourcesWrap" class="report-bars-list"><div class="loading-row">Loading sources…</div></div>
+            </section>
+
+            <section class="content-card analytics-card">
+              <div class="card-heading">
+                <div><h2>Month-by-month comparison</h2><p>Click any month row to inspect its full report.</p></div>
+              </div>
+              <div id="reportMonthsWrap" class="analytics-table-wrap"><div class="loading-row">Loading monthly history…</div></div>
+            </section>
+          </div>
+
+          <section class="content-card analytics-card">
+            <div class="card-heading">
+              <div><h2>Pages opened this month</h2><p>Every page opened during the selected month with view share.</p></div>
+              <input id="reportPageSearch" class="report-search-input" type="search" placeholder="Filter page path…" aria-label="Filter pages">
+            </div>
+            <div id="reportPagesWrap" class="analytics-table-wrap"><div class="loading-row">Loading pages…</div></div>
+          </section>
+
+          <section class="content-card analytics-card">
+            <div class="card-heading">
+              <div><h2>Top prompts this month</h2><p>Most viewed Photo &amp; Video prompt detail pages.</p></div>
+            </div>
+            <div id="reportPromptsWrap" class="analytics-table-wrap"><div class="loading-row">Loading prompts…</div></div>
+          </section>
+          </div>
         </section>
       </main>
       <footer class="app-footer"><span>AI Artist Craft Admin Studio</span><span>Secure content management</span></footer>
@@ -518,7 +632,7 @@
           </div>
         </details>
         <div class="editor-section-title"><span>10</span><div><h3>Publishing settings</h3><p>Control website visibility and trending placement.</p></div></div>
-        <div class="form-grid form-grid-small"><label>Publication status<select id="status"><option value="draft">Draft</option><option value="published">Published</option></select></label><label class="toggle-field"><span><b>Show in Trending</b><small>Feature this prompt in trending collections.</small></span><input id="isTrending" type="checkbox"></label></div>
+        <div class="form-grid form-grid-small"><label>Publication status<select id="status"><option value="draft">Draft</option><option value="published">Published</option></select></label><label class="toggle-field"><span><b>Show in Trending</b><small>Feature this prompt in trending collections.</small></span><input id="isTrending" type="checkbox"></label><label class="full-span schedule-publish-field"><span><b>Schedule publish date &amp; time</b><small>Optional — leave empty to publish immediately. Set a future date &amp; time to auto-publish automatically (uses your local timezone).</small></span><div class="schedule-input-row"><input id="publishAt" type="datetime-local"><button type="button" class="btn btn-quiet btn-small" id="clearPublishAtBtn">Clear</button></div><small id="publishAtHint" class="schedule-hint"></small></label></div>
         <div class="modal-footer"><p id="saveMessage" class="form-message" role="status" aria-live="polite"></p><button type="button" class="btn btn-quiet" id="cancelBtn">Cancel</button><button type="submit" class="btn btn-primary" id="saveBtn">Save prompt</button></div>
       </form>
     </section>
@@ -561,6 +675,6 @@
   <script src="../supabase-config.js"></script>
   <script src="../creator-card.js?v=4"></script>
   <script src="../prompt-guide.js?v=1"></script>
-  <script src="admin.js?v=86"></script>
+  <script src="admin.js?v=89"></script>
 </body>
 </html>

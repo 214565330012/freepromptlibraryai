@@ -33,6 +33,52 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
 
+  // Scheduled publishing helpers (local datetime-local <-> UTC ISO timestamptz)
+  function toLocalDateTimeInput(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  function fromLocalDateTimeInput(val) {
+    const raw = String(val || '').trim();
+    if (!raw) return null;
+    const d = new Date(raw);
+    return Number.isNaN(d.getTime()) ? null : d.toISOString();
+  }
+  function isScheduledFuture(iso) {
+    if (!iso) return false;
+    const t = new Date(iso).getTime();
+    return Number.isFinite(t) && t > Date.now();
+  }
+  function formatScheduleLabel(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  }
+  function updateScheduleHint(inputId, hintId, isPublished) {
+    const input = $(inputId), hint = $(hintId);
+    if (!hint) return;
+    hint.classList.remove('is-scheduled', 'is-live');
+    const iso = fromLocalDateTimeInput(input?.value);
+    if (!iso) {
+      hint.textContent = isPublished ? 'No schedule set — publishes immediately.' : 'Draft — hidden from visitors.';
+      return;
+    }
+    const label = formatScheduleLabel(iso);
+    if (!isPublished) {
+      hint.textContent = `Saved as Draft — enable Published to auto-publish on ${label}.`;
+    } else if (isScheduledFuture(iso)) {
+      hint.classList.add('is-scheduled');
+      hint.textContent = `Scheduled: hidden from visitors until ${label} (auto-publishes then).`;
+    } else {
+      hint.classList.add('is-live');
+      hint.textContent = `Live now (scheduled time ${label} has already passed).`;
+    }
+  }
+
   // Prompt display order is independent of the immutable database ID.
   // Existing prompts keep their migrated order; new prompts use sort_order=0 and appear first.
   function comparePromptDisplayOrder(a, b) {
@@ -301,11 +347,12 @@
   });
 
   // Navigation.
-  const viewTitles = { overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', seo: 'SEO Manager', media: 'Media library', homepage: 'Homepage builder', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', 'sapua-howto': 'Sapua How to Use', creator: 'About the Creator', complaints: 'Complaints & suggestions', analytics: 'Website Analytics' };
+  const viewTitles = { analytics: 'Website Analytics', report: 'Monthly Report', overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', seo: 'SEO Manager', media: 'Media library', homepage: 'Homepage builder', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', 'sapua-howto': 'Sapua How to Use', creator: 'About the Creator', complaints: 'Complaints & suggestions' };
   function switchView(view) {
     const validViews = new Set(Object.keys(viewTitles));
-    const activeView = validViews.has(view) ? view : 'overview';
+    const activeView = validViews.has(view) ? (view === 'report' ? 'analytics' : view) : 'overview';
     state.view = activeView;
+    if (view === 'report') state.analyticsTab = 'report';
     // Keep the Admin section in the URL so refresh/reopen returns to the same workspace.
     try {
       const nextUrl = new URL(window.location.href);
@@ -349,7 +396,9 @@
     if (activeView === 'sapua-howto') loadSapuaHowToSettings();
     if (activeView === 'creator') loadCreatorSettings();
     if (activeView === 'complaints') loadComplaints();
-    if (activeView === 'analytics') loadAnalytics();
+    if (activeView === 'analytics') {
+      switchAnalyticsTab(state.analyticsTab || 'overview');
+    }
   }
   $$('.nav-item, [data-view]').forEach((button) => button.addEventListener('click', () => switchView(button.dataset.view)));
   $('#mobileMenuButton').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
@@ -423,13 +472,14 @@
     state.page = Math.min(state.page, totalPages);
     const start = (state.page - 1) * PAGE_SIZE;
     const pageItems = filtered.slice(start, start + PAGE_SIZE);
-    host.innerHTML = pageItems.length ? pageItems.map((prompt) => { const displayNumber = promptDisplayNumber(prompt); return `
+    host.innerHTML = pageItems.length ? pageItems.map((prompt) => { const displayNumber = promptDisplayNumber(prompt); const scheduled = prompt.status === 'published' && isScheduledFuture(prompt.publish_at); return `
       <article class="admin-prompt-card">
         <a class="admin-prompt-thumb" href="../prompt.html?id=${encodeURIComponent(prompt.id)}" target="_blank" rel="noopener" aria-label="Preview ${escapeHtml(prompt.title)}">
           ${(prompt.thumbnail_url || prompt.image_url) ? `<img data-fpl-src="${escapeHtml(prompt.thumbnail_url || prompt.image_url)}" alt="${escapeHtml(prompt.title)}" loading="lazy" decoding="async">` : '<span class="thumb-placeholder" aria-hidden="true">✦</span>'}
         </a>
         <div class="admin-prompt-card-body"><div class="admin-prompt-card-top"><span class="prompt-no">#${displayNumber}</span><span class="type-pill ${prompt.type === 'Video' ? 'video' : ''}">${escapeHtml(prompt.type)}</span></div>
-          <h3>${escapeHtml(prompt.title)}</h3><p>${escapeHtml(prompt.category || 'General')} · ${escapeHtml(prompt.status)}</p>
+          <h3>${escapeHtml(prompt.title)}</h3><p>${escapeHtml(prompt.category || 'General')} · ${scheduled ? 'Scheduled' : escapeHtml(prompt.status)}</p>
+          ${scheduled ? `<span class="scheduled-badge">Scheduled · ${escapeHtml(formatScheduleLabel(prompt.publish_at))}</span>` : ''}
           <div class="admin-prompt-actions"><button type="button" data-edit-prompt="${escapeHtml(prompt.id)}">Edit</button><button type="button" class="delete-btn" data-delete-prompt="${escapeHtml(prompt.id)}">Delete</button></div>
         </div>
       </article>`; }).join('') : '<div class="content-card empty-state">No prompts match these filters.</div>';
@@ -756,6 +806,8 @@
     updateDetailImageWidthControl(80);
     $('#howToUse').value = DEFAULT_HOW_TO_USE;
     $('#showHowToUse').checked = true;
+    if ($('#publishAt')) $('#publishAt').value = '';
+    updateScheduleHint('#publishAt', '#publishAtHint', $('#status')?.value === 'published');
     $('#promptForm').dataset.dirty = 'false';
     $('#promptId').value = '';
     state.imageUrl = '';
@@ -893,6 +945,8 @@
       $('#duration').value = prompt.duration || '';
       $('#status').value = prompt.status || 'draft';
       $('#isTrending').checked = !!prompt.is_trending;
+      if ($('#publishAt')) $('#publishAt').value = toLocalDateTimeInput(prompt.publish_at);
+      updateScheduleHint('#publishAt', '#publishAtHint', ($('#status').value || 'draft') === 'published');
       state.selectedRelatedPromptIds = Array.isArray(prompt.related_prompt_ids) ? prompt.related_prompt_ids.map(id => String(id)) : [];
       renderSelectedRelatedPromptCards();
       state.imageUrl = prompt.image_url || '';
@@ -1089,6 +1143,21 @@
   });
 
   $('#showHowToUse').addEventListener('change', () => { $('#promptForm').dataset.dirty = 'true'; });
+  if ($('#publishAt')) {
+    const syncPromptSchedule = () => {
+      const iso = fromLocalDateTimeInput($('#publishAt').value);
+      if (iso && isScheduledFuture(iso) && $('#status').value === 'draft') $('#status').value = 'published';
+      updateScheduleHint('#publishAt', '#publishAtHint', $('#status').value === 'published');
+    };
+    $('#publishAt').addEventListener('change', syncPromptSchedule);
+    $('#publishAt').addEventListener('input', syncPromptSchedule);
+    $('#status').addEventListener('change', () => updateScheduleHint('#publishAt', '#publishAtHint', $('#status').value === 'published'));
+    $('#clearPublishAtBtn')?.addEventListener('click', () => {
+      $('#publishAt').value = '';
+      $('#promptForm').dataset.dirty = 'true';
+      updateScheduleHint('#publishAt', '#publishAtHint', $('#status').value === 'published');
+    });
+  }
   $('#detailImageWidth')?.addEventListener('input', () => {
     updateDetailImageWidthControl($('#detailImageWidth').value);
     $('#promptForm').dataset.dirty = 'true';
@@ -1123,7 +1192,7 @@
         content_blocks: contentBlocks,
         aspect_ratio: $('#aspectRatio').value.trim(), duration: $('#duration').value.trim(), image_url: state.imageUrl, thumbnail_url: state.thumbnailUrl || state.imageUrl,
         detail_image_width: normaliseDetailImageWidth($('#detailImageWidth').value), sort_order: Number(oldPrompt.sort_order ?? 0),
-        is_trending: $('#isTrending').checked, status: $('#status').value, updated_at: new Date().toISOString()
+        is_trending: $('#isTrending').checked, status: $('#status').value, publish_at: fromLocalDateTimeInput($('#publishAt')?.value), updated_at: new Date().toISOString()
       };
       const id = $('#promptId').value;
       const result = id
@@ -1137,8 +1206,9 @@
           .upsert({category_id:Number(selectedCategory.id), prompt_id:savedPromptId, sort_order:0}, {onConflict:'category_id,prompt_id'});
         if (linkError) throw linkError;
       }
-      // Notify visitors only when a genuinely new prompt is published, or a draft is published.
-      const shouldNotifyVisitors = payload.status === 'published' && (!id || oldPrompt.status !== 'published');
+      // Notify visitors only when a genuinely new prompt is published live right now (not scheduled for later).
+      const scheduledForLater = payload.status === 'published' && isScheduledFuture(payload.publish_at);
+      const shouldNotifyVisitors = payload.status === 'published' && !scheduledForLater && (!id || oldPrompt.status !== 'published' || isScheduledFuture(oldPrompt.publish_at));
       let notificationMessage = '';
       let notificationFailed = false;
       if (shouldNotifyVisitors && savedPromptId) {
@@ -1162,7 +1232,8 @@
         }
       }
       closeEditor(true); await loadPrompts();
-      if (!shouldNotifyVisitors) toast(id ? 'Prompt updated successfully.' : 'New prompt saved as draft.');
+      if (scheduledForLater) toast(`Prompt scheduled! Auto-publishes on ${formatScheduleLabel(payload.publish_at)}.`);
+      else if (!shouldNotifyVisitors) toast(id ? 'Prompt updated successfully.' : 'New prompt saved as draft.');
       else toast(notificationMessage || 'Prompt published. Visitor notifications have been processed.', notificationFailed);
     } catch (error) { setMessage($('#saveMessage'), error.message || 'Could not save this prompt. Check the Supabase Admin permissions and required database migrations.', true); }
     finally { button.disabled = false; }
@@ -1518,10 +1589,11 @@
         if(seedError)throw seedError;
         data=seeded||[];
       }
-      host.innerHTML=data?.length?data.map(item=>`<article class="sapua-admin-card">
+      host.innerHTML=data?.length?data.map(item=>{const scheduled=item.is_published&&isScheduledFuture(item.publish_at);return `<article class="sapua-admin-card">
         <img data-fpl-src="${escapeHtml(item.thumbnail_url || item.image_url)}" alt="" loading="lazy" decoding="async" onerror="this.style.opacity=.15">
-        <div><strong>${escapeHtml(item.title)}</strong><small>${item.is_published?'Published':'Draft'} · ${escapeHtml(item.description||'')}</small>
-        <div class="sapua-admin-actions"><button type="button" data-sapua-edit="${item.id}">Edit</button><button type="button" data-sapua-delete="${item.id}">Delete</button></div></div></article>`).join(''):'<div class="content-card empty-state">No Sapua cards yet. Use Add Sapua card to create the first one.</div>';
+        <div><strong>${escapeHtml(item.title)}</strong><small>${scheduled?'Scheduled':(item.is_published?'Published':'Draft')} · ${escapeHtml(item.description||'')}</small>
+        ${scheduled?`<span class="scheduled-badge">Scheduled · ${escapeHtml(formatScheduleLabel(item.publish_at))}</span>`:''}
+        <div class="sapua-admin-actions"><button type="button" data-sapua-edit="${item.id}">Edit</button><button type="button" data-sapua-delete="${item.id}">Delete</button></div></div></article>`;}).join(''):'<div class="content-card empty-state">No Sapua cards yet. Use Add Sapua card to create the first one.</div>';
       $$('[data-sapua-edit]',host).forEach(b=>b.addEventListener('click',()=>editSapuaItem(data.find(x=>String(x.id)===b.dataset.sapuaEdit))));
       $$('[data-sapua-delete]',host).forEach(b=>b.addEventListener('click',()=>deleteSapuaItem(b.dataset.sapuaDelete)));
     }catch(error){host.innerHTML=`<div class="content-card empty-state">${escapeHtml(error.message)}<br>Run supabase/sapua-collection-migration.sql in Supabase SQL Editor.</div>`;}
@@ -1618,6 +1690,8 @@ HINDI
     $('#sapuaPrompt').value=item?.prompt_text||DEFAULT_SAPUA_PROMPT;
     renderSapuaContentSections(item?.content_sections||[]);
     $('#sapuaPublished').checked=item?.is_published!==false;
+    if($('#sapuaPublishAt')) $('#sapuaPublishAt').value=toLocalDateTimeInput(item?.publish_at);
+    updateScheduleHint('#sapuaPublishAt','#sapuaPublishAtHint',$('#sapuaPublished').checked);
     setMessage($('#sapuaEditorMessage'),'');
     const sapuaDialog=$('#sapuaEditorDialog');
     if(sapuaDialog.parentElement!==document.body) document.body.appendChild(sapuaDialog);
@@ -1632,6 +1706,20 @@ HINDI
   }
   bindSapuaImagePreview('#sapuaImageFile','#sapuaImagePreview');
   bindSapuaImagePreview('#sapuaThumbnailFile','#sapuaThumbnailPreview');
+  if($('#sapuaPublishAt')){
+    const syncSapuaSchedule=()=>{
+      const iso=fromLocalDateTimeInput($('#sapuaPublishAt').value);
+      if(iso&&isScheduledFuture(iso)&&!$('#sapuaPublished').checked) $('#sapuaPublished').checked=true;
+      updateScheduleHint('#sapuaPublishAt','#sapuaPublishAtHint',$('#sapuaPublished').checked);
+    };
+    $('#sapuaPublishAt').addEventListener('change',syncSapuaSchedule);
+    $('#sapuaPublishAt').addEventListener('input',syncSapuaSchedule);
+    $('#sapuaPublished').addEventListener('change',()=>updateScheduleHint('#sapuaPublishAt','#sapuaPublishAtHint',$('#sapuaPublished').checked));
+    $('#clearSapuaPublishAtBtn')?.addEventListener('click',()=>{
+      $('#sapuaPublishAt').value='';
+      updateScheduleHint('#sapuaPublishAt','#sapuaPublishAtHint',$('#sapuaPublished').checked);
+    });
+  }
   // Keep the Sapua editor open until an explicit Close or Cancel action.
   $('#sapuaEditorDialog').addEventListener('cancel',event=>event.preventDefault());
   function editSapuaItem(item){openSapuaEditor(item);}
@@ -1669,7 +1757,7 @@ HINDI
           contentSections.push({heading,description,link_title:linkTitle,link_url:linkUrl,video_url:sectionVideoUrl,image_url:sectionImage});
         }
       }
-      const record={title:$('#sapuaTitle').value.trim(),description:$('#sapuaDescription').value.trim(),seo_title_en:$('#sapuaSeoTitleEn').value.trim(),seo_title_hi:$('#sapuaSeoTitleHi').value.trim(),seo_description_en:$('#sapuaSeoDescriptionEn').value.trim(),seo_description_hi:$('#sapuaSeoDescriptionHi').value.trim(),seo_search_phrases:$('#sapuaSeoSearchPhrases').value.trim(),image_url:imageUrl,video_url:$('#sapuaVideo').value.trim(),thumbnail_url:thumbnailUrl,about_text:$('#sapuaAbout').value.trim()||DEFAULT_SAPUA_ABOUT,prompt_text:$('#sapuaPrompt').value.trim()||DEFAULT_SAPUA_PROMPT,content_sections:contentSections,is_published:$('#sapuaPublished').checked};
+      const record={title:$('#sapuaTitle').value.trim(),description:$('#sapuaDescription').value.trim(),seo_title_en:$('#sapuaSeoTitleEn').value.trim(),seo_title_hi:$('#sapuaSeoTitleHi').value.trim(),seo_description_en:$('#sapuaSeoDescriptionEn').value.trim(),seo_description_hi:$('#sapuaSeoDescriptionHi').value.trim(),seo_search_phrases:$('#sapuaSeoSearchPhrases').value.trim(),image_url:imageUrl,video_url:$('#sapuaVideo').value.trim(),thumbnail_url:thumbnailUrl,about_text:$('#sapuaAbout').value.trim()||DEFAULT_SAPUA_ABOUT,prompt_text:$('#sapuaPrompt').value.trim()||DEFAULT_SAPUA_PROMPT,content_sections:contentSections,is_published:$('#sapuaPublished').checked,publish_at:fromLocalDateTimeInput($('#sapuaPublishAt')?.value)};
       const id=$('#sapuaRecordId').value;
       let query;
       if(id){
@@ -1683,7 +1771,8 @@ HINDI
         query=client.from('sapua_items').insert(record);
       }
       const {error}=await query;if(error)throw error;
-      $('#sapuaEditorDialog').close();toast('Sapua card saved.');loadSapuaItems();
+      const sapuaScheduled=record.is_published&&isScheduledFuture(record.publish_at);
+      $('#sapuaEditorDialog').close();toast(sapuaScheduled?`Sapua card scheduled! Auto-publishes on ${formatScheduleLabel(record.publish_at)}.`:'Sapua card saved.');loadSapuaItems();
     }catch(error){setMessage($('#sapuaEditorMessage'),error.message||'Could not save Sapua card.',true);}finally{btn.disabled=false;}
   });
   async function deleteSapuaItem(id){
@@ -2188,8 +2277,311 @@ HINDI
     if (year !== 'all') rows = rows.filter((r) => String(r.year) === year);
     $('#promptAnalytics').innerHTML = rows.length ? `<table class="analytics-table"><thead><tr><th>Prompt</th><th>Year</th><th>Views</th><th>Visitors</th></tr></thead><tbody>${rows.map((r) => `<tr><td><a href="../prompt.html?id=${encodeURIComponent(r.prompt_id)}" target="_blank" rel="noopener">#${escapeHtml(r.prompt_id)} · ${escapeHtml(r.title)}</a></td><td>${escapeHtml(r.year)}</td><td>${number(r.views)}</td><td>${number(r.visitors)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">No prompt page views have been recorded yet.</div>';
   }
-  $('#refreshAnalyticsBtn').addEventListener('click', loadAnalytics);
+  function switchAnalyticsTab(tab) {
+    const next = tab === 'report' ? 'report' : 'overview';
+    state.analyticsTab = next;
+    const overviewPane = $('#analyticsOverviewPane');
+    const reportPane = $('#analyticsReportPane');
+    if (overviewPane) overviewPane.hidden = next !== 'overview';
+    if (reportPane) reportPane.hidden = next !== 'report';
+    $$('[data-analytics-tab]').forEach(btn => {
+      const active = btn.dataset.analyticsTab === next;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    if (next === 'report') loadMonthlyReport(reportState.selectedMonth);
+    else loadAnalytics();
+  }
+  $$('[data-analytics-tab]').forEach(btn => {
+    btn.addEventListener('click', () => switchAnalyticsTab(btn.dataset.analyticsTab));
+  });
+  $('#refreshAnalyticsBtn').addEventListener('click', () => {
+    if (state.analyticsTab === 'report') loadMonthlyReport(reportState.selectedMonth);
+    else loadAnalytics();
+  });
   $('#analyticsYearFilter').addEventListener('change', renderPromptAnalytics);
+
+  // =========================================================
+  // Professional Monthly Report Dashboard (IST accurate)
+  // =========================================================
+  const reportState = { months: [], selectedMonth: '', metric: 'views', daily: [], pages: [], sources: [], prompts: [] };
+  const SOURCE_META = {
+    direct: { label: 'Direct / Typed URL', color: '#4364dc' },
+    google: { label: 'Google Search', color: '#188038' },
+    instagram: { label: 'Instagram', color: '#d62976' },
+    facebook: { label: 'Facebook', color: '#1877f2' },
+    threads: { label: 'Threads', color: '#1f1f1f' },
+    whatsapp: { label: 'WhatsApp', color: '#1fa855' },
+    youtube: { label: 'YouTube', color: '#d93025' },
+    bing: { label: 'Bing Search', color: '#00809d' },
+    chatgpt: { label: 'ChatGPT', color: '#10a37f' },
+    twitter: { label: 'X / Twitter', color: '#111111' },
+    x: { label: 'X / Twitter', color: '#111111' },
+    telegram: { label: 'Telegram', color: '#26a5e4' },
+    pinterest: { label: 'Pinterest', color: '#bd081c' }
+  };
+  function prettySource(raw) {
+    const clean = String(raw || 'direct').trim().toLowerCase() || 'direct';
+    for (const [k, meta] of Object.entries(SOURCE_META)) {
+      if (clean === k || clean.includes(k)) return meta;
+    }
+    return { label: clean.charAt(0).toUpperCase() + clean.slice(1), color: '#6b46c8' };
+  }
+  function formatMonthKey(key) {
+    const m = /^(\d{4})-(\d{2})$/.exec(String(key || ''));
+    if (!m) return String(key || '—');
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, 1);
+    return d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  }
+  function currentIstMonthKey() {
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit' }).formatToParts(new Date());
+    const y = parts.find(p => p.type === 'year')?.value || String(new Date().getFullYear());
+    const mo = parts.find(p => p.type === 'month')?.value || String(new Date().getMonth() + 1).padStart(2, '0');
+    return `${y}-${mo}`;
+  }
+  function daysInMonthKey(key) {
+    const m = /^(\d{4})-(\d{2})$/.exec(String(key || ''));
+    if (!m) return 30;
+    return new Date(Number(m[1]), Number(m[2]), 0).getDate();
+  }
+  function formatDelta(current, prev) {
+    if (!prev || prev <= 0) return { text: 'vs prev: no prior data', cls: '' };
+    const pct = Math.round(((current - prev) / prev) * 100);
+    if (pct > 0) return { text: `↑ +${pct}% vs previous month`, cls: 'delta-up' };
+    if (pct < 0) return { text: `↓ ${pct}% vs previous month`, cls: 'delta-down' };
+    return { text: '0% change vs previous month', cls: '' };
+  }
+  async function loadMonthlyReport(requestedMonth = '') {
+    if (!$('#reportDailyChart')) return;
+    try {
+      const mRes = await client.rpc('get_analytics_months');
+      if (mRes.error) throw mRes.error;
+      reportState.months = mRes.data || [];
+      const fallbackMonth = currentIstMonthKey();
+      const monthOptions = reportState.months.length ? reportState.months.map(r => r.month_key) : [fallbackMonth];
+      if (!monthOptions.includes(fallbackMonth)) monthOptions.unshift(fallbackMonth);
+      const chosen = requestedMonth && monthOptions.includes(requestedMonth)
+        ? requestedMonth
+        : (reportState.selectedMonth && monthOptions.includes(reportState.selectedMonth) ? reportState.selectedMonth : monthOptions[0]);
+      reportState.selectedMonth = chosen;
+
+      const select = $('#reportMonthSelect');
+      if (select) {
+        select.innerHTML = monthOptions.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(formatMonthKey(k))}</option>`).join('');
+        select.value = chosen;
+      }
+
+      const [dailyRes, pagesRes, sourcesRes, promptsRes] = await Promise.all([
+        client.rpc('get_analytics_monthly_daily', { p_month: chosen }),
+        client.rpc('get_analytics_monthly_pages', { p_month: chosen }),
+        client.rpc('get_analytics_monthly_sources', { p_month: chosen }),
+        client.rpc('get_analytics_monthly_prompts', { p_month: chosen })
+      ]);
+      for (const r of [dailyRes, pagesRes, sourcesRes, promptsRes]) if (r.error) throw r.error;
+      reportState.daily = dailyRes.data || [];
+      reportState.pages = pagesRes.data || [];
+      reportState.sources = sourcesRes.data || [];
+      reportState.prompts = promptsRes.data || [];
+      renderMonthlyReport();
+    } catch (error) {
+      const msg = `Monthly report could not load: ${escapeHtml(error.message || 'Database error.')}. Run supabase/monthly-analytics-report.sql in Supabase SQL Editor, then click Refresh.`;
+      ['#reportDailyChart', '#reportSourcesWrap', '#reportMonthsWrap', '#reportPagesWrap', '#reportPromptsWrap'].forEach(sel => {
+        if ($(sel)) $(sel).innerHTML = `<div class="empty-state">${msg}</div>`;
+      });
+      ['#reportVisitors', '#reportViews', '#reportAvgViews', '#reportTopSource', '#reportTopPage'].forEach(sel => {
+        if ($(sel)) $(sel).textContent = '—';
+      });
+    }
+  }
+  function renderMonthlyReport() {
+    const monthKey = reportState.selectedMonth;
+    const totalViews = reportState.pages.reduce((sum, r) => sum + Number(r.views || 0), 0);
+    const monthSummary = reportState.months.find(m => m.month_key === monthKey);
+    const totalVisitors = Number(monthSummary?.visitors ?? reportState.daily.reduce((s, r) => s + Number(r.visitors || 0), 0));
+    const idx = reportState.months.findIndex(m => m.month_key === monthKey);
+    const prevSummary = idx >= 0 ? reportState.months[idx + 1] : null;
+    const avgViews = totalVisitors > 0 ? (totalViews / totalVisitors).toFixed(1) : '0.0';
+
+    $('#reportVisitors').textContent = number(totalVisitors);
+    $('#reportViews').textContent = number(totalViews);
+    $('#reportAvgViews').textContent = avgViews;
+
+    const vDelta = formatDelta(totalVisitors, Number(prevSummary?.visitors || 0));
+    const pDelta = formatDelta(totalViews, Number(prevSummary?.views || 0));
+    $('#reportVisitorsDelta').textContent = vDelta.text;
+    $('#reportVisitorsDelta').className = vDelta.cls;
+    $('#reportViewsDelta').textContent = pDelta.text;
+    $('#reportViewsDelta').className = pDelta.cls;
+
+    const peakDay = reportState.daily.reduce((best, cur) => (Number(cur.views || 0) > Number(best?.views || 0) ? cur : best), null);
+    $('#reportPeakDay').textContent = peakDay && Number(peakDay.views) > 0
+      ? `Peak day: ${peakDay.day} ${formatMonthKey(monthKey).split(' ')[0]} (${number(peakDay.views)} views)`
+      : 'Peak day: —';
+
+    const topSource = reportState.sources[0];
+    if (topSource) {
+      const meta = prettySource(topSource.traffic_source);
+      const pct = totalViews > 0 ? Math.round((Number(topSource.views) / totalViews) * 100) : 0;
+      $('#reportTopSource').textContent = meta.label;
+      $('#reportTopSourceMeta').textContent = `${number(topSource.views)} views (${pct}%)`;
+    } else {
+      $('#reportTopSource').textContent = '—';
+      $('#reportTopSourceMeta').textContent = 'No traffic recorded';
+    }
+
+    const topPage = reportState.pages[0];
+    if (topPage) {
+      $('#reportTopPage').textContent = topPage.page_path;
+      $('#reportTopPageMeta').textContent = `${number(topPage.views)} views · ${number(topPage.visitors)} visitors`;
+    } else {
+      $('#reportTopPage').textContent = '—';
+      $('#reportTopPageMeta').textContent = 'No pages opened';
+    }
+
+    $('#reportChartTitle').textContent = `Daily traffic — ${formatMonthKey(monthKey)}`;
+    renderReportChart();
+    renderReportSources(totalViews);
+    renderReportMonthsTable();
+    renderReportPagesTable(totalViews);
+    renderReportPromptsTable();
+  }
+  function renderReportChart() {
+    const metric = reportState.metric === 'visitors' ? 'visitors' : 'views';
+    const totalDays = daysInMonthKey(reportState.selectedMonth);
+    const byDay = new Map(reportState.daily.map(r => [Number(r.day), r]));
+    let maxVal = 0;
+    for (let d = 1; d <= totalDays; d += 1) {
+      const v = Number(byDay.get(d)?.[metric] || 0);
+      if (v > maxVal) maxVal = v;
+    }
+    if (maxVal === 0) {
+      $('#reportDailyChart').innerHTML = '<div class="empty-state">No traffic recorded in this month yet.</div>';
+      return;
+    }
+    const cols = [];
+    for (let d = 1; d <= totalDays; d += 1) {
+      const row = byDay.get(d);
+      const val = Number(row?.[metric] || 0);
+      const views = Number(row?.views || 0);
+      const visitors = Number(row?.visitors || 0);
+      const heightPct = val > 0 ? Math.max(4, Math.round((val / maxVal) * 100)) : 2;
+      const cls = val === 0 ? 'is-zero' : (val === maxVal ? 'is-peak' : '');
+      const title = `Day ${d} (${formatMonthKey(reportState.selectedMonth)}): ${number(views)} views, ${number(visitors)} visitors`;
+      cols.push(`<div class="report-day-col" title="${escapeHtml(title)}">
+        <span class="report-day-val">${val > 0 ? escapeHtml(String(val)) : ''}</span>
+        <div class="report-day-bar-wrap"><div class="report-day-bar ${cls}" style="height:${heightPct}%"></div></div>
+        <span class="report-day-num">${d}</span>
+      </div>`);
+    }
+    $('#reportDailyChart').innerHTML = `<div class="report-bars-chart">${cols.join('')}</div>`;
+  }
+  function renderReportSources(totalViews) {
+    const rows = reportState.sources || [];
+    $('#reportSourcesCount').textContent = `${rows.length} source${rows.length === 1 ? '' : 's'}`;
+    if (!rows.length) {
+      $('#reportSourcesWrap').innerHTML = '<div class="empty-state">No traffic sources recorded for this month.</div>';
+      return;
+    }
+    $('#reportSourcesWrap').innerHTML = rows.map(r => {
+      const meta = prettySource(r.traffic_source);
+      const views = Number(r.views || 0);
+      const visitors = Number(r.visitors || 0);
+      const pct = totalViews > 0 ? Math.round((views / totalViews) * 100) : 0;
+      return `<div class="report-source-row">
+        <div class="report-source-head">
+          <span class="report-source-name"><i class="report-source-dot" style="background:${meta.color}"></i>${escapeHtml(meta.label)}</span>
+          <span class="report-source-meta">${number(views)} views · ${number(visitors)} visitors (${pct}%)</span>
+        </div>
+        <div class="report-progress-track"><div class="report-progress-fill" style="width:${Math.max(2, pct)}%;background:${meta.color}"></div></div>
+      </div>`;
+    }).join('');
+  }
+  function renderReportMonthsTable() {
+    const rows = reportState.months || [];
+    if (!rows.length) {
+      $('#reportMonthsWrap').innerHTML = '<div class="empty-state">No monthly history recorded yet.</div>';
+      return;
+    }
+    $('#reportMonthsWrap').innerHTML = `<table class="analytics-table"><thead><tr><th>Month</th><th>Views</th><th>Visitors</th><th>Avg/Visitor</th></tr></thead><tbody>${rows.map(r => {
+      const active = r.month_key === reportState.selectedMonth ? 'is-active' : '';
+      const avg = Number(r.visitors) > 0 ? (Number(r.views) / Number(r.visitors)).toFixed(1) : '0.0';
+      return `<tr class="report-month-row ${active}" data-report-month="${escapeHtml(r.month_key)}">
+        <td>${escapeHtml(formatMonthKey(r.month_key))}</td>
+        <td>${number(r.views)}</td>
+        <td>${number(r.visitors)}</td>
+        <td>${avg}</td>
+      </tr>`;
+    }).join('')}</tbody></table>`;
+    $$('[data-report-month]', $('#reportMonthsWrap')).forEach(tr => {
+      tr.addEventListener('click', () => loadMonthlyReport(tr.dataset.reportMonth));
+    });
+  }
+  function renderReportPagesTable(totalViews) {
+    const filter = ($('#reportPageSearch')?.value || '').trim().toLowerCase();
+    const allRows = reportState.pages || [];
+    const rows = filter ? allRows.filter(r => String(r.page_path || '').toLowerCase().includes(filter)) : allRows;
+    if (!rows.length) {
+      $('#reportPagesWrap').innerHTML = '<div class="empty-state">No matching pages recorded for this month.</div>';
+      return;
+    }
+    $('#reportPagesWrap').innerHTML = `<table class="analytics-table"><thead><tr><th>Page</th><th>Views</th><th>Visitors</th><th>Share</th></tr></thead><tbody>${rows.map(r => {
+      const views = Number(r.views || 0);
+      const pct = totalViews > 0 ? Math.round((views / totalViews) * 100) : 0;
+      return `<tr>
+        <td><a href="${escapeHtml(r.page_path)}" target="_blank" rel="noopener">${escapeHtml(r.page_path)}</a></td>
+        <td>${number(views)}</td>
+        <td>${number(r.visitors)}</td>
+        <td><div class="report-inline-bar"><div class="report-progress-track"><div class="report-progress-fill" style="width:${Math.max(2, pct)}%"></div></div><span>${pct}%</span></div></td>
+      </tr>`;
+    }).join('')}</tbody></table>`;
+  }
+  function renderReportPromptsTable() {
+    const rows = reportState.prompts || [];
+    if (!rows.length) {
+      $('#reportPromptsWrap').innerHTML = '<div class="empty-state">No prompt detail views recorded for this month.</div>';
+      return;
+    }
+    $('#reportPromptsWrap').innerHTML = `<table class="analytics-table"><thead><tr><th>Prompt</th><th>Views</th><th>Visitors</th></tr></thead><tbody>${rows.map(r =>
+      `<tr><td><a href="../prompt.html?id=${encodeURIComponent(r.prompt_id)}" target="_blank" rel="noopener">#${escapeHtml(r.prompt_id)} · ${escapeHtml(r.title)}</a></td><td>${number(r.views)}</td><td>${number(r.visitors)}</td></tr>`
+    ).join('')}</tbody></table>`;
+  }
+  function exportMonthlyReportCsv() {
+    const key = reportState.selectedMonth || currentIstMonthKey();
+    const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [
+      ['AI Artist Craft Monthly Report', formatMonthKey(key)].map(escCsv).join(','),
+      '',
+      'Section,Item,Views,Unique Visitors'
+    ];
+    reportState.daily.forEach(r => lines.push(['Daily', `${key}-${String(r.day).padStart(2, '0')}`, r.views, r.visitors].map(escCsv).join(',')));
+    reportState.sources.forEach(r => lines.push(['Source', prettySource(r.traffic_source).label, r.views, r.visitors].map(escCsv).join(',')));
+    reportState.pages.forEach(r => lines.push(['Page', r.page_path, r.views, r.visitors].map(escCsv).join(',')));
+    reportState.prompts.forEach(r => lines.push(['Prompt', `#${r.prompt_id} ${r.title}`, r.views, r.visitors].map(escCsv).join(',')));
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ai-artist-craft-report-${key}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+  $('#reportMonthSelect')?.addEventListener('change', e => loadMonthlyReport(e.target.value));
+  $('#refreshReportBtn')?.addEventListener('click', () => loadMonthlyReport(reportState.selectedMonth));
+  $('#exportReportCsvBtn')?.addEventListener('click', exportMonthlyReportCsv);
+  $('#printReportBtn')?.addEventListener('click', () => window.print());
+  $('#reportPageSearch')?.addEventListener('input', () => {
+    const total = reportState.pages.reduce((s, r) => s + Number(r.views || 0), 0);
+    renderReportPagesTable(total);
+  });
+  $$('.report-toggle-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      reportState.metric = btn.dataset.reportMetric === 'visitors' ? 'visitors' : 'views';
+      $$('.report-toggle-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderReportChart();
+    });
+  });
 
   // Global admin event delegation.
   document.addEventListener('click', (event) => {
