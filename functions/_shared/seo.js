@@ -116,11 +116,11 @@ export function applySeo(html, seo) {
   output = setMeta(output, "property", "og:title", seo.title);
   output = setMeta(output, "property", "og:description", seo.description);
   output = setMeta(output, "property", "og:url", seo.canonical);
-  output = setMeta(output, "property", "og:image", seo.image || `${SITE_ORIGIN}/assets/trending-photo.svg`);
+  output = setMeta(output, "property", "og:image", seo.image || `${SITE_ORIGIN}/assets/pwa-icon-512-maskable.png`);
   output = setMeta(output, "name", "twitter:card", "summary_large_image");
   output = setMeta(output, "name", "twitter:title", seo.title);
   output = setMeta(output, "name", "twitter:description", seo.description);
-  output = setMeta(output, "name", "twitter:image", seo.image || `${SITE_ORIGIN}/assets/trending-photo.svg`);
+  output = setMeta(output, "name", "twitter:image", seo.image || `${SITE_ORIGIN}/assets/pwa-icon-512-maskable.png`);
   output = setCanonical(output, seo.canonical);
   output = setSchema(output, seo.schema, seo.schemaId || "seoSchema");
   return output;

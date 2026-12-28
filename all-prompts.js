@@ -3,7 +3,8 @@
   const $=selector=>document.querySelector(selector), u=window.FPLCategoryUtils;
   const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   let prompts=Array.isArray(window.PROMPTS)?window.PROMPTS.slice():[],query='',page=1,loadError='';
-  const PAGE_SIZE=24,params=new URLSearchParams(location.search),rawView=(params.get('view')||'photo').toLowerCase();
+  const PAGE_SIZE=24,params=new URLSearchParams(location.search),rawView=(params.get('view')||'photo').toLowerCase(),initialQ=(params.get('q')||'').trim();
+  if(initialQ){query=u.norm(initialQ);const qInput=$('#allPromptsSearchInput');if(qInput)qInput.value=initialQ;}
   // Video prompts have their own dedicated Sapua Video Prompts page (/sapua).
   if(rawView==='video'){location.replace('/sapua');return;}
   const view=rawView==='celebration'?'celebration':'photo';
@@ -16,6 +17,8 @@
     setMeta('meta[property="og:title"]','property','og:title',title);
     setMeta('meta[property="og:description"]','property','og:description',description);
     setMeta('meta[property="og:url"]','property','og:url',canonical);
+    setMeta('meta[name="twitter:title"]','name','twitter:title',title);
+    setMeta('meta[name="twitter:description"]','name','twitter:description',description);
     const link=document.querySelector('link[rel="canonical"]')||document.head.appendChild(Object.assign(document.createElement('link'),{rel:'canonical'}));link.href=canonical;
     let schema=document.getElementById('allPromptsSchema');if(!schema){schema=document.createElement('script');schema.type='application/ld+json';schema.id='allPromptsSchema';document.head.appendChild(schema);}
     const items=prompts.filter(item=>view==='celebration'?u.isPhoto(item)&&(celebrationIds.has(String(item.id))||celebrationCategoryNames.some(name=>u.norm(name)===u.norm(item.category||''))):u.isPhoto(item));
@@ -24,12 +27,12 @@
   function setHeading(){
     const heading=$('.all-prompts-heading h1'),intro=$('.all-prompts-heading > p'),subtitle=$('.all-prompts-heading > span');
     if(view==='celebration'){
-      const title='All Celebration Prompts | AI Artist Craft',description='Explore free AI birthday, baby birthday, wedding, festival, engagement and mehendi photo prompts.';
+      const title='Free AI Celebration Prompts – Birthday, Wedding & Festival | AI Artist Craft',description='Explore 100% free AI birthday, baby birthday, wedding, festival, engagement, and mehendi photo editing prompts ready to copy and paste for Gemini & ChatGPT.';
       if(heading)heading.textContent='All Celebration Prompts';if(intro)intro.textContent='EXPLORE CELEBRATION PROMPTS';if(subtitle)subtitle.textContent='Birthday, Baby Birthday, Wedding, Festival, Engagement and Mehendi prompts only.';
       setCollectionSeo(title,description,`${location.origin}/all-prompts?view=celebration`);
     }else{
-      const title='All Photo Prompts | AI Artist Craft',description='Browse free AI photo editing prompts for portraits, couples, weddings, birthdays, festivals and creative photos.';
-      if(heading)heading.textContent='All Photo Prompts';if(intro)intro.textContent='EXPLORE ALL PHOTO PROMPTS';if(subtitle)subtitle.textContent='Browse every published AI photo prompt in one place.';
+      const title='Free AI Photo Prompts (Copy & Paste) – Gemini & ChatGPT | AI Artist Craft',description='Explore 100% free AI photo editing prompts ready to copy and paste for Gemini and ChatGPT. Saree, couple, birthday, wedding, festival, and portrait ideas.';
+      if(heading)heading.textContent='Free AI Photo Prompts';if(intro)intro.textContent='EXPLORE ALL PHOTO PROMPTS';if(subtitle)subtitle.textContent='Browse every published free AI photo editing prompt to copy and paste for Gemini and ChatGPT.';
       setCollectionSeo(title,description,`${location.origin}/all-prompts`);
     }
   }

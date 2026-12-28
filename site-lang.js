@@ -46,6 +46,7 @@
     ['Follow us on', 'हमें फ़ॉलो करें'],
     ['Sapua Video Prompts', 'सपुआ वीडियो प्रॉम्प्ट'],
     ['All Photo Prompts', 'सभी फोटो प्रॉम्प्ट'],
+    ['Free AI Photo Prompts', 'फ्री AI फोटो प्रॉम्प्ट'],
     ['About Us', 'हमारे बारे में'],
     ['Contact Us', 'संपर्क करें'],
     ['Privacy Policy', 'गोपनीयता नीति'],
@@ -183,6 +184,7 @@
     // All Prompts page
     ['EXPLORE ALL PHOTO PROMPTS', 'सभी फोटो प्रॉम्प्ट देखें'],
     ['Browse every published AI photo prompt in one place.', 'सभी प्रकाशित AI फोटो प्रॉम्प्ट एक ही जगह देखें।'],
+    ['Browse every published free AI photo editing prompt to copy and paste for Gemini and ChatGPT.', 'Gemini और ChatGPT के लिए कॉपी-पेस्ट करने योग्य सभी प्रकाशित फ्री AI फोटो एडिटिंग प्रॉम्प्ट यहाँ देखें।'],
     ['EXPLORE CELEBRATION PROMPTS', 'सभी समारोह प्रॉम्प्ट देखें'],
     ['All Celebration Prompts', 'सभी समारोह प्रॉम्प्ट'],
     ['Birthday, Baby Birthday, Wedding, Festival, Engagement and Mehendi prompts only.', 'केवल जन्मदिन, बेबी बर्थडे, शादी, त्योहार, सगाई और मेहंदी प्रॉम्प्ट।'],
