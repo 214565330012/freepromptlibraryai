@@ -23,6 +23,8 @@ export async function onRequestGet(context) {
       inLanguage: "en",
       genre: "Sapua AI video prompt",
       isAccessibleForFree: true,
+      author: { "@type": "Person", name: "Dabhi Bharat", url: "https://aiartistcraft.com/page?slug=about" },
+      publisher: { "@type": "Organization", name: "AI Artist Craft", url: "https://aiartistcraft.com/" },
       ...(image ? { image } : {}),
       ...(item.updated_at ? { dateModified: item.updated_at } : {})
     };

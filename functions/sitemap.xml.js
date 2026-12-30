@@ -70,7 +70,6 @@ export async function onRequestGet() {
     // Clean extensionless canonical URLs only (zero .html redirects, no duplicate views, no Coming Soon pages)
     add("/");
     add("/all-prompts");
-    add("/all-prompts?view=celebration");
     add("/category");
     add("/sapua");
     add("/prompt-builder", "2026-12-26");
