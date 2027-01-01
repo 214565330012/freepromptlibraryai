@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../creator-card.css?v=4">
-  <link rel="stylesheet" href="admin.css?v=86">
+  <link rel="stylesheet" href="admin.css?v=87">
 </head>
 <body>
   <section class="auth-screen" id="loginView">
@@ -260,7 +260,7 @@
                 </div>
                 <small id="sapuaPublishAtHint" class="schedule-hint"></small>
               </label>
-              <div class="builder-form-actions"><p id="sapuaEditorMessage" class="form-message" role="status"></p><button class="btn btn-secondary" id="cancelSapuaEdit" type="button">Cancel</button><button class="btn btn-primary" type="submit">Save Sapua card</button></div>
+              <div class="builder-form-actions"><p id="sapuaEditorMessage" class="form-message" role="status"></p><span id="sapuaAutosaveStatus" class="autosave-status" aria-live="polite" hidden></span><button class="btn btn-secondary" id="cancelSapuaEdit" type="button">Cancel</button><button class="btn btn-primary" type="submit">Save Sapua card</button></div>
             </form>
           </dialog>
         </section>
@@ -633,7 +633,7 @@
         </details>
         <div class="editor-section-title"><span>10</span><div><h3>Publishing settings</h3><p>Control website visibility and trending placement.</p></div></div>
         <div class="form-grid form-grid-small"><label>Publication status<select id="status"><option value="draft">Draft</option><option value="published">Published</option></select></label><label class="toggle-field"><span><b>Show in Trending</b><small>Feature this prompt in trending collections.</small></span><input id="isTrending" type="checkbox"></label><label class="full-span schedule-publish-field"><span><b>Schedule publish date &amp; time</b><small>Optional — leave empty to publish immediately. Set a future date &amp; time to auto-publish automatically (uses your local timezone).</small></span><div class="schedule-input-row"><input id="publishAt" type="datetime-local"><button type="button" class="btn btn-quiet btn-small" id="clearPublishAtBtn">Clear</button></div><small id="publishAtHint" class="schedule-hint"></small></label></div>
-        <div class="modal-footer"><p id="saveMessage" class="form-message" role="status" aria-live="polite"></p><button type="button" class="btn btn-quiet" id="cancelBtn">Cancel</button><button type="submit" class="btn btn-primary" id="saveBtn">Save prompt</button></div>
+        <div class="modal-footer"><p id="saveMessage" class="form-message" role="status" aria-live="polite"></p><span id="promptAutosaveStatus" class="autosave-status" aria-live="polite" hidden></span><button type="button" class="btn btn-quiet" id="cancelBtn">Cancel</button><button type="submit" class="btn btn-primary" id="saveBtn">Save prompt</button></div>
       </form>
     </section>
   </div>
@@ -675,6 +675,6 @@
   <script src="../supabase-config.js"></script>
   <script src="../creator-card.js?v=4"></script>
   <script src="../prompt-guide.js?v=1"></script>
-  <script src="admin.js?v=89"></script>
+  <script src="admin.js?v=91"></script>
 </body>
 </html>

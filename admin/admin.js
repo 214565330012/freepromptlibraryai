@@ -211,6 +211,7 @@
     const savedView = new URLSearchParams(window.location.search).get('view');
     switchView(savedView || 'overview');
     loadPrompts();
+    flushPendingLocalDrafts();
   }
 
   // Authentication and password recovery remain Supabase-managed.
@@ -816,6 +817,7 @@
     state.legacyPromptVariants = [];
     state.contentBlockCount = 0;
     state.editingPrompt = null;
+    state.promptAutoDraftId = null;
     state.selectedRelatedPromptIds = [];
     renderSelectedRelatedPromptCards();
     $('#contentBlockList').innerHTML = '';
@@ -831,6 +833,7 @@
     $('#instagramAboutText').value = '';
     showCurrentImage(''); showCurrentThumbnail(''); showVariantImage('portrait', ''); showVariantImage('instagram', '');
     setMessage($('#saveMessage'));
+    setAutosaveStatus('#promptAutosaveStatus', '', '');
     refreshContentBlockNumbers();
   }
   function findPromptFormatVariant(variants, key) {
@@ -914,6 +917,461 @@
     $('#relatedPromptPickerDialog').close();
   });
 
+  function setAutosaveStatus(selector, text, kind = '') {
+    const el = $(selector);
+    if (!el) return;
+    if (!text) { el.textContent = ''; el.className = 'autosave-status'; el.hidden = true; return; }
+    el.textContent = text;
+    el.className = `autosave-status${kind ? ` is-${kind}` : ''}`;
+    el.hidden = false;
+  }
+  function formatAutosaveTime() {
+    try { return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+    catch { return 'now'; }
+  }
+  const PROMPT_DRAFT_BACKUP_KEY = 'fpl_admin_prompt_new_draft_v1';
+  const SAPUA_DRAFT_BACKUP_KEY = 'fpl_admin_sapua_new_draft_v1';
+  let promptAutoTimer = null;
+  let promptBackupTimer = null;
+  let promptAutoSaving = false;
+  let promptAutoPending = false;
+  let promptAutoActive = false;
+  let sapuaAutoTimer = null;
+  let sapuaBackupTimer = null;
+  let sapuaAutoSaving = false;
+  let sapuaAutoPending = false;
+  let sapuaAutoActive = false;
+  let sapuaAutoDraftSortOrder = null;
+
+  function canAutoSavePrompt() {
+    return !$('#editorModal').hidden && promptAutoActive;
+  }
+  function hasMeaningfulPromptDraft() {
+    const title = ($('#title')?.value || '').trim();
+    const promptEn = ($('#promptEn')?.value || '').trim();
+    const about = ($('#aboutText')?.value || '').trim();
+    const hasBlock = $$('.content-block-editor', $('#contentBlockList')).some((w) => {
+      if (w.dataset.blockType === 'prompt') return ($('.block-title', w)?.value || '').trim() || ($('.block-prompt-text', w)?.value || '').trim();
+      return ($('.about-heading', w)?.value || '').trim() || ($('.about-information', w)?.value || '').trim();
+    });
+    return title.length >= 1 || promptEn.length >= 1 || about.length >= 1 || hasBlock;
+  }
+  function collectPromptContentBlocksSnapshot() {
+    const blocks = [];
+    for (const wrap of $$('.content-block-editor', $('#contentBlockList'))) {
+      if (wrap.dataset.blockType === 'prompt') {
+        const title = ($('.block-title', wrap)?.value || '').trim();
+        const prompt_text = ($('.block-prompt-text', wrap)?.value || '').trim();
+        if (!title && !prompt_text) continue;
+        blocks.push({
+          type: 'prompt',
+          title,
+          prompt_type: $('.block-prompt-type', wrap)?.value || 'Photo',
+          layout: $('.block-layout:checked', wrap)?.value || 'landscape',
+          category: ($('.block-category', wrap)?.value || '').trim() || 'General',
+          about_text: ($('.block-about', wrap)?.value || '').trim(),
+          prompt_text,
+          aspect_ratio: ($('.block-aspect-ratio', wrap)?.value || '').trim(),
+          duration: ($('.block-duration', wrap)?.value || '').trim(),
+          image_url: ($('.block-image-url', wrap)?.value || '').trim()
+        });
+      } else {
+        const heading = ($('.about-heading', wrap)?.value || '').trim();
+        const content = ($('.about-information', wrap)?.value || '').trim();
+        const url = ($('.about-url', wrap)?.value || '').trim();
+        const image_url = ($('.about-image-url', wrap)?.value || '').trim();
+        if (!heading && !content) continue;
+        blocks.push({ type: 'about', heading, content, url: /^https?:\/\//i.test(url) ? url : '', image_url });
+      }
+    }
+    return blocks;
+  }
+  function collectPromptVariantsSnapshot() {
+    const variants = [];
+    [
+      { key: 'portrait', name: 'Portrait / Story', layout: 'portrait', ratio: '#portraitAspectRatio', duration: '#portraitDuration', about: '#portraitAboutText', prompt: '#portraitPromptText' },
+      { key: 'instagram', name: 'Instagram Post', layout: 'instagram', ratio: '#instagramAspectRatio', duration: '#instagramDuration', about: '#instagramAboutText', prompt: '#instagramPromptText' }
+    ].forEach((def) => {
+      const prompt_text = ($(def.prompt)?.value || '').trim();
+      const image_url = state.variantImageUrls[def.key] || '';
+      if (prompt_text || image_url) {
+        variants.push({
+          format_key: def.key,
+          name: def.name,
+          layout: def.layout,
+          aspect_ratio: ($(def.ratio)?.value || '').trim() || (def.key === 'portrait' ? '9:16' : '4:5'),
+          duration: ($(def.duration)?.value || '').trim(),
+          about_text: ($(def.about)?.value || '').trim(),
+          prompt_text,
+          image_url
+        });
+      }
+    });
+    return [...variants, ...(state.legacyPromptVariants || [])];
+  }
+  function buildPromptDraftPayload() {
+    const promptText = ($('#promptEn')?.value || '').trim();
+    const titleRaw = ($('#title')?.value || '').trim();
+    return {
+      title: titleRaw || 'Untitled Draft',
+      title_hi: $('#titleHi')?.value.trim() || '',
+      type: $('#type')?.value || 'Photo',
+      category: ($('#category')?.value || '').trim() || 'General',
+      seo_title_en: ($('#promptSeoTitleEn')?.value || '').trim(),
+      seo_title_hi: ($('#promptSeoTitleHi')?.value || '').trim(),
+      seo_description_en: ($('#promptSeoDescriptionEn')?.value || '').trim(),
+      seo_description_hi: ($('#promptSeoDescriptionHi')?.value || '').trim(),
+      seo_search_phrases: ($('#promptSeoSearchPhrases')?.value || '').trim(),
+      seo_article: typeof collectPromptGuideForm === 'function' ? collectPromptGuideForm() : null,
+      prompt_en: promptText,
+      prompt_hi: $('#promptHi')?.value.trim() || '',
+      content_text: promptText,
+      about_text: ($('#aboutText')?.value || '').trim(),
+      thumbnail_about_text: ($('#thumbnailAboutText')?.value || '').trim(),
+      how_to_use: ($('#howToUse')?.value || '').trim() || DEFAULT_HOW_TO_USE,
+      show_how_to_use: $('#showHowToUse') ? $('#showHowToUse').checked : true,
+      prompt_variants: collectPromptVariantsSnapshot(),
+      related_prompts: [],
+      related_prompt_ids: [...state.selectedRelatedPromptIds].map(Number).filter(Number.isFinite),
+      extra_sections: [],
+      content_blocks: collectPromptContentBlocksSnapshot(),
+      aspect_ratio: ($('#aspectRatio')?.value || '').trim(),
+      duration: ($('#duration')?.value || '').trim(),
+      image_url: state.imageUrl || '',
+      thumbnail_url: state.thumbnailUrl || state.imageUrl || '',
+      detail_image_width: normaliseDetailImageWidth($('#detailImageWidth')?.value),
+      sort_order: Number(state.editingPrompt?.sort_order ?? 0),
+      is_trending: $('#isTrending') ? $('#isTrending').checked : false,
+      status: 'draft',
+      publish_at: fromLocalDateTimeInput($('#publishAt')?.value),
+      updated_at: new Date().toISOString()
+    };
+  }
+  function writePromptLocalBackup() {
+    if (!canAutoSavePrompt() || !hasMeaningfulPromptDraft()) return;
+    try {
+      const payload = buildPromptDraftPayload();
+      localStorage.setItem(PROMPT_DRAFT_BACKUP_KEY, JSON.stringify({ id: state.promptAutoDraftId || null, payload, savedAt: Date.now() }));
+    } catch (_) {}
+  }
+  function clearPromptLocalBackup() {
+    try { localStorage.removeItem(PROMPT_DRAFT_BACKUP_KEY); } catch (_) {}
+  }
+  async function savePromptDraftNow(force = false) {
+    if (!canAutoSavePrompt()) return;
+    if (!force && !hasMeaningfulPromptDraft()) return;
+    if (!hasMeaningfulPromptDraft()) return;
+    if (promptAutoSaving) { promptAutoPending = true; return; }
+    promptAutoSaving = true;
+    setAutosaveStatus('#promptAutosaveStatus', 'Auto-saving draft…', 'saving');
+    try {
+      const payload = buildPromptDraftPayload();
+      const existingId = state.promptAutoDraftId || ($('#promptId').value ? Number($('#promptId').value) : null);
+      const result = existingId
+        ? await client.from('prompts').update(payload).eq('id', existingId).select('id').single()
+        : await client.from('prompts').insert(payload).select('id').single();
+      if (result.error) throw result.error;
+      const savedId = Number(result.data?.id || existingId);
+      if (savedId) {
+        state.promptAutoDraftId = savedId;
+        $('#promptId').value = String(savedId);
+        state.editingPrompt = { ...(state.editingPrompt || {}), ...payload, id: savedId };
+        $('#editorSequence').textContent = `· AUTO-DRAFT #${savedId}`;
+        const selectedCategory = state.categories.find(item => item.name === payload.category);
+        if (selectedCategory) {
+          client.from('prompt_category_items')
+            .upsert({ category_id: Number(selectedCategory.id), prompt_id: savedId, sort_order: 0 }, { onConflict: 'category_id,prompt_id' })
+            .then(() => {}, () => {});
+        }
+      }
+      clearPromptLocalBackup();
+      $('#promptForm').dataset.dirty = 'false';
+      setAutosaveStatus('#promptAutosaveStatus', `✓ Auto-saved as Draft · ${formatAutosaveTime()}`, 'saved');
+    } catch (err) {
+      writePromptLocalBackup();
+      console.warn('Prompt auto-draft save paused:', err);
+      setAutosaveStatus('#promptAutosaveStatus', 'Draft backed up on this device', 'error');
+    } finally {
+      promptAutoSaving = false;
+      if (promptAutoPending) {
+        promptAutoPending = false;
+        savePromptDraftNow(false);
+      }
+    }
+  }
+  function schedulePromptAutosave() {
+    if (!canAutoSavePrompt()) return;
+    clearTimeout(promptBackupTimer);
+    clearTimeout(promptAutoTimer);
+    promptBackupTimer = setTimeout(writePromptLocalBackup, 100);
+    if (!hasMeaningfulPromptDraft()) return;
+    promptAutoTimer = setTimeout(() => { savePromptDraftNow(false); }, 700);
+  }
+  function restorePromptBackupIfAny() {
+    try {
+      const raw = localStorage.getItem(PROMPT_DRAFT_BACKUP_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      const p = parsed?.payload;
+      if (!p || (!p.title && !p.prompt_en && !p.about_text)) { clearPromptLocalBackup(); return; }
+      if (!window.confirm(`Recover your unsaved prompt draft (“${p.title || 'Untitled Draft'}”)?`)) {
+        clearPromptLocalBackup();
+        return;
+      }
+      if (parsed.id) { state.promptAutoDraftId = Number(parsed.id); $('#promptId').value = String(parsed.id); }
+      $('#title').value = p.title === 'Untitled Draft' ? '' : (p.title || '');
+      if ($('#titleHi')) $('#titleHi').value = p.title_hi || '';
+      $('#type').value = p.type || 'Photo';
+      if (p.category) $('#category').value = p.category;
+      $('#promptSeoTitleEn').value = p.seo_title_en || '';
+      $('#promptSeoTitleHi').value = p.seo_title_hi || '';
+      $('#promptSeoDescriptionEn').value = p.seo_description_en || '';
+      $('#promptSeoDescriptionHi').value = p.seo_description_hi || '';
+      $('#promptSeoSearchPhrases').value = p.seo_search_phrases || '';
+      if (p.seo_article) fillPromptGuideForm(p.seo_article);
+      $('#promptEn').value = p.prompt_en || '';
+      if ($('#promptHi')) $('#promptHi').value = p.prompt_hi || '';
+      $('#aboutText').value = p.about_text || '';
+      $('#thumbnailAboutText').value = p.thumbnail_about_text || '';
+      $('#howToUse').value = p.how_to_use || DEFAULT_HOW_TO_USE;
+      $('#showHowToUse').checked = p.show_how_to_use !== false;
+      $('#aspectRatio').value = p.aspect_ratio || '16:9';
+      $('#duration').value = p.duration || '';
+      $('#isTrending').checked = !!p.is_trending;
+      if ($('#publishAt')) $('#publishAt').value = toLocalDateTimeInput(p.publish_at);
+      if (p.image_url) { state.imageUrl = p.image_url; showCurrentImage(p.image_url); }
+      if (p.thumbnail_url) { state.thumbnailUrl = p.thumbnail_url; showCurrentThumbnail(p.thumbnail_url); }
+      state.selectedRelatedPromptIds = Array.isArray(p.related_prompt_ids) ? p.related_prompt_ids.map(String) : [];
+      renderSelectedRelatedPromptCards();
+      (Array.isArray(p.content_blocks) ? p.content_blocks : []).forEach((block) => addContentBlock(block.type === 'about' ? 'about' : 'prompt', block));
+      setAutosaveStatus('#promptAutosaveStatus', 'Restored unsaved draft', 'saving');
+      schedulePromptAutosave();
+    } catch (_) { clearPromptLocalBackup(); }
+  }
+
+  function canAutoSaveSapua() {
+    const dlg = $('#sapuaEditorDialog');
+    return Boolean(dlg && dlg.open && sapuaAutoActive);
+  }
+  function collectSapuaSectionsSnapshot() {
+    const sections = [];
+    $$('.sapua-content-section-editor', $('#sapuaContentSectionsList')).forEach((row) => {
+      const heading = ($('.sapua-section-heading', row)?.value || '').trim();
+      const description = ($('.sapua-section-description', row)?.value || '').trim();
+      const link_title = ($('.sapua-section-link-title', row)?.value || '').trim();
+      const link_url = ($('.sapua-section-link-url', row)?.value || '').trim();
+      const video_url = ($('.sapua-section-video-url', row)?.value || '').trim();
+      const image_url = ($('.sapua-section-image-url', row)?.value || '').trim();
+      if (heading || description || link_title || link_url || video_url || image_url) {
+        sections.push({ heading, description, link_title, link_url, video_url, image_url });
+      }
+    });
+    return sections;
+  }
+  function hasMeaningfulSapuaDraft() {
+    const title = ($('#sapuaTitle')?.value || '').trim();
+    const desc = ($('#sapuaDescription')?.value || '').trim();
+    const prompt = ($('#sapuaPrompt')?.value || '').trim();
+    const about = ($('#sapuaAbout')?.value || '').trim();
+    const hasSection = collectSapuaSectionsSnapshot().length > 0;
+    return (
+      (title && title !== DEFAULT_SAPUA_TITLE) ||
+      (desc && desc !== 'Create a funny Sapua video with Google Flow AI.') ||
+      (prompt && prompt !== DEFAULT_SAPUA_PROMPT) ||
+      (about && about !== DEFAULT_SAPUA_ABOUT) ||
+      hasSection
+    );
+  }
+  function buildSapuaDraftPayload() {
+    return {
+      title: ($('#sapuaTitle')?.value || '').trim() || DEFAULT_SAPUA_TITLE,
+      description: ($('#sapuaDescription')?.value || '').trim(),
+      seo_title_en: ($('#sapuaSeoTitleEn')?.value || '').trim(),
+      seo_title_hi: ($('#sapuaSeoTitleHi')?.value || '').trim(),
+      seo_description_en: ($('#sapuaSeoDescriptionEn')?.value || '').trim(),
+      seo_description_hi: ($('#sapuaSeoDescriptionHi')?.value || '').trim(),
+      seo_search_phrases: ($('#sapuaSeoSearchPhrases')?.value || '').trim(),
+      image_url: ($('#sapuaImage')?.value || '').trim() || DEFAULT_SAPUA_IMAGE_URL,
+      video_url: ($('#sapuaVideo')?.value || '').trim() || DEFAULT_SAPUA_VIDEO_URL,
+      thumbnail_url: ($('#sapuaThumbnail')?.value || '').trim() || ($('#sapuaImage')?.value || '').trim() || DEFAULT_SAPUA_IMAGE_URL,
+      about_text: ($('#sapuaAbout')?.value || '').trim() || DEFAULT_SAPUA_ABOUT,
+      prompt_text: ($('#sapuaPrompt')?.value || '').trim() || DEFAULT_SAPUA_PROMPT,
+      content_sections: collectSapuaSectionsSnapshot(),
+      is_published: false,
+      publish_at: fromLocalDateTimeInput($('#sapuaPublishAt')?.value)
+    };
+  }
+  function writeSapuaLocalBackup() {
+    if (!canAutoSaveSapua() || !hasMeaningfulSapuaDraft()) return;
+    try {
+      localStorage.setItem(SAPUA_DRAFT_BACKUP_KEY, JSON.stringify({ id: state.sapuaAutoDraftId || null, payload: buildSapuaDraftPayload(), savedAt: Date.now() }));
+    } catch (_) {}
+  }
+  function clearSapuaLocalBackup() {
+    try { localStorage.removeItem(SAPUA_DRAFT_BACKUP_KEY); } catch (_) {}
+  }
+  async function saveSapuaDraftNow() {
+    if (!canAutoSaveSapua() || !hasMeaningfulSapuaDraft()) return;
+    if (sapuaAutoSaving) { sapuaAutoPending = true; return; }
+    sapuaAutoSaving = true;
+    setAutosaveStatus('#sapuaAutosaveStatus', 'Auto-saving draft…', 'saving');
+    try {
+      const record = buildSapuaDraftPayload();
+      const existingId = state.sapuaAutoDraftId || ($('#sapuaRecordId').value ? Number($('#sapuaRecordId').value) : null);
+      if (existingId) {
+        if (sapuaAutoDraftSortOrder !== null) record.sort_order = sapuaAutoDraftSortOrder;
+        const { error } = await client.from('sapua_items').update(record).eq('id', existingId);
+        if (error) throw error;
+      } else {
+        const { data: firstItem, error: orderError } = await client.from('sapua_items').select('sort_order').order('sort_order', { ascending: true }).order('id', { ascending: true }).limit(1).maybeSingle();
+        if (orderError) throw orderError;
+        sapuaAutoDraftSortOrder = firstItem ? Number(firstItem.sort_order ?? 0) - 1 : 0;
+        record.sort_order = sapuaAutoDraftSortOrder;
+        const { data, error } = await client.from('sapua_items').insert(record).select('id').single();
+        if (error) throw error;
+        state.sapuaAutoDraftId = Number(data.id);
+        $('#sapuaRecordId').value = String(data.id);
+        $('#sapuaEditorHeading').textContent = 'Add Sapua card · Auto-Draft';
+      }
+      clearSapuaLocalBackup();
+      setAutosaveStatus('#sapuaAutosaveStatus', `✓ Auto-saved as Draft · ${formatAutosaveTime()}`, 'saved');
+    } catch (err) {
+      writeSapuaLocalBackup();
+      console.warn('Sapua auto-draft save paused:', err);
+      setAutosaveStatus('#sapuaAutosaveStatus', 'Draft backed up on this device', 'error');
+    } finally {
+      sapuaAutoSaving = false;
+      if (sapuaAutoPending) {
+        sapuaAutoPending = false;
+        saveSapuaDraftNow();
+      }
+    }
+  }
+  function scheduleSapuaAutosave() {
+    if (!canAutoSaveSapua()) return;
+    clearTimeout(sapuaBackupTimer);
+    clearTimeout(sapuaAutoTimer);
+    sapuaBackupTimer = setTimeout(writeSapuaLocalBackup, 100);
+    if (!hasMeaningfulSapuaDraft()) return;
+    sapuaAutoTimer = setTimeout(() => { saveSapuaDraftNow(); }, 700);
+  }
+  function restoreSapuaBackupIfAny() {
+    try {
+      const raw = localStorage.getItem(SAPUA_DRAFT_BACKUP_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      const p = parsed?.payload;
+      if (!p) { clearSapuaLocalBackup(); return; }
+      if (!window.confirm(`Recover your unsaved Sapua draft (“${p.title || DEFAULT_SAPUA_TITLE}”)?`)) {
+        clearSapuaLocalBackup();
+        return;
+      }
+      if (parsed.id) { state.sapuaAutoDraftId = Number(parsed.id); $('#sapuaRecordId').value = String(parsed.id); }
+      $('#sapuaTitle').value = p.title || DEFAULT_SAPUA_TITLE;
+      $('#sapuaDescription').value = p.description || '';
+      $('#sapuaSeoTitleEn').value = p.seo_title_en || '';
+      $('#sapuaSeoTitleHi').value = p.seo_title_hi || '';
+      $('#sapuaSeoDescriptionEn').value = p.seo_description_en || '';
+      $('#sapuaSeoDescriptionHi').value = p.seo_description_hi || '';
+      $('#sapuaSeoSearchPhrases').value = p.seo_search_phrases || '';
+      $('#sapuaImage').value = p.image_url || DEFAULT_SAPUA_IMAGE_URL;
+      $('#sapuaThumbnail').value = p.thumbnail_url || DEFAULT_SAPUA_IMAGE_URL;
+      $('#sapuaVideo').value = p.video_url || DEFAULT_SAPUA_VIDEO_URL;
+      $('#sapuaAbout').value = p.about_text || DEFAULT_SAPUA_ABOUT;
+      $('#sapuaPrompt').value = p.prompt_text || DEFAULT_SAPUA_PROMPT;
+      renderSapuaContentSections(p.content_sections || []);
+      $('#sapuaPublished').checked = false;
+      if ($('#sapuaPublishAt')) $('#sapuaPublishAt').value = toLocalDateTimeInput(p.publish_at);
+      setAutosaveStatus('#sapuaAutosaveStatus', 'Restored unsaved draft', 'saving');
+      scheduleSapuaAutosave();
+    } catch (_) { clearSapuaLocalBackup(); }
+  }
+  async function flushPendingLocalDrafts() {
+    let flushedPrompt = false;
+    let flushedSapua = false;
+    try {
+      const rawP = localStorage.getItem(PROMPT_DRAFT_BACKUP_KEY);
+      if (rawP) {
+        const parsed = JSON.parse(rawP);
+        const p = parsed?.payload;
+        if (p && (String(p.title || '').trim() || String(p.prompt_en || '').trim() || String(p.about_text || '').trim())) {
+          const safePayload = { ...p, status: 'draft', updated_at: new Date().toISOString() };
+          let res;
+          if (parsed.id) {
+            res = await client.from('prompts').update(safePayload).eq('id', Number(parsed.id)).select('id').maybeSingle();
+            if (res.error || !res.data) {
+              res = await client.from('prompts').insert(safePayload).select('id').single();
+            }
+          } else {
+            res = await client.from('prompts').insert(safePayload).select('id').single();
+          }
+          if (!res.error) {
+            clearPromptLocalBackup();
+            flushedPrompt = true;
+          }
+        } else {
+          clearPromptLocalBackup();
+        }
+      }
+    } catch (e) { console.warn('Could not flush prompt backup draft:', e); }
+
+    try {
+      const rawS = localStorage.getItem(SAPUA_DRAFT_BACKUP_KEY);
+      if (rawS) {
+        const parsed = JSON.parse(rawS);
+        const s = parsed?.payload;
+        if (s) {
+          const safeRecord = { ...s, is_published: false };
+          let err = null;
+          if (parsed.id) {
+            const upd = await client.from('sapua_items').update(safeRecord).eq('id', Number(parsed.id)).select('id').maybeSingle();
+            if (upd.error || !upd.data) {
+              const { data: firstItem } = await client.from('sapua_items').select('sort_order').order('sort_order', { ascending: true }).order('id', { ascending: true }).limit(1).maybeSingle();
+              safeRecord.sort_order = firstItem ? Number(firstItem.sort_order ?? 0) - 1 : 0;
+              const ins = await client.from('sapua_items').insert(safeRecord);
+              err = ins.error;
+            }
+          } else {
+            const { data: firstItem } = await client.from('sapua_items').select('sort_order').order('sort_order', { ascending: true }).order('id', { ascending: true }).limit(1).maybeSingle();
+            safeRecord.sort_order = firstItem ? Number(firstItem.sort_order ?? 0) - 1 : 0;
+            const ins = await client.from('sapua_items').insert(safeRecord);
+            err = ins.error;
+          }
+          if (!err) {
+            clearSapuaLocalBackup();
+            flushedSapua = true;
+          }
+        } else {
+          clearSapuaLocalBackup();
+        }
+      }
+    } catch (e) { console.warn('Could not flush Sapua backup draft:', e); }
+
+    if (flushedPrompt) {
+      await loadPrompts();
+      toast('Your typed prompt was auto-saved to Draft.');
+    }
+    if (flushedSapua) {
+      await loadSapuaItems();
+      toast('Your typed Sapua card was auto-saved to Draft.');
+    }
+  }
+  window.addEventListener('beforeunload', () => {
+    writePromptLocalBackup();
+    writeSapuaLocalBackup();
+  });
+  window.addEventListener('pagehide', () => {
+    writePromptLocalBackup();
+    writeSapuaLocalBackup();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) return;
+    writePromptLocalBackup();
+    writeSapuaLocalBackup();
+    if (canAutoSavePrompt() && hasMeaningfulPromptDraft()) savePromptDraftNow(false);
+    if (canAutoSaveSapua() && hasMeaningfulSapuaDraft()) saveSapuaDraftNow();
+  });
+
   function openEditor(prompt = null) {
     resetEditorForm();
     state.editingPrompt = prompt;
@@ -976,18 +1434,39 @@
     } else {
       $('#aspectRatio').value = '16:9';
       fillPromptGuideForm(null);
+      promptAutoActive = true;
+      setAutosaveStatus('#promptAutosaveStatus', 'Auto-draft ON', '');
+      restorePromptBackupIfAny();
+    }
+    if (prompt) {
+      promptAutoActive = prompt.status === 'draft';
+      if (promptAutoActive) setAutosaveStatus('#promptAutosaveStatus', 'Auto-draft ON', '');
     }
     $('#promptForm').dataset.dirty = 'false';
     setTimeout(() => $('#title').focus(), 40);
   }
-  function closeEditor(saved = false) {
-    if (!saved && $('#promptForm').dataset.dirty === 'true') {
-      const discard = window.confirm('Discard the unsaved changes in this prompt?');
+  async function closeEditor(saved = false) {
+    clearTimeout(promptAutoTimer);
+    clearTimeout(promptBackupTimer);
+    const isDraftFlow = promptAutoActive;
+    const hasDraftText = hasMeaningfulPromptDraft();
+    let savedToDraft = false;
+    if (!saved && isDraftFlow && hasDraftText) {
+      await savePromptDraftNow(true);
+      savedToDraft = true;
+    }
+    if (!saved && !isDraftFlow && $('#promptForm').dataset.dirty === 'true') {
+      const discard = window.confirm('Discard the unsaved changes to this published prompt?');
       if (!discard) return;
     }
+    promptAutoActive = false;
     $('#editorModal').hidden = true;
     document.body.style.overflow = '';
     resetEditorForm();
+    if (savedToDraft) {
+      toast('Saved in Draft — it stays there until you delete it.');
+      loadPrompts();
+    }
   }
   function showCurrentImage(url) {
     const line = $('#currentImage');
@@ -1105,8 +1584,8 @@
       event.stopImmediatePropagation();
     }
   }, true);
-  $('#promptForm').addEventListener('input', () => { $('#promptForm').dataset.dirty = 'true'; });
-  $('#promptForm').addEventListener('change', () => { $('#promptForm').dataset.dirty = 'true'; });
+  $('#promptForm').addEventListener('input', () => { $('#promptForm').dataset.dirty = 'true'; schedulePromptAutosave(); });
+  $('#promptForm').addEventListener('change', () => { $('#promptForm').dataset.dirty = 'true'; schedulePromptAutosave(); });
   async function collectPromptFormatVariants(oldPrompt = {}) {
     const variants = [];
     const definitions = [
@@ -1165,6 +1644,9 @@
 
   $('#promptForm').addEventListener('submit', async (event) => {
     event.preventDefault();
+    clearTimeout(promptAutoTimer);
+    clearTimeout(promptBackupTimer);
+    promptAutoActive = false;
     const button = $('#saveBtn'); button.disabled = true; setMessage($('#saveMessage'), 'Saving prompt and ordered sections…');
     try {
       const file = $('#imageFile').files[0];
@@ -1231,11 +1713,15 @@
           notificationMessage = 'Prompt saved, but notification setup is incomplete. Check Cloudflare secrets and the SQL migration.';
         }
       }
+      clearPromptLocalBackup();
       closeEditor(true); await loadPrompts();
       if (scheduledForLater) toast(`Prompt scheduled! Auto-publishes on ${formatScheduleLabel(payload.publish_at)}.`);
       else if (!shouldNotifyVisitors) toast(id ? 'Prompt updated successfully.' : 'New prompt saved as draft.');
       else toast(notificationMessage || 'Prompt published. Visitor notifications have been processed.', notificationFailed);
-    } catch (error) { setMessage($('#saveMessage'), error.message || 'Could not save this prompt. Check the Supabase Admin permissions and required database migrations.', true); }
+    } catch (error) {
+      if (!state.editingPrompt || state.editingPrompt.status === 'draft') promptAutoActive = true;
+      setMessage($('#saveMessage'), error.message || 'Could not save this prompt. Check the Supabase Admin permissions and required database migrations.', true);
+    }
     finally { button.disabled = false; }
   });
 
@@ -1245,6 +1731,10 @@
     try {
       const { error } = await client.from('prompts').delete().eq('id', Number(id));
       if (error) throw error;
+      try {
+        const raw = localStorage.getItem(PROMPT_DRAFT_BACKUP_KEY);
+        if (raw && String(JSON.parse(raw)?.id) === String(id)) clearPromptLocalBackup();
+      } catch (_) {}
       await loadPrompts(); toast(`Prompt #${promptDisplayNumber(prompt)} deleted.`);
     } catch (error) { toast(error.message || 'Could not delete prompt.', true); }
   }
@@ -1686,16 +2176,21 @@ HINDI
     $('#sapuaThumbnailPreview').loading='eager';$('#sapuaThumbnailPreview').decoding='async';$('#sapuaThumbnailPreview').src=item?.thumbnail_url||DEFAULT_SAPUA_IMAGE_URL;$('#sapuaThumbnailPreview').hidden=false;
     $('#sapuaVideo').value=item?.video_url||DEFAULT_SAPUA_VIDEO_URL;
     $('#sapuaThumbnail').value=item?.thumbnail_url||DEFAULT_SAPUA_IMAGE_URL;
-    $('#sapuaAbout').value=DEFAULT_SAPUA_ABOUT;
+    $('#sapuaAbout').value=item?.about_text||DEFAULT_SAPUA_ABOUT;
     $('#sapuaPrompt').value=item?.prompt_text||DEFAULT_SAPUA_PROMPT;
     renderSapuaContentSections(item?.content_sections||[]);
-    $('#sapuaPublished').checked=item?.is_published!==false;
+    $('#sapuaPublished').checked=item?item.is_published!==false:false;
     if($('#sapuaPublishAt')) $('#sapuaPublishAt').value=toLocalDateTimeInput(item?.publish_at);
     updateScheduleHint('#sapuaPublishAt','#sapuaPublishAtHint',$('#sapuaPublished').checked);
     setMessage($('#sapuaEditorMessage'),'');
+    state.sapuaAutoDraftId=item&&!item.is_published?Number(item.id):null;
+    sapuaAutoDraftSortOrder=item?Number(item.sort_order??0):null;
+    sapuaAutoActive=!item||!item.is_published;
+    setAutosaveStatus('#sapuaAutosaveStatus',sapuaAutoActive?'Auto-draft ON':'','');
     const sapuaDialog=$('#sapuaEditorDialog');
     if(sapuaDialog.parentElement!==document.body) document.body.appendChild(sapuaDialog);
     sapuaDialog.showModal();
+    if(!item) restoreSapuaBackupIfAny();
   }
   function bindSapuaImagePreview(inputSelector,previewSelector){
     $(inputSelector).addEventListener('change',()=>{
@@ -1723,11 +2218,33 @@ HINDI
   // Keep the Sapua editor open until an explicit Close or Cancel action.
   $('#sapuaEditorDialog').addEventListener('cancel',event=>event.preventDefault());
   function editSapuaItem(item){openSapuaEditor(item);}
+  async function closeSapuaEditor(saved=false){
+    clearTimeout(sapuaAutoTimer);
+    clearTimeout(sapuaBackupTimer);
+    const isDraftFlow=sapuaAutoActive;
+    const hasDraftText=hasMeaningfulSapuaDraft();
+    let savedToDraft=false;
+    if(!saved&&isDraftFlow&&hasDraftText){
+      await saveSapuaDraftNow();
+      savedToDraft=true;
+    }
+    sapuaAutoActive=false;
+    state.sapuaAutoDraftId=null;
+    sapuaAutoDraftSortOrder=null;
+    setAutosaveStatus('#sapuaAutosaveStatus','','');
+    $('#sapuaEditorDialog').close();
+    if(savedToDraft){
+      toast('Saved in Sapua Draft — it stays there until you delete it.');
+      loadSapuaItems();
+    }
+  }
+  $('#sapuaEditorForm').addEventListener('input',()=>scheduleSapuaAutosave());
+  $('#sapuaEditorForm').addEventListener('change',()=>scheduleSapuaAutosave());
   $('#addSapuaItemBtn').addEventListener('click',()=>openSapuaEditor());
-  $('#closeSapuaDialog').addEventListener('click',()=>$('#sapuaEditorDialog').close());
-  $('#cancelSapuaEdit').addEventListener('click',()=>$('#sapuaEditorDialog').close());
+  $('#closeSapuaDialog').addEventListener('click',()=>closeSapuaEditor(false));
+  $('#cancelSapuaEdit').addEventListener('click',()=>closeSapuaEditor(false));
   $('#sapuaEditorForm').addEventListener('submit',async e=>{
-    e.preventDefault();const btn=e.submitter;btn.disabled=true;
+    e.preventDefault();clearTimeout(sapuaAutoTimer);clearTimeout(sapuaBackupTimer);sapuaAutoActive=false;const btn=e.submitter;btn.disabled=true;
     try{
       let imageUrl=$('#sapuaImage').value.trim();
       let thumbnailUrl=$('#sapuaThumbnail').value.trim();
@@ -1771,14 +2288,24 @@ HINDI
         query=client.from('sapua_items').insert(record);
       }
       const {error}=await query;if(error)throw error;
+      clearSapuaLocalBackup();
       const sapuaScheduled=record.is_published&&isScheduledFuture(record.publish_at);
-      $('#sapuaEditorDialog').close();toast(sapuaScheduled?`Sapua card scheduled! Auto-publishes on ${formatScheduleLabel(record.publish_at)}.`:'Sapua card saved.');loadSapuaItems();
-    }catch(error){setMessage($('#sapuaEditorMessage'),error.message||'Could not save Sapua card.',true);}finally{btn.disabled=false;}
+      await closeSapuaEditor(true);toast(sapuaScheduled?`Sapua card scheduled! Auto-publishes on ${formatScheduleLabel(record.publish_at)}.`:'Sapua card saved.');loadSapuaItems();
+    }catch(error){
+      if(!$('#sapuaRecordId').value||!$('#sapuaPublished').checked)sapuaAutoActive=true;
+      setMessage($('#sapuaEditorMessage'),error.message||'Could not save Sapua card.',true);
+    }finally{btn.disabled=false;}
   });
   async function deleteSapuaItem(id){
     if(!confirm('Delete this Sapua card?'))return;
     const {error}=await client.from('sapua_items').delete().eq('id',id);
-    if(error)toast(error.message,true);else{toast('Sapua card deleted.');loadSapuaItems();}
+    if(error)toast(error.message,true);else{
+      try{
+        const raw=localStorage.getItem(SAPUA_DRAFT_BACKUP_KEY);
+        if(raw&&String(JSON.parse(raw)?.id)===String(id)) clearSapuaLocalBackup();
+      }catch(_){}
+      toast('Sapua card deleted.');loadSapuaItems();
+    }
   }
 
   function renderSapuaHowToAdminPreview(settings = DEFAULT_SAPUA_HOW_TO_USE) {
