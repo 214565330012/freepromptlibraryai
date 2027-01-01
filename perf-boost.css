@@ -1,0 +1,150 @@
+/* ==========================================================================
+   AI Artist Craft — Lag-Free Performance & Lazy Rendering Boost
+   Pure rendering optimizations: preserves 100% of colors, fonts, and layout.
+     1. Eliminates mobile/tablet background-attachment: fixed scroll repaints
+     2. Turns off heavy per-card backdrop-filter GPU blurs on mobile/tablet
+     3. Adds content-visibility: auto to off-screen cards & lower sections
+     4. Smooth GPU-only fade-in for lazy-loaded images
+   NEVER applies content-visibility to headers, navbars, dropdowns, or modals.
+   ========================================================================== */
+
+/* 1. Smooth GPU-only lazy image transitions */
+img.fpl-image-loading {
+  opacity: 0.35;
+  transition: opacity 0.28s ease;
+}
+img.fpl-image-ready {
+  opacity: 1;
+  transition: opacity 0.28s ease;
+}
+
+/* 2. Native browser lazy layout & painting for off-screen cards/sections */
+.prompt-card,
+.home-sapua-card,
+.related-card,
+.guide-card,
+.sapua-card,
+.sapua-related-card,
+.format-variant-card,
+.content-block-card,
+.extra-section-card,
+.faq-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
+#howToUseSection,
+#frequentlyAskedQuestions,
+#homeGuidesSection,
+#socialSection,
+#creator,
+#promptCreator,
+#footer,
+.site-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
+/* Avoid clipping hover lift shadows on visible cards */
+.trending-card {
+  will-change: auto;
+}
+
+/* 3. Desktop: soften stacked blur radius on scrolling cards slightly for 60 FPS */
+@media (min-width: 901px) {
+  .prompt-card,
+  .home-sapua-card,
+  .related-card,
+  .guide-card,
+  .faq-item,
+  .how-step-card,
+  .sapua-card,
+  .sapua-related-card,
+  .format-variant-card,
+  .content-block-card {
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+}
+
+/* 4. Mobile & Tablet: #1 Scroll-Lag Fix (stop full-screen fixed gradient repaint!) */
+@media (max-width: 1024px) {
+  html,
+  body,
+  body.home-page,
+  body.all-prompts-page,
+  body.sapua-site,
+  .sapua-site,
+  .content-page-body {
+    background-attachment: scroll !important;
+  }
+}
+
+/* 5. Mobile & Tablet: disable expensive live GPU blurs on scrolling cards
+      (keeps exact same translucent color gradients, crisp borders & 3D shadows!) */
+@media (max-width: 900px) {
+  .prompt-card,
+  .trending-card,
+  .home-sapua-card,
+  .guide-card,
+  .how-section,
+  .how-step-card,
+  .faq-section,
+  .faq-item,
+  .social-section,
+  .related-card,
+  .format-variant-card,
+  .content-block-card,
+  .info-panel,
+  .prompt-panel,
+  .how-to-panel,
+  .extra-section-card,
+  .collection-heading-row,
+  .creator-card,
+  .sapua-card,
+  .sapua-content-box,
+  .sapua-related-card,
+  .sapua-detail-card,
+  #footer,
+  .site-footer,
+  .detail-footer,
+  html body #detailMain #detailContent .detail-heading,
+  html body #detailMain #detailContent .detail-heading-cta,
+  html body #detailMain #detailContent .info-panel,
+  html body #detailMain #detailContent .prompt-panel,
+  html body #detailMain #detailContent .how-to-panel,
+  html body #detailMain #detailContent .format-variant-card,
+  html body #detailMain #detailContent .format-variant-heading,
+  html body #detailMain #detailContent .content-block-card,
+  html body #detailMain #detailContent .content-block-heading-box,
+  html body #detailMain #detailContent .extra-section-card,
+  html body #detailMain #detailContent .related-card,
+  html body #detailMain #detailContent .prompt-specs-panel,
+  html body.sapua-site .sapua-card,
+  html body.sapua-site .sapua-content-box,
+  html body.sapua-site .sapua-related-card,
+  html body.sapua-site .sapua-detail-card,
+  html body.sapua-site .sapua-glass-header,
+  html body.sapua-site .sapua-howto-step {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Keep light, snappy blur only on topbars & floating pills */
+  header.home-topbar,
+  header.detail-topbar,
+  header.content-page-header,
+  .pwa-install-banner {
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+}
+
+/* Honor reduced-motion preference globally */
+@media (prefers-reduced-motion: reduce) {
+  img.fpl-image-loading,
+  img.fpl-image-ready {
+    transition: none !important;
+    opacity: 1 !important;
+  }
+}

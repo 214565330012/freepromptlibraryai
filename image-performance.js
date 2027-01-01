@@ -1,10 +1,21 @@
 (() => {
   'use strict';
 
-  // Images with data-fpl-src do not request their file until they approach the viewport.
-  // This is shared by the homepage, prompt detail, Sapua, and Admin pages.
+  // Lag-free lazy image loader for homepage, prompt detail, category, Sapua & Admin.
+  // Images with data-fpl-src stay unloaded until ~200px before entering viewport.
   const selector = 'img[data-fpl-src]';
   let observer = null;
+
+  function markNativeLazy(image) {
+    if (!(image instanceof HTMLImageElement) || image.dataset.fplNative === '1') return;
+    if (image.getAttribute('loading') === 'eager' || image.dataset.loadPriority === 'high' || image.dataset.fplEager === 'true') {
+      image.dataset.fplNative = '1';
+      return;
+    }
+    image.dataset.fplNative = '1';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+  }
 
   function loadImage(image) {
     if (!(image instanceof HTMLImageElement)) return;
@@ -12,18 +23,21 @@
     if (!source) return;
     image.loading = 'lazy';
     image.decoding = 'async';
-    image.fetchPriority = 'low';
+    if (!image.fetchPriority) image.fetchPriority = 'low';
     image.classList.add('fpl-image-loading');
-    image.addEventListener('load', async () => {
-      try { if (image.decode) await image.decode(); } catch (_) {}
+    const done = () => {
       image.classList.remove('fpl-image-loading');
       image.classList.add('fpl-image-ready');
+    };
+    image.addEventListener('load', done, { once: true });
+    image.addEventListener('error', () => {
+      image.classList.remove('fpl-image-loading');
+      image.dataset.fplLoadError = 'true';
     }, { once: true });
-    image.addEventListener('error', () => { image.classList.remove('fpl-image-loading'); image.dataset.fplLoadError = 'true'; }, { once: true });
     image.removeAttribute('data-fpl-src');
     image.src = source;
     image.dataset.fplLoaded = 'true';
-    if (image.complete && image.naturalWidth > 0) { image.classList.remove('fpl-image-loading'); image.classList.add('fpl-image-ready'); }
+    if (image.complete && image.naturalWidth > 0) done();
   }
 
   function observeImage(image) {
@@ -34,60 +48,60 @@
       || image.getAttribute('loading') === 'eager'
       || image.dataset.loadPriority === 'high';
     image.dataset.fplObserved = 'true';
-    image.loading = 'lazy';
     image.decoding = 'async';
     image.fetchPriority = explicitlyEager ? 'high' : 'low';
     if (explicitlyEager || !observer) {
       loadImage(image);
       return;
     }
+    image.loading = 'lazy';
     observer.observe(image);
   }
 
   function scan(root = document) {
     if (!root) return;
-    if (root instanceof HTMLImageElement) observeImage(root);
-    if (root.querySelectorAll) root.querySelectorAll(selector).forEach(observeImage);
+    if (root instanceof HTMLImageElement) {
+      if (root.hasAttribute('data-fpl-src')) observeImage(root);
+      else markNativeLazy(root);
+      return;
+    }
+    if (root.querySelectorAll) {
+      root.querySelectorAll(selector).forEach(observeImage);
+      root.querySelectorAll('img:not([data-fpl-src])').forEach(markNativeLazy);
+    }
   }
 
   if ('IntersectionObserver' in window) {
     observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
+      for (let i = 0; i < entries.length; i++) {
+        const entry = entries[i];
+        if (!entry.isIntersecting) continue;
         observer.unobserve(entry.target);
         loadImage(entry.target);
-      });
-    }, { root: null, rootMargin: '320px 0px', threshold: 0.01 });
+      }
+    }, { root: null, rootMargin: '200px 0px', threshold: 0.01 });
   }
 
-  // Mark ordinary static images as browser-lazy too. Critical hero/detail images
-  // explicitly using loading="eager" remain eager.
-  document.querySelectorAll('img:not([data-fpl-src])').forEach((image) => {
-    if (image.getAttribute('loading') !== 'eager' && image.dataset.loadPriority !== 'high') {
-      image.loading = 'lazy';
-      image.decoding = 'async';
-    }
-  });
   scan(document);
 
-  // Observe image nodes added later by database renderers, pickers and Admin previews.
-  const mutationObserver = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => {
-      mutation.addedNodes.forEach((node) => {
-        if (node.nodeType !== Node.ELEMENT_NODE) return;
-        scan(node);
-        if (node.querySelectorAll) {
-          node.querySelectorAll('img:not([data-fpl-src])').forEach((image) => {
-            if (image.getAttribute('loading') !== 'eager' && image.dataset.loadPriority !== 'high') {
-              image.loading = 'lazy';
-              image.decoding = 'async';
-            }
-          });
+  // Lightweight MutationObserver: only scans added nodes that are/contain <img>.
+  if ('MutationObserver' in window && document.documentElement) {
+    const mutationObserver = new MutationObserver((mutations) => {
+      for (let m = 0; m < mutations.length; m++) {
+        const added = mutations[m].addedNodes;
+        for (let i = 0; i < added.length; i++) {
+          const node = added[i];
+          if (node.nodeType !== Node.ELEMENT_NODE) continue;
+          if (node.tagName === 'IMG') {
+            scan(node);
+          } else if (node.firstElementChild && node.querySelector && node.querySelector('img')) {
+            scan(node);
+          }
         }
-      });
+      }
     });
-  });
-  if (document.documentElement) mutationObserver.observe(document.documentElement, { childList: true, subtree: true });
+    mutationObserver.observe(document.documentElement, { childList: true, subtree: true });
+  }
 
   window.FPLLazyLoad = { scan, observe: observeImage };
 })();
