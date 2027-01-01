@@ -473,13 +473,14 @@
     state.page = Math.min(state.page, totalPages);
     const start = (state.page - 1) * PAGE_SIZE;
     const pageItems = filtered.slice(start, start + PAGE_SIZE);
-    host.innerHTML = pageItems.length ? pageItems.map((prompt) => { const displayNumber = promptDisplayNumber(prompt); const scheduled = prompt.status === 'published' && isScheduledFuture(prompt.publish_at); return `
+    host.innerHTML = pageItems.length ? pageItems.map((prompt) => { const displayNumber = promptDisplayNumber(prompt); const scheduled = prompt.status === 'published' && isScheduledFuture(prompt.publish_at); const isPrivate = prompt.status === 'private'; return `
       <article class="admin-prompt-card">
         <a class="admin-prompt-thumb" href="../prompt.html?id=${encodeURIComponent(prompt.id)}" target="_blank" rel="noopener" aria-label="Preview ${escapeHtml(prompt.title)}">
           ${(prompt.thumbnail_url || prompt.image_url) ? `<img data-fpl-src="${escapeHtml(prompt.thumbnail_url || prompt.image_url)}" alt="${escapeHtml(prompt.title)}" loading="lazy" decoding="async">` : '<span class="thumb-placeholder" aria-hidden="true">✦</span>'}
         </a>
         <div class="admin-prompt-card-body"><div class="admin-prompt-card-top"><span class="prompt-no">#${displayNumber}</span><span class="type-pill ${prompt.type === 'Video' ? 'video' : ''}">${escapeHtml(prompt.type)}</span></div>
-          <h3>${escapeHtml(prompt.title)}</h3><p>${escapeHtml(prompt.category || 'General')} · ${scheduled ? 'Scheduled' : escapeHtml(prompt.status)}</p>
+          <h3>${escapeHtml(prompt.title)}</h3><p>${escapeHtml(prompt.category || 'General')} · ${isPrivate ? 'Private' : (scheduled ? 'Scheduled' : escapeHtml(prompt.status))}</p>
+          ${isPrivate ? `<span class="private-badge">🔒 Private · Hidden</span>` : ''}
           ${scheduled ? `<span class="scheduled-badge">Scheduled · ${escapeHtml(formatScheduleLabel(prompt.publish_at))}</span>` : ''}
           <div class="admin-prompt-actions"><button type="button" data-edit-prompt="${escapeHtml(prompt.id)}">Edit</button><button type="button" class="delete-btn" data-delete-prompt="${escapeHtml(prompt.id)}">Delete</button></div>
         </div>
@@ -1042,7 +1043,7 @@
       detail_image_width: normaliseDetailImageWidth($('#detailImageWidth')?.value),
       sort_order: Number(state.editingPrompt?.sort_order ?? 0),
       is_trending: $('#isTrending') ? $('#isTrending').checked : false,
-      status: 'draft',
+      status: ($('#status')?.value === 'private' || state.editingPrompt?.status === 'private') ? 'private' : 'draft',
       publish_at: fromLocalDateTimeInput($('#publishAt')?.value),
       updated_at: new Date().toISOString()
     };
@@ -1076,7 +1077,7 @@
         state.promptAutoDraftId = savedId;
         $('#promptId').value = String(savedId);
         state.editingPrompt = { ...(state.editingPrompt || {}), ...payload, id: savedId };
-        $('#editorSequence').textContent = `· AUTO-DRAFT #${savedId}`;
+        $('#editorSequence').textContent = payload.status === 'private' ? `· PRIVATE #${savedId}` : `· AUTO-DRAFT #${savedId}`;
         const selectedCategory = state.categories.find(item => item.name === payload.category);
         if (selectedCategory) {
           client.from('prompt_category_items')
@@ -1086,7 +1087,7 @@
       }
       clearPromptLocalBackup();
       $('#promptForm').dataset.dirty = 'false';
-      setAutosaveStatus('#promptAutosaveStatus', `✓ Auto-saved as Draft · ${formatAutosaveTime()}`, 'saved');
+      setAutosaveStatus('#promptAutosaveStatus', `✓ Auto-saved as ${payload.status === 'private' ? 'Private' : 'Draft'} · ${formatAutosaveTime()}`, 'saved');
     } catch (err) {
       writePromptLocalBackup();
       console.warn('Prompt auto-draft save paused:', err);
@@ -1295,7 +1296,7 @@
         const parsed = JSON.parse(rawP);
         const p = parsed?.payload;
         if (p && (String(p.title || '').trim() || String(p.prompt_en || '').trim() || String(p.about_text || '').trim())) {
-          const safePayload = { ...p, status: 'draft', updated_at: new Date().toISOString() };
+          const safePayload = { ...p, status: p.status === 'private' ? 'private' : 'draft', updated_at: new Date().toISOString() };
           let res;
           if (parsed.id) {
             res = await client.from('prompts').update(safePayload).eq('id', Number(parsed.id)).select('id').maybeSingle();
@@ -1439,8 +1440,8 @@
       restorePromptBackupIfAny();
     }
     if (prompt) {
-      promptAutoActive = prompt.status === 'draft';
-      if (promptAutoActive) setAutosaveStatus('#promptAutosaveStatus', 'Auto-draft ON', '');
+      promptAutoActive = prompt.status === 'draft' || prompt.status === 'private';
+      if (promptAutoActive) setAutosaveStatus('#promptAutosaveStatus', prompt.status === 'private' ? 'Auto-save Private ON' : 'Auto-draft ON', '');
     }
     $('#promptForm').dataset.dirty = 'false';
     setTimeout(() => $('#title').focus(), 40);
@@ -1716,10 +1717,11 @@
       clearPromptLocalBackup();
       closeEditor(true); await loadPrompts();
       if (scheduledForLater) toast(`Prompt scheduled! Auto-publishes on ${formatScheduleLabel(payload.publish_at)}.`);
+      else if (payload.status === 'private') toast('Saved as Private — completely hidden from the website.');
       else if (!shouldNotifyVisitors) toast(id ? 'Prompt updated successfully.' : 'New prompt saved as draft.');
       else toast(notificationMessage || 'Prompt published. Visitor notifications have been processed.', notificationFailed);
     } catch (error) {
-      if (!state.editingPrompt || state.editingPrompt.status === 'draft') promptAutoActive = true;
+      if (!state.editingPrompt || state.editingPrompt.status !== 'published') promptAutoActive = true;
       setMessage($('#saveMessage'), error.message || 'Could not save this prompt. Check the Supabase Admin permissions and required database migrations.', true);
     }
     finally { button.disabled = false; }

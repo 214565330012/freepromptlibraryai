@@ -1145,6 +1145,19 @@ html body dialog#sapuaEditorDialog.sapua-editor-modal[open] .builder-settings-fo
   font: 800 10.5px "DM Sans", sans-serif;
   width: fit-content;
 }
+.private-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #334155;
+  font: 800 10.5px "DM Sans", sans-serif;
+  width: fit-content;
+}
 
 /* Professional Monthly Report Dashboard */
 .analytics-head-actions,
