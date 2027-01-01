@@ -307,6 +307,28 @@ function renderDetail(item){
   setActivePrompt(getMainPromptText(item),item.aspect_ratio||'');renderVariants(item);
   byId('howToUseContent').textContent=getHowToUse(item);byId('howToUseContent').closest('.how-to-panel').hidden=item.show_how_to_use===false;
   renderExtraSections(item.extra_sections);renderRelatedCollection(item);renderContentBlocks(item.content_blocks,item);
+  // Count every unique prompt rendered on this page (main + non-landscape variants + prompt content blocks).
+  const variantPromptCount=Array.isArray(item.prompt_variants)
+    ? item.prompt_variants.filter((v,idx)=>{
+        if(!v||!String(v.prompt_text||'').trim())return false;
+        const marker=`${v.format_key||''} ${v.name||''} ${v.layout||''}`.toLowerCase();
+        const key=marker.includes('instagram')||marker.includes('insta')?'instagram':marker.includes('portrait')||marker.includes('story')?'portrait':(v.format_key||`custom-${idx+1}`);
+        return key!=='landscape';
+      }).length
+    : 0;
+  const blockPromptCount=Array.isArray(item.content_blocks)
+    ? item.content_blocks.filter(b=>b&&b.type==='prompt'&&b.title&&String(b.prompt_text||'').trim()).length
+    : 0;
+  const totalPagePrompts=(activePromptText.trim()?1:0)+variantPromptCount+blockPromptCount;
+  const hintEn=byId('detailHeadingHintEn');
+  const hintHi=byId('detailHeadingHintHi');
+  if(totalPagePrompts>1){
+    if(hintEn)hintEn.innerHTML=`${totalPagePrompts} different prompts below — scroll till the end <span class="detail-heading-arrow" aria-hidden="true">↓</span>`;
+    if(hintHi)hintHi.textContent=`नीचे ${totalPagePrompts} अलग-अलग प्रॉम्प्ट हैं — अंत तक देखें`;
+  }else{
+    if(hintEn)hintEn.innerHTML=`Scroll down to view &amp; copy the full prompt <span class="detail-heading-arrow" aria-hidden="true">↓</span>`;
+    if(hintHi)hintHi.textContent='पूरा प्रॉम्प्ट देखने और कॉपी करने के लिए नीचे स्क्रॉल करें';
+  }
   const oldInsight = byId('promptInsightBox'); if (oldInsight) oldInsight.remove();
   const oldArticle = byId('promptGuideArticle'); if (oldArticle) oldArticle.remove();
   const relSec = byId('relatedSection');

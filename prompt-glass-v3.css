@@ -1134,3 +1134,146 @@ html[data-theme="dark"] body #detailMain #detailContent .howto-guide-pill:not(.i
     justify-content: center;
   }
 }
+
+/* =========================================================
+   Clean Compact Prompt Headings — No Kicker, No Tag Pills, No Count Button
+   ========================================================= */
+html body #detailMain #detailContent #detailKicker,
+html body #detailMain #detailContent .detail-kicker,
+html body #detailMain #detailContent #detailTags,
+html body #detailMain #detailContent .detail-tags,
+html body #detailMain #detailContent .format-variant-kicker,
+html body #detailMain #detailContent .format-variant-meta,
+html body #detailMain #detailContent .content-block-prompt .content-block-kicker,
+html body #detailMain #detailContent .content-block-prompt .content-block-meta,
+html body #detailMain #detailContent .detail-heading-count {
+  display: none !important;
+}
+
+html body #detailMain #detailContent .detail-heading,
+html body #detailMain #detailContent .format-variant-heading,
+html body #detailMain #detailContent .content-block-heading-box {
+  padding: 12px 20px !important;
+  min-height: 0 !important;
+}
+
+html body #detailMain #detailContent .detail-heading {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  flex-wrap: wrap !important;
+}
+
+html body #detailMain #detailContent .detail-heading-main {
+  flex: 1 1 320px !important;
+  min-width: 0 !important;
+}
+
+html body #detailMain #detailContent .detail-heading h1 {
+  margin: 0 !important;
+  line-height: 1.28 !important;
+}
+
+html body #detailMain #detailContent .format-variant-heading h2,
+html body #detailMain #detailContent .content-block-heading-box h2 {
+  margin: 0 !important;
+  line-height: 1.28 !important;
+}
+
+html body #detailMain #detailContent .detail-heading-cta {
+  flex: 0 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  gap: 2px !important;
+  padding: 7px 14px !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  background: rgba(255, 255, 255, 0.34) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+  text-align: right !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+
+html body #detailMain #detailContent .detail-heading-hint-en {
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.35 !important;
+  color: #1c1138 !important;
+  letter-spacing: 0.1px !important;
+}
+
+html body #detailMain #detailContent .detail-heading-hint-hi {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.45 !important;
+  color: #3a1d58 !important;
+}
+
+html body #detailMain #detailContent .detail-heading-arrow {
+  display: inline-block !important;
+  margin-left: 3px !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: #6b46c8 !important;
+  line-height: 1 !important;
+  animation: detailJumpBounce 1.5s ease-in-out infinite !important;
+}
+
+@keyframes detailJumpBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+
+html[data-theme="dark"] body #detailMain #detailContent .detail-heading-cta {
+  border-color: rgba(220, 206, 255, 0.28) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+
+html[data-theme="dark"] body #detailMain #detailContent .detail-heading-hint-en {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] body #detailMain #detailContent .detail-heading-hint-hi {
+  color: #f0e4ff !important;
+}
+
+html[data-theme="dark"] body #detailMain #detailContent .detail-heading-arrow {
+  color: #d8b4fe !important;
+}
+
+@media (max-width: 720px) {
+  html body #detailMain #detailContent .detail-heading {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+
+  html body #detailMain #detailContent .detail-heading-main {
+    flex: 1 1 auto !important;
+  }
+
+  html body #detailMain #detailContent .detail-heading-cta {
+    width: 100% !important;
+    align-items: flex-start !important;
+    text-align: left !important;
+    padding: 9px 13px !important;
+  }
+
+  html body #detailMain #detailContent .detail-heading-hint-en {
+    font-size: 12px !important;
+  }
+
+  html body #detailMain #detailContent .detail-heading-hint-hi {
+    font-size: 11.5px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body #detailMain #detailContent .detail-heading-arrow {
+    animation: none !important;
+  }
+}
