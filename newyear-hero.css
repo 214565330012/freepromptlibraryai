@@ -14,7 +14,7 @@ body.home-page .hero.ny-active,
   isolation: isolate;
 }
 
-/* Optional translucent flag-color overlay element (ONLY for Tiranga themes) */
+/* Optional rich satin Tiranga flag-color overlay (ONLY for 15 Aug & 26 Jan) */
 .ny-flag-wash {
   position: absolute;
   inset: 0;
@@ -22,12 +22,12 @@ body.home-page .hero.ny-active,
   z-index: 0;
   background: linear-gradient(
     180deg,
-    rgba(255, 138, 28, 0.72) 0%,
-    rgba(255, 153, 51, 0.48) 26%,
-    rgba(255, 255, 255, 0.34) 48%,
-    rgba(255, 255, 255, 0.30) 54%,
-    rgba(19, 136, 8, 0.48) 76%,
-    rgba(14, 118, 8, 0.74) 100%
+    rgba(255, 126, 20, 0.94) 0%,
+    rgba(255, 146, 38, 0.88) 31%,
+    rgba(255, 248, 240, 0.92) 48%,
+    rgba(255, 250, 244, 0.92) 53%,
+    rgba(19, 152, 54, 0.88) 70%,
+    rgba(10, 128, 42, 0.94) 100%
   );
   animation: nyFlagBreathe 7s ease-in-out infinite alternate;
 }
@@ -102,6 +102,13 @@ body.home-page .hero.ny-active .hero-inner,
 .celebration-preview-hero.ny-active .celebration-preview-inner {
   position: relative;
   z-index: 4;
+}
+
+/* Shift search bar slightly lower inside blue hero WITHOUT growing hero height */
+body.home-page .hero.ny-active .search-wrap,
+.celebration-preview-hero.ny-active .celebration-preview-search {
+  position: relative;
+  transform: translateY(11px);
 }
 
 body.home-page .hero.ny-active .hero-headings {
@@ -192,6 +199,11 @@ body.home-page .hero.ny-theme-tiranga .hero-headings h2,
 .ny-badge-spark:last-child { animation-delay: 0.9s; }
 
 @media (max-width: 760px) {
+  body.home-page .hero.ny-active .search-wrap,
+  .celebration-preview-hero.ny-active .celebration-preview-search {
+    transform: translateY(7px);
+  }
+
   .ny-year-ghost { display: none; }
 
   .ny-badge {

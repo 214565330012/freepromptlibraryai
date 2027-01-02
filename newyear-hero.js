@@ -44,31 +44,33 @@
     },
     republic: {
       id: 'republic', name: '26 Jan · Republic Day', icon: '🇮🇳',
-      desc: 'Tiranga dhwaj saffron-white-green waves + spinning Ashoka Chakra behind text.',
+      desc: 'Satin Tiranga dhwaj + spinning Ashoka Chakra → Mahatma Gandhi (Bapu) profile.',
       badgeEn: 'Happy Republic Day · 26 Jan', badgeHi: 'गणतंत्र दिवस की हार्दिक शुभकामनाएँ',
       japDefault: 'जय हिन्द, वन्दे मातरम्',
-      swatch: 'linear-gradient(180deg,#ff9933 0%,#ffffff 50%,#138808 100%)',
-      palette: [[255,153,51],[255,255,255],[19,168,46],[255,214,112]],
+      swatch: 'linear-gradient(180deg,#ff7e14 0%,#ffffff 50%,#0f9d3a 100%)',
+      palette: [[255,126,20],[255,255,255],[15,157,58],[10,43,143]],
       bulbs: [[255,153,51],[255,255,255],[24,190,64]],
-      beams: ['rgba(255,153,51,.22)','rgba(255,255,255,.18)','rgba(19,176,58,.22)'],
+      beams: ['rgba(255,146,38,.18)','rgba(255,255,255,.16)','rgba(15,157,58,.18)'],
       ghosts: ['rgba(255,164,68,.28)','rgba(46,204,102,.26)'],
-      badgeBorder: 'rgba(255,255,255,.94)',
-      badgeBg: 'linear-gradient(90deg,rgba(255,153,51,.82) 0%,rgba(255,255,255,.38) 50%,rgba(19,136,8,.82) 100%)',
-      spark: '#fff4c8', mode: 'tiranga', isFlag: true, extraKind: 'ember', fireworks: false, topDecor: 'tiranga'
+      badgeBorder: 'rgba(10,43,143,.72)',
+      badgeBg: 'linear-gradient(90deg,rgba(255,126,20,.90) 0%,rgba(10,43,143,.78) 50%,rgba(15,157,58,.90) 100%)',
+      spark: '#fff4c8', mode: 'tiranga', isFlag: true, extraKind: 'ember', fireworks: false, topDecor: 'none',
+      japColor: [10,43,143]
     },
     independence: {
       id: 'independence', name: '15 Aug · Independence Day', icon: '🇮🇳',
-      desc: 'Tiranga dhwaj waves + big rotating Ashoka Chakra behind text.',
+      desc: 'Satin Tiranga dhwaj + spinning Ashoka Chakra → Mahatma Gandhi (Bapu) profile.',
       badgeEn: 'Happy Independence Day · 15 August', badgeHi: 'स्वतंत्रता दिवस की हार्दिक शुभकामनाएँ',
       japDefault: 'जय हिन्द, वन्दे मातरम्',
-      swatch: 'linear-gradient(180deg,#ff9933 0%,#ffffff 50%,#138808 100%)',
-      palette: [[255,153,51],[255,255,255],[19,168,46],[255,204,102]],
+      swatch: 'linear-gradient(180deg,#ff7e14 0%,#ffffff 50%,#0f9d3a 100%)',
+      palette: [[255,126,20],[255,255,255],[15,157,58],[10,43,143]],
       bulbs: [[255,153,51],[255,255,255],[24,190,64]],
-      beams: ['rgba(255,153,51,.24)','rgba(255,255,255,.20)','rgba(19,176,58,.22)'],
+      beams: ['rgba(255,146,38,.18)','rgba(255,255,255,.16)','rgba(15,157,58,.18)'],
       ghosts: ['rgba(255,164,68,.30)','rgba(46,204,102,.28)'],
-      badgeBorder: 'rgba(255,255,255,.94)',
-      badgeBg: 'linear-gradient(90deg,rgba(255,153,51,.82) 0%,rgba(255,255,255,.38) 50%,rgba(19,136,8,.82) 100%)',
-      spark: '#fff4c8', mode: 'tiranga', isFlag: true, extraKind: 'ember', fireworks: false, topDecor: 'tiranga'
+      badgeBorder: 'rgba(10,43,143,.72)',
+      badgeBg: 'linear-gradient(90deg,rgba(255,126,20,.90) 0%,rgba(10,43,143,.78) 50%,rgba(15,157,58,.90) 100%)',
+      spark: '#fff4c8', mode: 'tiranga', isFlag: true, extraKind: 'ember', fireworks: false, topDecor: 'none',
+      japColor: [10,43,143]
     },
     mahashivratri: {
       id: 'mahashivratri', name: 'Maha Shivratri', icon: '🔱',
@@ -379,8 +381,8 @@
     badgeHi: 'नव वर्ष 2027 की शुभकामनाएँ',
     intensity: 'normal',
     showLights: true,
-    showWatermark: true,
-    watermarkText: '2027',
+    showWatermark: false,
+    watermarkText: '',
     endDate: '2027-01-15'
   };
 
@@ -520,15 +522,7 @@
     if (variant === 3) beams.style.opacity = '0.16';
     host.prepend(beams);
 
-    const wm = String(cfg.watermarkText || '').trim();
-    if (cfg.showWatermark && variant !== 3 && wm.length >= 2 && (theme.id === 'newyear' || theme.id === 'uttarayan')) {
-      const half = Math.ceil(wm.length / 2);
-      const gL = document.createElement('span');
-      gL.className = 'ny-year-ghost'; gL.setAttribute('aria-hidden', 'true'); gL.textContent = wm.slice(0, half);
-      const gR = document.createElement('span');
-      gR.className = 'ny-year-ghost ny-ghost-right'; gR.setAttribute('aria-hidden', 'true'); gR.textContent = wm.slice(half);
-      host.prepend(gL, gR);
-    }
+    // Watermark "20 / 27" permanently removed from all themes as requested.
 
     const canvas = document.createElement('canvas');
     canvas.className = 'ny-canvas'; canvas.setAttribute('aria-hidden', 'true');
@@ -563,7 +557,7 @@
 
     let width = 0, height = 0, dpr = 1, visible = true, destroyed = false;
     let rafId = 0, lastTime = 0, elapsed = 0, nextRocketIn = 0.65, nextGulalIn = 0.25, nextRippleIn = 0.4, lastPtr = 0;
-    const sparkles = [], orbs = [], extras = [], gulalClouds = [], gulalSpecks = [], japItems = [], rockets = [], sparks = [], ripples = [], touchSparks = [];
+    const sparkles = [], orbs = [], extras = [], gulalClouds = [], gulalSpecks = [], waterJets = [], japItems = [], rockets = [], sparks = [], ripples = [], touchSparks = [];
 
     const edgeX = () => Math.random() < 0.80
       ? (Math.random() < 0.5 ? Math.random() * width * 0.30 : width * (0.70 + Math.random() * 0.30))
@@ -707,7 +701,7 @@
 
     function seed() {
       sparkles.length = 0; orbs.length = 0; extras.length = 0;
-      gulalClouds.length = 0; gulalSpecks.length = 0; japItems.length = 0; ripples.length = 0;
+      gulalClouds.length = 0; gulalSpecks.length = 0; waterJets.length = 0; japItems.length = 0; ripples.length = 0;
       const m = width < 700;
       const spN = theme.extraKind === 'gulal' ? 0 : Math.round((m ? 12 : 20) * mult);
       const obN = (theme.isFlag || theme.extraKind === 'gulal') ? Math.round((m ? 3 : 5) * mult) : Math.round((m ? 5 : 9) * mult);
@@ -957,7 +951,193 @@
 
     function drawGaneshLineArt(cx, cy, s, alpha) {
       if (alpha <= 0.01) return;
-      drawVectorPath(ctx, 'ganesh', cx, cy, s * 1.04, 'rgba(255,226,132,.94)', 'rgba(255,251,235,.78)', 'rgba(244,114,182,.62)', alpha);
+      ctx.save(); ctx.translate(cx, cy + s * 0.02); ctx.globalAlpha = alpha;
+      const k = s / 96;
+      const halo = ctx.createRadialGradient(0, 0, 8 * k, 0, 0, 128 * k);
+      halo.addColorStop(0, 'rgba(255,216,102,.32)'); halo.addColorStop(1, 'rgba(244,114,182,0)');
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, 128 * k, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowColor = 'rgba(255,198,64,.90)'; ctx.shadowBlur = 14;
+      ctx.strokeStyle = '#fde68a'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      // Rounded 3-tier royal Mukut crown
+      ctx.lineWidth = 4.6 * k;
+      ctx.beginPath(); ctx.moveTo(-26 * k, -42 * k);
+      ctx.quadraticCurveTo(-24 * k, -72 * k, 0, -90 * k);
+      ctx.quadraticCurveTo(24 * k, -72 * k, 26 * k, -42 * k); ctx.closePath(); ctx.stroke();
+      ctx.lineWidth = 2.6 * k;
+      ctx.beginPath(); ctx.moveTo(-21 * k, -56 * k); ctx.quadraticCurveTo(0, -64 * k, 21 * k, -56 * k); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-13 * k, -71 * k); ctx.quadraticCurveTo(0, -77 * k, 13 * k, -71 * k); ctx.stroke();
+      // Iconic big symmetrical ears
+      [-1, 1].forEach(d => {
+        ctx.lineWidth = 5 * k;
+        ctx.beginPath(); ctx.moveTo(d * 28 * k, -40 * k);
+        ctx.bezierCurveTo(d * 88 * k, -58 * k, d * 94 * k, 2 * k, d * 42 * k, 22 * k);
+        ctx.bezierCurveTo(d * 34 * k, 16 * k, d * 32 * k, 4 * k, d * 26 * k, -10 * k); ctx.stroke();
+        ctx.lineWidth = 2.4 * k;
+        ctx.beginPath(); ctx.moveTo(d * 38 * k, -26 * k);
+        ctx.bezierCurveTo(d * 68 * k, -34 * k, d * 70 * k, -2 * k, d * 46 * k, 10 * k); ctx.stroke();
+      });
+      // Forehead arch + bold sweeping Ekadanta trunk with curl!
+      ctx.lineWidth = 5 * k;
+      ctx.beginPath(); ctx.moveTo(-30 * k, -40 * k); ctx.quadraticCurveTo(0, -49 * k, 30 * k, -40 * k); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-23 * k, -14 * k);
+      ctx.bezierCurveTo(-25 * k, 22 * k, -11 * k, 56 * k, 16 * k, 58 * k);
+      ctx.bezierCurveTo(38 * k, 58 * k, 42 * k, 34 * k, 24 * k, 34 * k);
+      ctx.bezierCurveTo(12 * k, 34 * k, 12 * k, 47 * k, 22 * k, 46 * k); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(23 * k, -14 * k);
+      ctx.bezierCurveTo(25 * k, 18 * k, 13 * k, 36 * k, -2 * k, 36 * k); ctx.stroke();
+      // Sacred forehead Tilak + glowing crimson bindi
+      ctx.lineWidth = 2.5 * k;
+      ctx.beginPath(); ctx.moveTo(-13 * k, -29 * k); ctx.quadraticCurveTo(0, -23 * k, 13 * k, -29 * k); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-10 * k, -21 * k); ctx.quadraticCurveTo(0, -16 * k, 10 * k, -21 * k); ctx.stroke();
+      ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.arc(0, -35 * k, 5.2 * k, 0, Math.PI * 2); ctx.fill();
+      // Serene half-moon eyes
+      ctx.beginPath(); ctx.moveTo(-21 * k, -10 * k); ctx.quadraticCurveTo(-13 * k, -16 * k, -5 * k, -8 * k); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(5 * k, -8 * k); ctx.quadraticCurveTo(13 * k, -16 * k, 21 * k, -10 * k); ctx.stroke();
+      // Authentic ivory tusks (left full, right slightly short)
+      ctx.strokeStyle = '#fffbeb'; ctx.lineWidth = 4 * k;
+      ctx.beginPath(); ctx.moveTo(-22 * k, 12 * k); ctx.bezierCurveTo(-34 * k, 28 * k, -20 * k, 36 * k, -10 * k, 28 * k); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(22 * k, 10 * k); ctx.bezierCurveTo(30 * k, 20 * k, 26 * k, 24 * k, 18 * k, 20 * k); ctx.stroke();
+      // Graceful single curved lotus petal base
+      ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2.6 * k;
+      ctx.beginPath(); ctx.moveTo(-54 * k, 70 * k); ctx.quadraticCurveTo(0, 88 * k, 54 * k, 70 * k); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-36 * k, 76 * k); ctx.quadraticCurveTo(0, 62 * k, 36 * k, 76 * k); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawGandhiVector(cx, cy, s, alpha) {
+      if (alpha <= 0.01) return;
+      ctx.save(); ctx.translate(cx, cy + s * 0.04); ctx.globalAlpha = alpha;
+      const k = s / 95;
+      const navy = '#0a287e';
+      // Soft luminous white aura behind Bapu's silhouette
+      const halo = ctx.createRadialGradient(0, 0, 8 * k, 0, 0, 128 * k);
+      halo.addColorStop(0, 'rgba(255,255,255,.68)'); halo.addColorStop(0.62, 'rgba(255,255,255,.28)'); halo.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, 128 * k, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = navy;
+      // Dignified rupee-note style Mahatma Gandhi side-profile facing LEFT
+      ctx.beginPath();
+      ctx.moveTo(28 * k, 56 * k);
+      ctx.bezierCurveTo(32 * k, 34 * k, 48 * k, 24 * k, 58 * k, 4 * k);
+      ctx.bezierCurveTo(68 * k, -30 * k, 48 * k, -74 * k, 2 * k, -76 * k);
+      ctx.bezierCurveTo(-30 * k, -76 * k, -48 * k, -56 * k, -48 * k, -30 * k);
+      ctx.bezierCurveTo(-49 * k, -18 * k, -52 * k, -10 * k, -62 * k, 5 * k);
+      ctx.bezierCurveTo(-63 * k, 10 * k, -57 * k, 14 * k, -47 * k, 14 * k);
+      ctx.bezierCurveTo(-53 * k, 20 * k, -52 * k, 27 * k, -43 * k, 31 * k);
+      ctx.bezierCurveTo(-48 * k, 36 * k, -46 * k, 42 * k, -39 * k, 45 * k);
+      ctx.bezierCurveTo(-41 * k, 57 * k, -28 * k, 66 * k, -10 * k, 62 * k);
+      ctx.bezierCurveTo(-6 * k, 74 * k, -22 * k, 84 * k, -60 * k, 96 * k);
+      ctx.lineTo(74 * k, 96 * k);
+      ctx.bezierCurveTo(58 * k, 76 * k, 38 * k, 68 * k, 28 * k, 56 * k);
+      ctx.closePath(); ctx.fill();
+      // Crisp white negative-space details: spectacles, temple arm, ear, brow, moustache & khadi shawl!
+      ctx.strokeStyle = '#ffffff'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.lineWidth = 2.8 * k;
+      ctx.beginPath(); ctx.arc(-37 * k, -11 * k, 12 * k, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-25 * k, -11 * k); ctx.lineTo(12 * k, -11 * k); ctx.stroke();
+      // Subtle far lens edge tucked cleanly along nose bridge
+      ctx.lineWidth = 2.0 * k;
+      ctx.beginPath(); ctx.arc(-49 * k, -11 * k, 9 * k, Math.PI * 0.65, Math.PI * 1.4); ctx.stroke();
+      // Dignified ear
+      ctx.lineWidth = 2.7 * k;
+      ctx.beginPath(); ctx.moveTo(12 * k, -14 * k);
+      ctx.bezierCurveTo(28 * k, -22 * k, 34 * k, 14 * k, 17 * k, 23 * k);
+      ctx.bezierCurveTo(10 * k, 21 * k, 10 * k, 8 * k, 18 * k, 5 * k); ctx.stroke();
+      // Brow ridge, gentle forehead line, neat moustache, warm smile & draped shawl
+      ctx.lineWidth = 2.0 * k;
+      ctx.beginPath(); ctx.moveTo(-47 * k, -29 * k); ctx.quadraticCurveTo(-33 * k, -33 * k, -20 * k, -27 * k); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-40 * k, -46 * k); ctx.quadraticCurveTo(-26 * k, -49 * k, -14 * k, -45 * k); ctx.stroke();
+      ctx.lineWidth = 2.6 * k;
+      ctx.beginPath(); ctx.moveTo(-46 * k, 24 * k); ctx.quadraticCurveTo(-32 * k, 23 * k, -21 * k, 31 * k); ctx.stroke();
+      ctx.lineWidth = 2.0 * k;
+      ctx.beginPath(); ctx.moveTo(-40 * k, 37 * k); ctx.quadraticCurveTo(-32 * k, 40 * k, -25 * k, 34 * k); ctx.stroke();
+      ctx.lineWidth = 2.6 * k;
+      ctx.beginPath(); ctx.moveTo(-18 * k, 95 * k); ctx.quadraticCurveTo(14 * k, 70 * k, 48 * k, 95 * k); ctx.stroke();
+      ctx.lineWidth = 2.0 * k;
+      ctx.beginPath(); ctx.moveTo(-36 * k, 95 * k); ctx.quadraticCurveTo(-16 * k, 75 * k, 10 * k, 78 * k); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawHoliPichkaris(t, dt) {
+      // Twin brass-and-neon Pichkaris crossed RIGHT BEHIND the hero text!
+      // TRUE ONE-WAY PHYSICS: fired color water flies strictly OUTWARD & AWAY — NEVER retracts back in!
+      const m = width < 700;
+      const cx = width * 0.5;
+      const len = m ? 54 : 82;
+      const nozzleDist = len + 18;
+      const guns = [
+        { x: cx - (m ? 68 : 138), y: height * 0.66, ang: -0.44, col: '#db126b', jet: [236, 28, 122], offset: 0.0 },
+        { x: cx + (m ? 68 : 138), y: height * 0.66, ang: -Math.PI + 0.44, col: '#0284c7', jet: [14, 188, 232], offset: 0.5 }
+      ];
+
+      guns.forEach((g) => {
+        const phase = (t * 0.72 + g.offset) % 1;
+        // 0.00-0.28: pull back to reload (no spray) | 0.28-0.66: forceful push & spray OUT | 0.66-1.00: hold empty
+        let plunger = 1; // 1 = pushed all way in, 0 = pulled back
+        let firing = false;
+        if (phase < 0.28) {
+          plunger = 1 - (phase / 0.28);
+        } else if (phase < 0.66) {
+          const u = (phase - 0.28) / 0.38;
+          plunger = u;
+          firing = true;
+        } else {
+          plunger = 1;
+        }
+
+        // Emit detached flying color water droplets strictly FORWARD from nozzle tip!
+        if (firing && dt > 0 && !reducedMotion) {
+          const tipX = g.x + Math.cos(g.ang) * nozzleDist;
+          const tipY = g.y + Math.sin(g.ang) * nozzleDist;
+          const count = m ? 4 : 6;
+          for (let i = 0; i < count; i++) {
+            const spread = (Math.random() - 0.5) * 0.24;
+            const a = g.ang + spread;
+            const speed = (m ? 220 : 310) + Math.random() * 140;
+            waterJets.push({
+              x: tipX, y: tipY, px: tipX, py: tipY,
+              vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
+              r: 2.2 + Math.random() * 3.8,
+              life: 0, maxLife: 0.78 + Math.random() * 0.52,
+              color: Math.random() < 0.78 ? g.jet : randColor()
+            });
+          }
+          if (waterJets.length > 260) waterJets.splice(0, waterJets.length - 260);
+        }
+
+        // Draw Pichkari body behind text
+        ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.ang);
+        ctx.globalAlpha = 0.78;
+        const rodOff = -28 + plunger * 24;
+        ctx.fillStyle = '#fde047'; ctx.fillRect(rodOff, -3.5, 32, 7);
+        ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.roundRect(rodOff - 8, -11, 10, 22, 4); ctx.fill();
+        ctx.fillStyle = g.col; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(0, -10, len, 20, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.moveTo(len, -7); ctx.lineTo(len + 18, -2.5); ctx.lineTo(len + 18, 2.5); ctx.lineTo(len, 7); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      });
+
+      // Advance & render ALL detached water streams flying OUTWARD (never back in!)
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      for (let i = waterJets.length - 1; i >= 0; i--) {
+        const w = waterJets[i];
+        w.life += dt;
+        if (w.life >= w.maxLife || w.x < -40 || w.x > width + 40 || w.y < -40 || w.y > height + 40) {
+          waterJets.splice(i, 1); continue;
+        }
+        w.px = w.x; w.py = w.y;
+        w.vy += 170 * dt; // Natural arc gravity
+        w.x += w.vx * dt; w.y += w.vy * dt;
+        const fade = 1 - (w.life / w.maxLife);
+        ctx.strokeStyle = rgba(w.color, fade * 0.92);
+        ctx.lineWidth = w.r * 1.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(w.px, w.py); ctx.lineTo(w.x, w.y); ctx.stroke();
+        ctx.fillStyle = rgba([255, 255, 255], fade * 0.35);
+        ctx.beginPath(); ctx.arc(w.x, w.y, Math.max(1, w.r * 0.48), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
     }
 
     function drawTopDecor(t) {
@@ -1060,15 +1240,26 @@
       }
     }
 
-    function drawCenterpiece(t) {
+    function drawCenterpiece(t, dt) {
       if (!cfg.showCenterpiece) return;
       const m = width < 700, cx = width * 0.5, cy = height * 0.52;
       const alphaScale = variant === 2 ? 1.15 : (variant === 3 ? 0.65 : 1.0);
       const baseS = Math.min(height * 0.42, m ? 74 : 96) * (variant === 2 ? 1.10 : (variant === 3 ? 0.88 : 1.0));
 
       if (theme.mode === 'tiranga') {
-        const r = Math.min(height * 0.43, width * 0.24) * (variant === 2 ? 1.12 : (variant === 3 ? 0.88 : 1.0));
-        drawAshokaChakra(cx, cy, r, t * 0.26, Math.min(0.68, 0.48 * alphaScale), true);
+        // Clean 2-Stage Patriotic Cycle (9.2s): Ashoka Chakra -> Mahatma Gandhi (Bapu) profile (candle/torch removed!)
+        const c = t % 9.2;
+        if (c < 4.6) {
+          const r = Math.min(height * 0.43, width * 0.24) * (variant === 2 ? 1.12 : (variant === 3 ? 0.88 : 1.0));
+          drawAshokaChakra(cx, cy, r, t * 0.26, Math.min(0.76, smoothFade(c / 4.6) * 0.64 * alphaScale), true);
+        } else {
+          drawGandhiVector(cx, cy, baseS, Math.min(0.84, smoothFade((c - 4.6) / 4.6) * 0.78 * alphaScale));
+        }
+        return;
+      }
+
+      if (theme.mode === 'holi') {
+        drawHoliPichkaris(t, dt);
         return;
       }
 
@@ -1613,11 +1804,13 @@
         if (dt > 0 && !reducedMotion) {
           nextGulalIn -= dt;
           if (nextGulalIn <= 0) {
-            const side = Math.floor(Math.random() * 4);
-            const sx = side === 0 ? width * 0.04 : (side === 1 ? width * 0.96 : width * (0.18 + Math.random() * 0.64));
-            const sy = side < 2 ? height * (0.45 + Math.random() * 0.48) : height * 0.98;
-            spawnGulalBurst(sx, sy, randColor(), width < 700 ? 4 : 6, width < 700 ? 22 : 34);
-            nextGulalIn = (0.46 / Math.max(0.7, mult)) + Math.random() * 0.32;
+            const leftShot = Math.random() < 0.5;
+            const sx = leftShot ? width * 0.14 : width * 0.86;
+            const sy = height * (0.42 + Math.random() * 0.24);
+            spawnGulalBurst(sx, sy, randColor(), width < 700 ? 6 : 10, width < 700 ? 32 : 52);
+            // Secondary forceful bottom color throw!
+            spawnGulalBurst(width * (0.20 + Math.random() * 0.60), height * 0.96, randColor(), width < 700 ? 3 : 5, width < 700 ? 16 : 26);
+            nextGulalIn = (0.38 / Math.max(0.7, mult)) + Math.random() * 0.22;
           }
         }
         drawGulalPowder(dt);
@@ -1638,7 +1831,7 @@
       }
 
       drawTopDecor(elapsed);
-      drawCenterpiece(elapsed);
+      drawCenterpiece(elapsed, dt);
       drawExtras(dt, elapsed);
       drawJapTexts(dt);
       drawBottomDiyas(elapsed);

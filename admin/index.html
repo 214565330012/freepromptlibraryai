@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../creator-card.css?v=4">
-  <link rel="stylesheet" href="admin.css?v=93">
-  <link rel="stylesheet" href="../newyear-hero.css?v=8">
+  <link rel="stylesheet" href="admin.css?v=94">
+  <link rel="stylesheet" href="../newyear-hero.css?v=9">
 </head>
 <body>
   <section class="auth-screen" id="loginView">
@@ -599,7 +599,7 @@
                 <label class="toggle-field"><span><b>Show emblem behind text</b><small>Ashoka Chakra, Dhanush-Baan, Gada, Trishul, Flute, Rath Wheel, Moon, etc.</small></span><input id="celShowCenterpiece" type="checkbox" checked></label>
                 <label class="toggle-field"><span><b>Show floating jap / wish text</b><small>Appearing &amp; fading chants (जय श्री राम / राम राम / हर हर महादेव) all around.</small></span><input id="celShowJap" type="checkbox" checked></label>
                 <label class="toggle-field"><span><b>Show flags / vavta / lights / diyas</b><small>Bhagva vavta flags &amp; flagpoles, Tiranga waves, fairy lights &amp; bottom diyas.</small></span><input id="celShowLights" type="checkbox" checked></label>
-                <label class="toggle-field"><span><b>Show edge year watermark</b><small>Subtle “20 / 27” outline (New Year / Uttarayan only).</small></span><input id="celShowWatermark" type="checkbox" checked></label>
+                <label class="toggle-field" hidden><span><b>Show edge year watermark</b><small>Removed across all themes.</small></span><input id="celShowWatermark" type="checkbox"></label>
                 <label>Floating jap / chant text<input id="celJapText" maxlength="160" placeholder="e.g. जय श्री राम, श्री राम (comma-separated)"><small class="field-hint">Use commas to rotate multiple phrases across top, bottom, left &amp; right.</small></label>
                 <label>Badge text – English<input id="celBadgeEn" maxlength="80" placeholder="e.g. Happy Uttarayan · 14 Jan"></label>
                 <label>Badge text – Hindi<input id="celBadgeHi" maxlength="90" placeholder="e.g. उत्तरायण की शुभकामनाएँ"></label>
@@ -614,7 +614,7 @@
                   <input id="celEndDate" type="date">
                   <small class="field-hint">Leave blank to stay ON until you change it.</small>
                 </label>
-                <label>Watermark text (optional)<input id="celWatermarkText" maxlength="8" placeholder="2027"></label>
+                <label hidden>Watermark text (optional)<input id="celWatermarkText" maxlength="8" placeholder="2027"></label>
               </div>
               <div class="builder-form-actions">
                 <p id="celebrationSaveMessage" class="form-message" role="status" aria-live="polite"></p>
@@ -766,7 +766,7 @@
   <script src="../creator-card.js?v=4"></script>
   <script src="../prompt-guide.js?v=1"></script>
   <script src="../newyear-hero-paths.js?v=1"></script>
-  <script src="../newyear-hero.js?v=10"></script>
+  <script src="../newyear-hero.js?v=13"></script>
   <script src="admin.js?v=97"></script>
 </body>
 </html>
