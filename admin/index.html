@@ -12,7 +12,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../creator-card.css?v=4">
-  <link rel="stylesheet" href="admin.css?v=89">
+  <link rel="stylesheet" href="admin.css?v=93">
+  <link rel="stylesheet" href="../newyear-hero.css?v=8">
 </head>
 <body>
   <section class="auth-screen" id="loginView">
@@ -72,6 +73,7 @@
         <button class="nav-item" type="button" data-view="categories"><span class="nav-icon">▦</span><span>Categories</span></button>
         <button class="nav-item" type="button" data-view="seo"><span class="nav-icon">⌕</span><span>SEO Manager</span></button>
         <button class="nav-item" type="button" data-view="homepage"><span class="nav-icon">▦</span><span>Homepage builder</span></button>
+        <button class="nav-item" type="button" data-view="celebration"><span class="nav-icon">🎉</span><span>Celebration Themes</span></button>
         <button class="nav-item" type="button" data-view="trending"><span class="nav-icon">✦</span><span>Trending Cards Management</span></button>
         <button class="nav-item" type="button" data-view="home-buttons"><span class="nav-icon">☷</span><span>Homepage Buttons Management</span></button>
         <button class="nav-item" type="button" data-view="sapua"><span class="nav-icon">▶</span><span>Sapua Collection</span></button>
@@ -544,6 +546,84 @@
           </section>
           </div>
         </section>
+
+        <section class="view-panel" data-panel="celebration" hidden>
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">FESTIVAL HEADER OVERLAY</div>
+              <h1>Celebration Themes</h1>
+              <p>Control homepage blue-header festival animations live — choose On/Off, which elements to keep, custom jap/greeting text &amp; 3 design styles per festival. Top white header &amp; all other pages stay 100% untouched.</p>
+            </div>
+            <button class="btn btn-secondary" type="button" id="celebrationQuickOffBtn">Turn Off Celebration</button>
+          </div>
+
+          <section class="content-card celebration-preview-card">
+            <div class="card-heading">
+              <div>
+                <h2>Live Preview (Homepage Blue Header)</h2>
+                <p>Click any festival to preview. Click the <b>same festival again</b> to switch between 3 design styles!</p>
+              </div>
+              <div class="celebration-preview-actions">
+                <div class="celebration-lang-toggle" role="group" aria-label="Preview language">
+                  <button type="button" class="celebration-lang-btn active" data-cel-preview-lang="en">EN</button>
+                  <button type="button" class="celebration-lang-btn" data-cel-preview-lang="hi">हिं</button>
+                </div>
+                <button type="button" class="celebration-style-btn" id="celebrationCycleStyleBtn" title="Switch between 3 animation design styles">↻ Next Style</button>
+                <span class="subtle-chip" id="celebrationActiveLabel">Previewing…</span>
+              </div>
+            </div>
+            <div class="celebration-preview-hero" id="celebrationPreviewHero">
+              <div class="celebration-preview-inner">
+                <h3>Free Gemini Photo Editing Prompts</h3>
+                <p>New AI Trending Photo &amp; Video Prompts Every Day — Copy &amp; Paste.</p>
+                <div class="celebration-preview-search"><span>Search Couple, Saree, Festival Prompts…</span><b>Search</b></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="content-card">
+            <div class="card-heading">
+              <div><h2>1. Choose Festival Theme (24 Unique Themes · 3 Styles Each)</h2><p>Every festival has its own unique animation (zero images, no generic paper scraps except New Year). Tap the selected card again to cycle Style 1 → Style 2 → Style 3.</p></div>
+            </div>
+            <div class="celebration-theme-grid" id="celebrationThemeGrid"></div>
+          </section>
+
+          <section class="content-card">
+            <div class="card-heading">
+              <div><h2>2. Edit &amp; Choose What to Show</h2><p>Turn individual decorations On or Off, customize badge &amp; floating jap text (e.g. जय श्री राम / राम राम), intensity, or auto-end date.</p></div>
+            </div>
+            <form id="celebrationForm" class="builder-settings-form">
+              <div class="form-grid form-grid-small">
+                <label class="toggle-field"><span><b>Enable celebration on website</b><small>Turn OFF to return to normal blue header.</small></span><input id="celEnabled" type="checkbox" checked></label>
+                <label class="toggle-field"><span><b>Show festival badge pill</b><small>Display the glowing greeting ribbon above title.</small></span><input id="celShowBadge" type="checkbox" checked></label>
+                <label class="toggle-field"><span><b>Show emblem behind text</b><small>Ashoka Chakra, Dhanush-Baan, Gada, Trishul, Flute, Rath Wheel, Moon, etc.</small></span><input id="celShowCenterpiece" type="checkbox" checked></label>
+                <label class="toggle-field"><span><b>Show floating jap / wish text</b><small>Appearing &amp; fading chants (जय श्री राम / राम राम / हर हर महादेव) all around.</small></span><input id="celShowJap" type="checkbox" checked></label>
+                <label class="toggle-field"><span><b>Show flags / vavta / lights / diyas</b><small>Bhagva vavta flags &amp; flagpoles, Tiranga waves, fairy lights &amp; bottom diyas.</small></span><input id="celShowLights" type="checkbox" checked></label>
+                <label class="toggle-field"><span><b>Show edge year watermark</b><small>Subtle “20 / 27” outline (New Year / Uttarayan only).</small></span><input id="celShowWatermark" type="checkbox" checked></label>
+                <label>Floating jap / chant text<input id="celJapText" maxlength="160" placeholder="e.g. जय श्री राम, श्री राम (comma-separated)"><small class="field-hint">Use commas to rotate multiple phrases across top, bottom, left &amp; right.</small></label>
+                <label>Badge text – English<input id="celBadgeEn" maxlength="80" placeholder="e.g. Happy Uttarayan · 14 Jan"></label>
+                <label>Badge text – Hindi<input id="celBadgeHi" maxlength="90" placeholder="e.g. उत्तरायण की शुभकामनाएँ"></label>
+                <label>Animation intensity
+                  <select id="celIntensity">
+                    <option value="soft">Soft (calm &amp; subtle)</option>
+                    <option value="normal" selected>Balanced (recommended)</option>
+                    <option value="festive">Festive (extra lively)</option>
+                  </select>
+                </label>
+                <label>Optional auto-end date
+                  <input id="celEndDate" type="date">
+                  <small class="field-hint">Leave blank to stay ON until you change it.</small>
+                </label>
+                <label>Watermark text (optional)<input id="celWatermarkText" maxlength="8" placeholder="2027"></label>
+              </div>
+              <div class="builder-form-actions">
+                <p id="celebrationSaveMessage" class="form-message" role="status" aria-live="polite"></p>
+                <button class="btn btn-quiet" type="button" id="celebrationResetBtn">Reset Theme Defaults</button>
+                <button class="btn btn-primary" type="submit" id="saveCelebrationBtn">Save &amp; Apply Live</button>
+              </div>
+            </form>
+          </section>
+        </section>
       </main>
       <footer class="app-footer"><span>AI Artist Craft Admin Studio</span><span>Secure content management</span></footer>
     </div>
@@ -685,6 +765,8 @@
   <script src="../supabase-config.js"></script>
   <script src="../creator-card.js?v=4"></script>
   <script src="../prompt-guide.js?v=1"></script>
-  <script src="admin.js?v=93"></script>
+  <script src="../newyear-hero-paths.js?v=1"></script>
+  <script src="../newyear-hero.js?v=10"></script>
+  <script src="admin.js?v=97"></script>
 </body>
 </html>

@@ -348,7 +348,7 @@
   });
 
   // Navigation.
-  const viewTitles = { analytics: 'Website Analytics', report: 'Monthly Report', overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', seo: 'SEO Manager', media: 'Media library', homepage: 'Homepage builder', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', 'sapua-howto': 'Sapua How to Use', creator: 'About the Creator', complaints: 'Complaints & suggestions' };
+  const viewTitles = { analytics: 'Website Analytics', report: 'Monthly Report', overview: 'Dashboard', prompts: 'All prompts', categories: 'Categories', seo: 'SEO Manager', media: 'Media library', homepage: 'Homepage builder', celebration: 'Celebration Themes', trending: 'Trending Cards Management', 'home-buttons': 'Homepage Buttons Management', sapua: 'Sapua Collection', 'sapua-howto': 'Sapua How to Use', creator: 'About the Creator', complaints: 'Complaints & suggestions' };
   function switchView(view) {
     const validViews = new Set(Object.keys(viewTitles));
     const activeView = validViews.has(view) ? (view === 'report' ? 'analytics' : view) : 'overview';
@@ -396,6 +396,7 @@
     if (activeView === 'sapua') loadSapuaItems();
     if (activeView === 'sapua-howto') loadSapuaHowToSettings();
     if (activeView === 'creator') loadCreatorSettings();
+    if (activeView === 'celebration') loadCelebrationSettings();
     if (activeView === 'complaints') loadComplaints();
     if (activeView === 'analytics') {
       switchAnalyticsTab(state.analyticsTab || 'overview');
@@ -3361,6 +3362,185 @@ HINDI
   $('#creatorResetBtn')?.addEventListener('click', () => {
     fillCreatorForm(defaultCreatorProfile());
     if ($('#creatorSaveMessage')) setMessage($('#creatorSaveMessage'), 'Defaults loaded — click Save Creator Profile to apply.', false);
+  });
+
+  // Celebration Themes Studio (stored in site_settings.settings.celebrationTheme — zero SQL needed!)
+  let selectedCelebrationTheme = 'newyear';
+  let selectedCelebrationStyle = 1;
+  let celebrationPreviewLang = 'en';
+  function getCelebrationEngine() { return window.FPL_CELEBRATION_ENGINE || null; }
+  function renderCelebrationThemeCards() {
+    const grid = $('#celebrationThemeGrid');
+    const engine = getCelebrationEngine();
+    if (!grid || !engine) return;
+    const list = Object.values(engine.THEMES);
+    grid.innerHTML = list.map((t) => {
+      const selected = t.id === selectedCelebrationTheme;
+      const pills = selected
+        ? `<div class="celebration-card-pills"><span class="celebration-selected-pill">Selected</span>${t.id !== 'off' ? `<span class="celebration-style-pill">Style ${selectedCelebrationStyle}/3</span>` : ''}</div>`
+        : '';
+      return `<button type="button" class="celebration-theme-card ${selected ? 'is-selected' : ''}" data-cel-theme="${escapeHtml(t.id)}" title="${escapeHtml(selected && t.id !== 'off' ? 'Click again to switch design style' : 'Click to preview ' + t.name)}">
+        <div class="celebration-card-top">
+          <span class="celebration-swatch" style="background:${t.swatch}">${escapeHtml(t.icon)}</span>
+          ${pills}
+        </div>
+        <strong>${escapeHtml(t.name)}</strong>
+        <small>${escapeHtml(t.desc)}</small>
+      </button>`;
+    }).join('');
+    grid.querySelectorAll('[data-cel-theme]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.celTheme;
+        const theme = engine.THEMES[id];
+        if (!theme) return;
+        if (id === selectedCelebrationTheme && id !== 'off') {
+          selectedCelebrationStyle = (selectedCelebrationStyle % 3) + 1;
+          if ($('#celEnabled')) $('#celEnabled').checked = true;
+        } else {
+          selectedCelebrationTheme = id;
+          selectedCelebrationStyle = 1;
+          if ($('#celEnabled')) $('#celEnabled').checked = id !== 'off';
+          if ($('#celBadgeEn')) $('#celBadgeEn').value = theme.badgeEn || '';
+          if ($('#celBadgeHi')) $('#celBadgeHi').value = theme.badgeHi || '';
+          if ($('#celJapText')) $('#celJapText').value = theme.japDefault || '';
+          if ($('#celShowJap')) $('#celShowJap').checked = Boolean(theme.japDefault);
+        }
+        renderCelebrationThemeCards();
+        previewCelebrationForm();
+      });
+    });
+  }
+  function getCelebrationFormData() {
+    return {
+      enabled: Boolean($('#celEnabled')?.checked) && selectedCelebrationTheme !== 'off',
+      theme: selectedCelebrationTheme || 'off',
+      styleVariant: selectedCelebrationStyle || 1,
+      showBadge: Boolean($('#celShowBadge')?.checked),
+      showCenterpiece: Boolean($('#celShowCenterpiece')?.checked),
+      showJap: Boolean($('#celShowJap')?.checked),
+      japText: ($('#celJapText')?.value || '').trim(),
+      badgeEn: ($('#celBadgeEn')?.value || '').trim(),
+      badgeHi: ($('#celBadgeHi')?.value || '').trim(),
+      intensity: $('#celIntensity')?.value || 'normal',
+      showLights: Boolean($('#celShowLights')?.checked),
+      showWatermark: Boolean($('#celShowWatermark')?.checked),
+      watermarkText: ($('#celWatermarkText')?.value || '').trim(),
+      endDate: ($('#celEndDate')?.value || '').trim()
+    };
+  }
+  function fillCelebrationForm(raw) {
+    const engine = getCelebrationEngine();
+    const cfg = engine ? engine.normalizeConfig(raw) : { theme: 'newyear', styleVariant: 1, enabled: true };
+    selectedCelebrationTheme = cfg.enabled ? cfg.theme : 'off';
+    selectedCelebrationStyle = cfg.styleVariant || 1;
+    if ($('#celEnabled')) $('#celEnabled').checked = Boolean(cfg.enabled && cfg.theme !== 'off');
+    if ($('#celShowBadge')) $('#celShowBadge').checked = cfg.showBadge !== false;
+    if ($('#celShowCenterpiece')) $('#celShowCenterpiece').checked = cfg.showCenterpiece !== false;
+    if ($('#celShowJap')) $('#celShowJap').checked = cfg.showJap !== false;
+    if ($('#celJapText')) $('#celJapText').value = cfg.japText || (engine?.THEMES?.[cfg.theme]?.japDefault || '');
+    if ($('#celBadgeEn')) $('#celBadgeEn').value = cfg.badgeEn || '';
+    if ($('#celBadgeHi')) $('#celBadgeHi').value = cfg.badgeHi || '';
+    if ($('#celIntensity')) $('#celIntensity').value = cfg.intensity || 'normal';
+    if ($('#celShowLights')) $('#celShowLights').checked = cfg.showLights !== false;
+    if ($('#celShowWatermark')) $('#celShowWatermark').checked = cfg.showWatermark !== false;
+    if ($('#celWatermarkText')) $('#celWatermarkText').value = cfg.watermarkText || '2027';
+    if ($('#celEndDate')) $('#celEndDate').value = cfg.endDate || '';
+    renderCelebrationThemeCards();
+    previewCelebrationForm();
+  }
+  function previewCelebrationForm() {
+    const engine = getCelebrationEngine();
+    const hero = $('#celebrationPreviewHero');
+    const chip = $('#celebrationActiveLabel');
+    const cycleBtn = $('#celebrationCycleStyleBtn');
+    if (!engine || !hero) return;
+    const cfg = getCelebrationFormData();
+    const active = Boolean(cfg.enabled && cfg.theme !== 'off');
+    const t = engine.THEMES[cfg.theme] || engine.THEMES.off;
+    const styleName = (engine.STYLE_LABELS && engine.STYLE_LABELS[cfg.styleVariant]) || `Style ${cfg.styleVariant}`;
+    if (chip) chip.textContent = active ? `${t.icon} ${t.name} · ${styleName} (${cfg.styleVariant}/3)` : 'Normal Blue Header (Off)';
+    if (cycleBtn) cycleBtn.disabled = !active;
+    engine.mount(hero, cfg, { ignoreExpiry: true, forceAnimate: true, previewLang: celebrationPreviewLang });
+  }
+  async function loadCelebrationSettings() {
+    const engine = getCelebrationEngine();
+    if (!engine) return;
+    try {
+      const { data, error } = await client.from('site_settings').select('settings').eq('id', 1).maybeSingle();
+      if (error) throw error;
+      fillCelebrationForm(data?.settings?.celebrationTheme || engine.DEFAULT_CONFIG);
+      if ($('#celebrationSaveMessage')) setMessage($('#celebrationSaveMessage'), '');
+    } catch (error) {
+      fillCelebrationForm(engine.DEFAULT_CONFIG);
+      if ($('#celebrationSaveMessage')) setMessage($('#celebrationSaveMessage'), error.message || 'Could not load celebration settings.', true);
+    }
+  }
+  async function saveCelebrationSettings(event) {
+    if (event) event.preventDefault();
+    const btn = $('#saveCelebrationBtn');
+    const msg = $('#celebrationSaveMessage');
+    if (btn) btn.disabled = true;
+    try {
+      if (msg) setMessage(msg, 'Saving celebration theme…', false);
+      const cfg = getCelebrationFormData();
+      const { data, error } = await client.from('site_settings').select('settings').eq('id', 1).maybeSingle();
+      if (error) throw error;
+      const settings = { ...(data?.settings || {}), celebrationTheme: cfg };
+      const { error: saveError } = await client.from('site_settings').upsert({ id: 1, settings, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+      if (saveError) throw saveError;
+      try { localStorage.setItem('aac-celebration-theme-v1', JSON.stringify(cfg)); } catch (_) {}
+      previewCelebrationForm();
+      if (msg) setMessage(msg, cfg.enabled ? 'Saved! Celebration animation is now LIVE on the homepage blue header.' : 'Saved! Homepage header is back to normal blue.', false);
+      toast(cfg.enabled ? 'Celebration theme updated live!' : 'Celebration turned off.');
+    } catch (error) {
+      if (msg) setMessage(msg, error.message || 'Could not save celebration theme.', true);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+  $('#celebrationForm')?.addEventListener('submit', saveCelebrationSettings);
+  $('#celebrationForm')?.addEventListener('input', previewCelebrationForm);
+  $('#celebrationForm')?.addEventListener('change', previewCelebrationForm);
+  $$('[data-cel-preview-lang]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      celebrationPreviewLang = btn.dataset.celPreviewLang === 'hi' ? 'hi' : 'en';
+      $$('[data-cel-preview-lang]').forEach((b) => b.classList.toggle('active', b === btn));
+      previewCelebrationForm();
+    });
+  });
+  $('#celebrationCycleStyleBtn')?.addEventListener('click', () => {
+    if (selectedCelebrationTheme === 'off') return;
+    selectedCelebrationStyle = (selectedCelebrationStyle % 3) + 1;
+    if ($('#celEnabled')) $('#celEnabled').checked = true;
+    renderCelebrationThemeCards();
+    previewCelebrationForm();
+  });
+  $('#celebrationQuickOffBtn')?.addEventListener('click', () => {
+    selectedCelebrationTheme = 'off';
+    selectedCelebrationStyle = 1;
+    if ($('#celEnabled')) $('#celEnabled').checked = false;
+    renderCelebrationThemeCards();
+    saveCelebrationSettings();
+  });
+  $('#celebrationResetBtn')?.addEventListener('click', () => {
+    const engine = getCelebrationEngine();
+    if (!engine) return;
+    const t = engine.THEMES[selectedCelebrationTheme] || engine.THEMES.newyear;
+    selectedCelebrationStyle = 1;
+    if ($('#celBadgeEn')) $('#celBadgeEn').value = t.badgeEn || '';
+    if ($('#celBadgeHi')) $('#celBadgeHi').value = t.badgeHi || '';
+    if ($('#celJapText')) $('#celJapText').value = t.japDefault || '';
+    if ($('#celShowCenterpiece')) $('#celShowCenterpiece').checked = true;
+    if ($('#celShowJap')) $('#celShowJap').checked = Boolean(t.japDefault);
+    if ($('#celIntensity')) $('#celIntensity').value = 'normal';
+    if ($('#celShowBadge')) $('#celShowBadge').checked = true;
+    if ($('#celShowLights')) $('#celShowLights').checked = true;
+    if ($('#celShowWatermark')) $('#celShowWatermark').checked = true;
+    if ($('#celWatermarkText')) $('#celWatermarkText').value = '2027';
+    if ($('#celEndDate')) $('#celEndDate').value = '';
+    renderCelebrationThemeCards();
+    previewCelebrationForm();
+    if ($('#celebrationSaveMessage')) setMessage($('#celebrationSaveMessage'), 'Defaults loaded — click Save & Apply Live.', false);
   });
 
   // Clear guide form when creating a new prompt + wire Prompt Guide & FAQ helpers
