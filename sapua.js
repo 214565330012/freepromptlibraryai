@@ -106,12 +106,29 @@ HINDI
       const aboutSource = String(item.about_text || '').trim() || DEFAULT_SAPUA_ABOUT;
       $('#sapuaAboutText').innerHTML = esc(aboutSource.replace(/FreePromptLibraryAI/gi, 'AI Artist Craft')).replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>').replace(/\r?\n/g, '<br>');
       const prompt = item.prompt_text || DEFAULT_SAPUA_PROMPT;
-      const words = String(prompt || '').trim().split(/\s+/).filter(Boolean).length;
+      const prompt2 = String(item.prompt_text_2 || '').trim();
+      const words = String(prompt + (prompt2 ? ' ' + prompt2 : '')).trim().split(/\s+/).filter(Boolean).length;
       const wc = $('#sapuaSpecsWordCount'); if (wc) wc.textContent = words ? `${words} words` : '—';
       const ratioMatch = String(prompt || '').match(/\b(9:16|16:9|4:5|1:1|2:3)\b/);
       const sr = $('#sapuaSpecsRatio'); if (sr && ratioMatch) sr.textContent = ratioMatch[1];
       const durMatch = String(prompt || '').match(/\b(\d{1,2}(?:\s*[–-]\s*\d{1,2})?\s*seconds?)\b/i);
       const sd = $('#sapuaSpecsDuration'); if (sd && durMatch) sd.textContent = durMatch[1];
+      const p1Eyebrow = $('#sapuaPromptEyebrow'), p1Title = $('#sapuaPromptHeadingTitle'), p1Btn = $('#sapuaCopyPrompt');
+      const p2Section = $('#sapuaPromptSection2'), p2Text = $('#sapuaPromptText2'), p2Btn = $('#sapuaCopyPrompt2');
+      const p1Text = $('#sapuaPromptText'); if (p1Text) p1Text.textContent = prompt;
+      if (prompt2) {
+        if (p1Eyebrow) p1Eyebrow.textContent = 'READY TO COPY · PART / CLIP 1';
+        if (p1Title) p1Title.textContent = 'Part / Clip 1 Prompt';
+        if (p1Btn) p1Btn.textContent = 'Copy Part 1 Prompt';
+        if (p2Text) p2Text.textContent = prompt2;
+        if (p2Section) p2Section.hidden = false;
+      } else {
+        if (p1Eyebrow) p1Eyebrow.textContent = 'READY TO COPY';
+        if (p1Title) p1Title.textContent = 'Video Prompt';
+        if (p1Btn) p1Btn.textContent = 'Copy Prompt';
+        if (p2Text) p2Text.textContent = '';
+        if (p2Section) p2Section.hidden = true;
+      }
       renderHowTo('#sapuaHowToTitle', '#sapuaHowToIntro', '#sapuaHowToUse');
       const related = items.filter(x => String(x.id) !== id).slice(0, 4);
       const relSection = $('#sapuaRelatedSection'), relGrid = $('#sapuaRelatedGrid');
@@ -137,7 +154,11 @@ HINDI
          ${/^https?:\/\//i.test(imageUrl) ? `<img class="sapua-extra-image" src="${esc(imageUrl)}" alt="${heading}" loading="lazy" decoding="async">` : ''}
        </section>`;
       }).join('');
-      $('#sapuaCopyPrompt').addEventListener('click', async () => { const btn = $('#sapuaCopyPrompt'); try { await navigator.clipboard.writeText(prompt); btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy Prompt', 1800); } catch (_) { btn.textContent = 'Copy unavailable'; setTimeout(() => btn.textContent = 'Copy Prompt', 1800); } });
+      const copy1Label = prompt2 ? 'Copy Part 1 Prompt' : 'Copy Prompt';
+      $('#sapuaCopyPrompt').addEventListener('click', async () => { const btn = $('#sapuaCopyPrompt'); try { await navigator.clipboard.writeText(prompt); btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = copy1Label, 1800); } catch (_) { btn.textContent = 'Copy unavailable'; setTimeout(() => btn.textContent = copy1Label, 1800); } });
+      if (p2Btn && prompt2) {
+        p2Btn.addEventListener('click', async () => { try { await navigator.clipboard.writeText(prompt2); p2Btn.textContent = 'Copied!'; setTimeout(() => p2Btn.textContent = 'Copy Part 2 Prompt', 1800); } catch (_) { p2Btn.textContent = 'Copy unavailable'; setTimeout(() => p2Btn.textContent = 'Copy Part 2 Prompt', 1800); } });
+      }
     } else {
       const seoPage = window.FPL_ACTIVE_PAGE_SEO || {};
       const collectionTitle = seoPage.seo_title_en || seoPage.seo_title_hi || 'Sapua Video Prompts | AI Artist Craft';

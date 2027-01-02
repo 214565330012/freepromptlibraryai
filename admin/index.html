@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../creator-card.css?v=4">
-  <link rel="stylesheet" href="admin.css?v=88">
+  <link rel="stylesheet" href="admin.css?v=89">
 </head>
 <body>
   <section class="auth-screen" id="loginView">
@@ -238,6 +238,16 @@
               <label>Upload Collection Card Thumbnail (optional)<input id="sapuaThumbnailFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><small>This image appears on the public Sapua Collection card. If empty, the Sapua character photo is used.</small><img id="sapuaThumbnailPreview" class="sapua-upload-preview" alt="Video thumbnail preview" loading="eager" decoding="async" hidden><input id="sapuaThumbnail" type="url" maxlength="1000" readonly placeholder="Thumbnail URL will appear here"></label>
               <label>About<textarea id="sapuaAbout" rows="4"></textarea></label>
               <label>Prompt<textarea id="sapuaPrompt" rows="7"></textarea></label>
+              <div class="sapua-prompt2-controls">
+                <button class="btn btn-outline btn-small" id="addSapuaPrompt2Btn" type="button">＋ Add Part / Clip 2 Prompt</button>
+              </div>
+              <div id="sapuaPrompt2Wrap" class="sapua-prompt2-wrap" hidden>
+                <div class="sapua-prompt2-head">
+                  <strong>Part / Clip 2 Prompt <small>(optional — shown as a separate Copy box)</small></strong>
+                  <button class="btn btn-quiet btn-small" id="removeSapuaPrompt2Btn" type="button">Remove Part 2</button>
+                </div>
+                <textarea id="sapuaPrompt2" rows="6" placeholder="Paste the second clip/part prompt here (e.g. Scene 2 / Clip 2)…"></textarea>
+              </div>
               <details class="admin-seo-fields" open>
                 <summary>SEO settings for this Sapua card</summary>
                 <p class="helper-note">Set a unique Google title and summary for this Sapua page. Search phrases are planning notes and are not published as hidden meta-keywords.</p>
@@ -675,6 +685,6 @@
   <script src="../supabase-config.js"></script>
   <script src="../creator-card.js?v=4"></script>
   <script src="../prompt-guide.js?v=1"></script>
-  <script src="admin.js?v=92"></script>
+  <script src="admin.js?v=93"></script>
 </body>
 </html>

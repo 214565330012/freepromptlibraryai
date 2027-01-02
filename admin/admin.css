@@ -1158,6 +1158,33 @@ html body dialog#sapuaEditorDialog.sapua-editor-modal[open] .builder-settings-fo
   font: 800 10.5px "DM Sans", sans-serif;
   width: fit-content;
 }
+.sapua-prompt2-controls {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: -6px;
+}
+.sapua-prompt2-wrap {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px dashed #b7a6f2;
+  background: #f7f4ff;
+}
+.sapua-prompt2-wrap[hidden] { display: none !important; }
+.sapua-prompt2-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #25195e;
+  font-size: 13px;
+}
+.sapua-prompt2-head small {
+  color: #635a8a;
+  font-weight: 500;
+}
 
 /* Professional Monthly Report Dashboard */
 .analytics-head-actions,

@@ -358,9 +358,17 @@ export async function serveSeoPage(context, assetPath, seo, options = {}) {
       html = html.replace(/<div id="sapuaAboutText">[\s\S]*?<\/div>/i, `<div id="sapuaAboutText">${formatRichTextHtml(s.about)}</div>`);
     }
     if (s.prompt) {
-      const wordCount = String(s.prompt).trim().split(/\s+/).filter(Boolean).length;
+      const prompt2 = String(s.prompt2 || "").trim();
+      const wordCount = String(s.prompt + (prompt2 ? " " + prompt2 : "")).trim().split(/\s+/).filter(Boolean).length;
       html = html.replace(/<pre id="sapuaPromptText">[\s\S]*?<\/pre>/i, `<pre id="sapuaPromptText">${htmlEscape(s.prompt)}</pre>`);
       html = html.replace(/<span id="sapuaSpecsWordCount">[\s\S]*?<\/span>/i, `<span id="sapuaSpecsWordCount">${wordCount} words</span>`);
+      if (prompt2) {
+        html = setPromptElementContent(html, "sapuaPromptEyebrow", "READY TO COPY · PART / CLIP 1");
+        html = setPromptElementContent(html, "sapuaPromptHeadingTitle", "Part / Clip 1 Prompt");
+        html = setPromptElementContent(html, "sapuaCopyPrompt", "Copy Part 1 Prompt");
+        html = setPromptElementContent(html, "sapuaPromptText2", htmlEscape(prompt2));
+        html = setPromptHidden(html, "sapuaPromptSection2", false);
+      }
     }
     if (Array.isArray(s.sections) && s.sections.length) {
       const extraHtml = s.sections.map((sec) => {

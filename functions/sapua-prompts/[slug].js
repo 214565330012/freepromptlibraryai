@@ -4,7 +4,7 @@ export async function onRequestGet(context) {
   try {
     const parsed = parseIdFromSlug(context.params.slug);
     if (!parsed) return notFound();
-    const rows = await fetchRows("sapua_items", `select=id,title,description,image_url,video_url,thumbnail_url,about_text,prompt_text,content_sections,updated_at,is_published,seo_title_en,seo_title_hi,seo_description_en,seo_description_hi,seo_search_phrases&id=eq.${encodeURIComponent(parsed.id)}&is_published=eq.true&limit=1`);
+    const rows = await fetchRows("sapua_items", `select=id,title,description,image_url,video_url,thumbnail_url,about_text,prompt_text,prompt_text_2,content_sections,updated_at,is_published,seo_title_en,seo_title_hi,seo_description_en,seo_description_hi,seo_search_phrases&id=eq.${encodeURIComponent(parsed.id)}&is_published=eq.true&limit=1`);
     const item = rows[0];
     if (!item) return notFound();
     const canonical = sapuaPath(item);
@@ -28,7 +28,7 @@ export async function onRequestGet(context) {
       ...(image ? { image } : {}),
       ...(item.updated_at ? { dateModified: item.updated_at } : {})
     };
-    const fallbackHtml = `<main><h1>${escapeHtml(item.title)}</h1><p>${escapeHtml(description)}</p>${item.about_text ? `<p>${escapeHtml(plainText(item.about_text))}</p>` : ""}${item.prompt_text ? `<pre>${escapeHtml(item.prompt_text)}</pre>` : ""}${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(item.title)} Sapua character reference" loading="lazy">` : ""}<nav><a href="/">Home</a> <a href="/sapua">Sapua Video Prompts</a> <a href="/guides/sapua-google-flow-video-tutorial">Sapua Google Flow Guide</a></nav></main>`;
+    const fallbackHtml = `<main><h1>${escapeHtml(item.title)}</h1><p>${escapeHtml(description)}</p>${item.about_text ? `<p>${escapeHtml(plainText(item.about_text))}</p>` : ""}${item.prompt_text ? `<pre>${escapeHtml(item.prompt_text)}</pre>` : ""}${item.prompt_text_2 ? `<h2>Part / Clip 2 Prompt</h2><pre>${escapeHtml(item.prompt_text_2)}</pre>` : ""}${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(item.title)} Sapua character reference" loading="lazy">` : ""}<nav><a href="/">Home</a> <a href="/sapua">Sapua Video Prompts</a> <a href="/guides/sapua-google-flow-video-tutorial">Sapua Google Flow Guide</a></nav></main>`;
     let relatedSapua = [];
     try {
       const allSapua = await fetchRows("sapua_items", "select=id,title,thumbnail_url,image_url&is_published=eq.true&order=sort_order.asc,id.asc&limit=20");
@@ -43,6 +43,7 @@ export async function onRequestGet(context) {
         image,
         about: item.about_text || item.description || "",
         prompt: item.prompt_text || "",
+        prompt2: item.prompt_text_2 || "",
         sections: Array.isArray(item.content_sections) ? item.content_sections : [],
         related: relatedSapua
       },

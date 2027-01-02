@@ -1173,12 +1173,14 @@
     const title = ($('#sapuaTitle')?.value || '').trim();
     const desc = ($('#sapuaDescription')?.value || '').trim();
     const prompt = ($('#sapuaPrompt')?.value || '').trim();
+    const prompt2 = ($('#sapuaPrompt2')?.value || '').trim();
     const about = ($('#sapuaAbout')?.value || '').trim();
     const hasSection = collectSapuaSectionsSnapshot().length > 0;
     return (
       (title && title !== DEFAULT_SAPUA_TITLE) ||
       (desc && desc !== 'Create a funny Sapua video with Google Flow AI.') ||
       (prompt && prompt !== DEFAULT_SAPUA_PROMPT) ||
+      Boolean(prompt2) ||
       (about && about !== DEFAULT_SAPUA_ABOUT) ||
       hasSection
     );
@@ -1197,6 +1199,7 @@
       thumbnail_url: ($('#sapuaThumbnail')?.value || '').trim() || ($('#sapuaImage')?.value || '').trim() || DEFAULT_SAPUA_IMAGE_URL,
       about_text: ($('#sapuaAbout')?.value || '').trim() || DEFAULT_SAPUA_ABOUT,
       prompt_text: ($('#sapuaPrompt')?.value || '').trim() || DEFAULT_SAPUA_PROMPT,
+      prompt_text_2: ($('#sapuaPrompt2')?.value || '').trim(),
       content_sections: collectSapuaSectionsSnapshot(),
       is_published: false,
       publish_at: fromLocalDateTimeInput($('#sapuaPublishAt')?.value)
@@ -1280,6 +1283,7 @@
       $('#sapuaVideo').value = p.video_url || DEFAULT_SAPUA_VIDEO_URL;
       $('#sapuaAbout').value = p.about_text || DEFAULT_SAPUA_ABOUT;
       $('#sapuaPrompt').value = p.prompt_text || DEFAULT_SAPUA_PROMPT;
+      setSapuaPrompt2Visible(Boolean(p.prompt_text_2 && String(p.prompt_text_2).trim()), p.prompt_text_2 || '');
       renderSapuaContentSections(p.content_sections || []);
       $('#sapuaPublished').checked = false;
       if ($('#sapuaPublishAt')) $('#sapuaPublishAt').value = toLocalDateTimeInput(p.publish_at);
@@ -2180,6 +2184,7 @@ HINDI
     $('#sapuaThumbnail').value=item?.thumbnail_url||DEFAULT_SAPUA_IMAGE_URL;
     $('#sapuaAbout').value=item?.about_text||DEFAULT_SAPUA_ABOUT;
     $('#sapuaPrompt').value=item?.prompt_text||DEFAULT_SAPUA_PROMPT;
+    setSapuaPrompt2Visible(Boolean(item?.prompt_text_2&&String(item.prompt_text_2).trim()),item?.prompt_text_2||'');
     renderSapuaContentSections(item?.content_sections||[]);
     $('#sapuaPublished').checked=item?item.is_published!==false:false;
     if($('#sapuaPublishAt')) $('#sapuaPublishAt').value=toLocalDateTimeInput(item?.publish_at);
@@ -2240,6 +2245,24 @@ HINDI
       loadSapuaItems();
     }
   }
+  function setSapuaPrompt2Visible(show, value = null) {
+    const wrap = $('#sapuaPrompt2Wrap');
+    const addBtn = $('#addSapuaPrompt2Btn');
+    const field = $('#sapuaPrompt2');
+    if (value !== null && field) field.value = value;
+    if (wrap) wrap.hidden = !show;
+    if (addBtn) addBtn.hidden = Boolean(show);
+  }
+  $('#addSapuaPrompt2Btn')?.addEventListener('click', () => {
+    setSapuaPrompt2Visible(true);
+    $('#sapuaPrompt2')?.focus();
+    scheduleSapuaAutosave();
+  });
+  $('#removeSapuaPrompt2Btn')?.addEventListener('click', () => {
+    if (($('#sapuaPrompt2')?.value || '').trim() && !window.confirm('Remove Part / Clip 2 prompt text?')) return;
+    setSapuaPrompt2Visible(false, '');
+    scheduleSapuaAutosave();
+  });
   $('#sapuaEditorForm').addEventListener('input',()=>scheduleSapuaAutosave());
   $('#sapuaEditorForm').addEventListener('change',()=>scheduleSapuaAutosave());
   $('#addSapuaItemBtn').addEventListener('click',()=>openSapuaEditor());
@@ -2276,7 +2299,7 @@ HINDI
           contentSections.push({heading,description,link_title:linkTitle,link_url:linkUrl,video_url:sectionVideoUrl,image_url:sectionImage});
         }
       }
-      const record={title:$('#sapuaTitle').value.trim(),description:$('#sapuaDescription').value.trim(),seo_title_en:$('#sapuaSeoTitleEn').value.trim(),seo_title_hi:$('#sapuaSeoTitleHi').value.trim(),seo_description_en:$('#sapuaSeoDescriptionEn').value.trim(),seo_description_hi:$('#sapuaSeoDescriptionHi').value.trim(),seo_search_phrases:$('#sapuaSeoSearchPhrases').value.trim(),image_url:imageUrl,video_url:$('#sapuaVideo').value.trim(),thumbnail_url:thumbnailUrl,about_text:$('#sapuaAbout').value.trim()||DEFAULT_SAPUA_ABOUT,prompt_text:$('#sapuaPrompt').value.trim()||DEFAULT_SAPUA_PROMPT,content_sections:contentSections,is_published:$('#sapuaPublished').checked,publish_at:fromLocalDateTimeInput($('#sapuaPublishAt')?.value)};
+      const record={title:$('#sapuaTitle').value.trim(),description:$('#sapuaDescription').value.trim(),seo_title_en:$('#sapuaSeoTitleEn').value.trim(),seo_title_hi:$('#sapuaSeoTitleHi').value.trim(),seo_description_en:$('#sapuaSeoDescriptionEn').value.trim(),seo_description_hi:$('#sapuaSeoDescriptionHi').value.trim(),seo_search_phrases:$('#sapuaSeoSearchPhrases').value.trim(),image_url:imageUrl,video_url:$('#sapuaVideo').value.trim(),thumbnail_url:thumbnailUrl,about_text:$('#sapuaAbout').value.trim()||DEFAULT_SAPUA_ABOUT,prompt_text:$('#sapuaPrompt').value.trim()||DEFAULT_SAPUA_PROMPT,prompt_text_2:($('#sapuaPrompt2')?.value||'').trim(),content_sections:contentSections,is_published:$('#sapuaPublished').checked,publish_at:fromLocalDateTimeInput($('#sapuaPublishAt')?.value)};
       const id=$('#sapuaRecordId').value;
       let query;
       if(id){
